@@ -129,6 +129,13 @@ dependencies {
 
     integrationTestImplementation('org.springframework.boot:spring-boot-starter-test')
     integrationTestImplementation('org.springframework.security:spring-security-test')
+
+
+    implementation platform("org.springframework.ai:spring-ai-bom:1.1.8")
+    implementation 'org.springframework.ai:spring-ai-starter-mcp-client'
+
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+
 }
 
 processResources {
