@@ -10,12 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-
 @Service
 @Slf4j
 public class TokenLimitService {
 
-    private static final long DAILY_LIMIT = 8_000;
+    private static final long DAILY_LIMIT = 8_000_000;
 
     private final UserTokenUsageRepository repo;
     private final UserService userService;
@@ -23,6 +22,10 @@ public class TokenLimitService {
     public TokenLimitService(UserTokenUsageRepository repo, UserService userService) {
         this.repo = repo;
         this.userService = userService;
+    }
+
+    public static long getDailyLimit() {
+        return DAILY_LIMIT;
     }
 
     public void checkLimit(String username) throws TokenLimitExceeded {
@@ -36,11 +39,19 @@ public class TokenLimitService {
         }
     }
 
+    public long getCurrentUsage(String username) {
+        User user = userService.findByUsername(username).orElseThrow();
+        return repo.findByUserIdAndDate(user.getId(), LocalDate.now())
+                .map(UserTokenUsage::getTokensUsed)
+                .orElse(0L);
+    }
+
     @Transactional
-    public void recordUsage(String username, long tokens) {
+    public long recordUsage(String username, long tokens) {  // ZMIENIONY typ zwracany: void -> long
         User user = userService.findByUsername(username).orElseThrow();
         UserTokenUsage usage = repo.findByUserIdAndDate(user.getId(), LocalDate.now())
                 .orElseGet(() -> repo.save(new UserTokenUsage(user, LocalDate.now(), 0)));
         usage.setTokensUsed(usage.getTokensUsed() + tokens);
+        return usage.getTokensUsed(); // zwracamy nową sumę, przyda się w kontrolerze
     }
 }
