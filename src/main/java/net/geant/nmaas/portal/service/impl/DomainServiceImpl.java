@@ -244,7 +244,7 @@ public class DomainServiceImpl implements DomainService {
                 eventPublisher.publishEvent(new DomainCreatedEvent(this, new DomainCreatedEvent.DomainSpec(saved.getId(), saved.getName(), saved.getCodename(), request.getAnnotations()), saved));
             }
             return saved;
-        } catch (Exception ex) {
+        } catch (Exception _) {
             throw new ProcessingException(String.format("Unable to create new domain with given name or codename %s/%s", request.getName(), request.getCodename()));
         }
     }
@@ -331,9 +331,9 @@ public class DomainServiceImpl implements DomainService {
         return findDomain(id).map(toRemove -> {
             dcnRepositoryManager.removeDcnInfo(toRemove.getCodename());
             checkGlobal(toRemove);
-            DomainDto domainView = modelMapper.map(toRemove, DomainDto.class);
+            DomainDto domainDto = modelMapper.map(toRemove, DomainDto.class);
             domainRepository.delete(toRemove);
-            eventPublisher.publishEvent(new DomainRemovalEvent(this, domainView, true));
+            eventPublisher.publishEvent(new DomainRemovalEvent(this, domainDto, true));
             return true;
         }).orElse(false);
     }
@@ -344,7 +344,7 @@ public class DomainServiceImpl implements DomainService {
         String removedSuffix = "_DELETED_" + OffsetDateTime.now();
         return findDomain(domainId).map(domain -> {
             checkGlobal(domain);
-            final DomainDto domainViewForEvent = modelMapper.map(domain, DomainDto.class);
+            final DomainDto domainDtoForEvent = modelMapper.map(domain, DomainDto.class);
 
             dcnRepositoryManager.removeDcnInfo(domain.getCodename());
             domain.setDeleted(true);
@@ -367,7 +367,7 @@ public class DomainServiceImpl implements DomainService {
             removeDomainFromAllGroups(domain);
             domainRepository.save(domain);
 
-            eventPublisher.publishEvent(new DomainRemovalEvent(this, domainViewForEvent, true));
+            eventPublisher.publishEvent(new DomainRemovalEvent(this, domainDtoForEvent, true));
             return true;
         }).orElse(false);
     }
@@ -377,9 +377,7 @@ public class DomainServiceImpl implements DomainService {
         List<Long> idsToDelete = domain.getGroups().stream()
                 .map(DomainGroup::getId)
                 .toList();
-        idsToDelete.forEach(id -> {
-            domainGroupService.deleteDomainFromGroup(domain, id);
-        });
+        idsToDelete.forEach(id -> domainGroupService.deleteDomainFromGroup(domain, id));
     }
 
     @Override
@@ -569,49 +567,49 @@ public class DomainServiceImpl implements DomainService {
     }
 
     @Override
-    public void checkDomainGroupUsers(DomainGroupDto view) {
+    public void checkDomainGroupUsers(DomainGroupDto dto) {
         List<Long> userToDelete = new ArrayList<>();
-        DomainGroupDto domainGroup = this.domainGroupService.getDomainGroup(view.getId());
+        DomainGroupDto domainGroup = this.domainGroupService.getDomainGroup(dto.getId());
         domainGroup.getManagers().forEach(user -> {
-            if (view.getManagers().stream().noneMatch(viewUser -> viewUser.getId().equals(user.getId()))) {
+            if (dto.getManagers().stream().noneMatch(viewUser -> viewUser.getId().equals(user.getId()))) {
                 userToDelete.add(user.getId());
             }
         });
         userToDelete.forEach(userId -> {
-            domainGroup.getDomains().forEach(domain -> {
-                this.removeMemberRole(domain.getId(), userId, Role.ROLE_GROUP_DOMAIN_ADMIN);
-            });
+            domainGroup.getDomains().forEach(domain ->
+                    this.removeMemberRole(domain.getId(), userId, Role.ROLE_GROUP_DOMAIN_ADMIN)
+            );
         });
     }
 
     @Override
-    public void updateRolesInDomainGroupByUsers(DomainGroupDto view) {
-        view.getDomains().forEach(domain -> {
-            view.getManagers().forEach(user -> {
-                boolean isNotSystemAdmin = user.getRoles().stream().noneMatch(
-                        role -> role.getRole() == RoleDto.ROLE_SYSTEM_ADMIN);
-                if (isNotSystemAdmin) {
-                    this.addMemberRole(domain.getId(), user.getId(), Role.ROLE_GROUP_DOMAIN_ADMIN);
-                }
-            });
-        });
+    public void updateRolesInDomainGroupByUsers(DomainGroupDto dto) {
+        dto.getDomains().forEach(domain ->
+                dto.getManagers().forEach(user -> {
+                    boolean isNotSystemAdmin = user.getRoles().stream().noneMatch(
+                            role -> role.getRole() == RoleDto.ROLE_SYSTEM_ADMIN);
+                    if (isNotSystemAdmin) {
+                        this.addMemberRole(domain.getId(), user.getId(), Role.ROLE_GROUP_DOMAIN_ADMIN);
+                    }
+                })
+        );
     }
 
     @Override
-    public DomainGroupDto updateMembers(List<UserInfoDto> newMembers, DomainGroupDto view) {
+    public DomainGroupDto updateMembers(List<UserInfoDto> newMembers, DomainGroupDto dto) {
         //delete roles
-        List<UserInfoDto> toDeleteRole = new ArrayList<>(view.getManagers());
+        List<UserInfoDto> toDeleteRole = new ArrayList<>(dto.getManagers());
         toDeleteRole.removeAll(newMembers);
 
         toDeleteRole.forEach(user -> {
-            view.getDomains().forEach(domain -> {
-                this.removeMemberRole(domain.getId(), user.getId(), Role.ROLE_GROUP_DOMAIN_ADMIN);
-            });
+            dto.getDomains().forEach(domain ->
+                    this.removeMemberRole(domain.getId(), user.getId(), Role.ROLE_GROUP_DOMAIN_ADMIN)
+            );
         });
 
-        view.setManagers(newMembers);
-        updateRolesInDomainGroupByUsers(view);
-        return domainGroupService.updateDomainGroup(view.getId(), view);
+        dto.setManagers(newMembers);
+        updateRolesInDomainGroupByUsers(dto);
+        return domainGroupService.updateDomainGroup(dto.getId(), dto);
     }
 
     // Domain annotations

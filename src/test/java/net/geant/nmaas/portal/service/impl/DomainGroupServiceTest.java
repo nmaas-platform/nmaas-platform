@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.modelmapper.ModelMapper;
-import org.quartz.SchedulerException;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
@@ -48,7 +47,7 @@ class DomainGroupServiceTest {
     }
 
     @Test
-    void shouldCreateDomainGroup() throws SchedulerException {
+    void shouldCreateDomainGroup() {
         // Setup domain group
         String name = "testgroup";
         String codename = "testgrp";
@@ -88,15 +87,15 @@ class DomainGroupServiceTest {
         ArgumentCaptor<DomainGroup> domainGroupCaptor = ArgumentCaptor.forClass(DomainGroup.class);
         when(domainGroupRepository.save(domainGroupCaptor.capture())).thenReturn(savedDomainGroup);
 
-        DomainGroupDto domainGroupView = new DomainGroupDto();
-        domainGroupView.setName("testgroup");
-        domainGroupView.setCodename("testgrp");
-        domainGroupView.setManagers(List.of(
-                userView(1L, "system-admin", RoleDto.ROLE_SYSTEM_ADMIN),
-                userView(2L, "group-manager", RoleDto.ROLE_GROUP_MANAGER)
+        DomainGroupDto domainGroupDto = new DomainGroupDto();
+        domainGroupDto.setName("testgroup");
+        domainGroupDto.setCodename("testgrp");
+        domainGroupDto.setManagers(List.of(
+                userDto(1L, "system-admin", RoleDto.ROLE_SYSTEM_ADMIN),
+                userDto(2L, "group-manager", RoleDto.ROLE_GROUP_MANAGER)
         ));
 
-        domainGroupService.createDomainGroup(domainGroupView);
+        domainGroupService.createDomainGroup(domainGroupDto);
 
         DomainGroup persistedDomainGroup = domainGroupCaptor.getValue();
         assertEquals(1, persistedDomainGroup.getManagers().size());
@@ -106,7 +105,7 @@ class DomainGroupServiceTest {
     }
 
     @Test
-    void shouldDeleteDomainGroup() throws SchedulerException {
+    void shouldDeleteDomainGroup() {
         DomainGroup domainGroup = new DomainGroup("testgroup", "testgrp");
         domainGroup.setId(10L);
         when(domainGroupRepository.findById(10L)).thenReturn(Optional.of(domainGroup));
@@ -139,7 +138,7 @@ class DomainGroupServiceTest {
         assertFalse(domainGroup.getDomains().contains(domain));
     }
 
-    private static UserInfoDto userView(Long id, String username, RoleDto role) {
+    private static UserInfoDto userDto(Long id, String username, RoleDto role) {
         UserInfoDto user = new UserInfoDto();
         user.setId(id);
         user.setUsername(username);

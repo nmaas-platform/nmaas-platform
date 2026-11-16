@@ -144,19 +144,15 @@ class DomainServiceTest {
         String codename = "test-domain-too-long";
         Domain domain = new Domain(name, codename);
         when(domainRepository.save(domain)).thenReturn(domain);
-        assertThrows(ProcessingException.class, () -> {
-            domainService.createDomain(new DomainRequest(name, codename, true));
-            verifyNoInteractions(eventPublisher);
-        });
+        assertThrows(ProcessingException.class, () -> domainService.createDomain(new DomainRequest(name, codename, true)));
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
     void shouldNotCreateDomainWithNullName() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            String codename = "test-domain";
-            domainService.createDomain(new DomainRequest(null, codename, true));
-            verifyNoInteractions(eventPublisher);
-        });
+        String codename = "test-domain";
+        assertThrows(IllegalArgumentException.class, () -> domainService.createDomain(new DomainRequest(null, codename, true)));
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -347,38 +343,32 @@ class DomainServiceTest {
 
     @Test
     void shouldNotGetMember() {
-        assertThrows(ProcessingException.class, () -> {
-            Long domainId = 1L;
-            Long userId = 1L;
-            Domain domain = new Domain(domainId, "testdom", "testdom", true);
-            User user = new User("user");
-            when(userService.findById(userId)).thenReturn(Optional.of(user));
-            when(domainRepository.findById(domainId)).thenReturn(Optional.of(domain));
-            when(userRoleRepo.findDomainMember(domain.getId(), user.getId())).thenReturn(Optional.empty());
-            this.domainService.getMember(domainId, userId);
-        });
+        Long domainId = 1L;
+        Long userId = 1L;
+        Domain domain = new Domain(domainId, "testdom", "testdom", true);
+        User user = new User("user");
+        when(userService.findById(userId)).thenReturn(Optional.of(user));
+        when(domainRepository.findById(domainId)).thenReturn(Optional.of(domain));
+        when(userRoleRepo.findDomainMember(domain.getId(), user.getId())).thenReturn(Optional.empty());
+        assertThrows(ProcessingException.class, () -> this.domainService.getMember(domainId, userId));
     }
 
     @Test
     void shouldNotGetMemberWithEmptyUser() {
-        assertThrows(ProcessingException.class, () -> {
-            Long domainId = 1L;
-            Domain domain = new Domain(domainId, "testdom", "testdom");
-            when(userService.findById(1L)).thenReturn(Optional.empty());
-            when(domainRepository.findById(domainId)).thenReturn(Optional.of(domain));
-            this.domainService.getMember(domainId, 1L);
-        });
+        Long domainId = 1L;
+        Domain domain = new Domain(domainId, "testdom", "testdom");
+        when(userService.findById(1L)).thenReturn(Optional.empty());
+        when(domainRepository.findById(domainId)).thenReturn(Optional.of(domain));
+        assertThrows(ProcessingException.class, () -> this.domainService.getMember(domainId, 1L));
     }
 
     @Test
     void shouldThrowAnExceptionWhenGetMemberWithNullDomain() {
-        assertThrows(ProcessingException.class, () -> {
-            Long userId = 1L;
-            User user = new User("user");
-            when(userService.findById(userId)).thenReturn(Optional.of(user));
-            when(domainRepository.findById(1L)).thenReturn(Optional.empty());
-            this.domainService.getMember(1L, userId);
-        });
+        Long userId = 1L;
+        User user = new User("user");
+        when(userService.findById(userId)).thenReturn(Optional.of(user));
+        when(domainRepository.findById(1L)).thenReturn(Optional.empty());
+        assertThrows(ProcessingException.class, () -> this.domainService.getMember(1L, userId));
     }
 
     @Test
@@ -526,12 +516,12 @@ class DomainServiceTest {
         when(userService.findById(1L)).thenReturn(Optional.of(new User("test")));
         when(userService.findById(2L)).thenReturn(Optional.of(new User("test2")));
 
-        UserInfoDto userView = new UserInfoDto();
-        userView.setId(1L);
+        UserInfoDto userInfoDto = new UserInfoDto();
+        userInfoDto.setId(1L);
 
-        UserInfoDto userView2 = new UserInfoDto();
-        userView2.setId(2L);
-        DomainGroupDto domainGroupView = new DomainGroupDto(1L, "test", "test1", List.of(domain1), null, List.of(userView));
+        UserInfoDto userInfoDto2 = new UserInfoDto();
+        userInfoDto2.setId(2L);
+        DomainGroupDto domainGroupDto = new DomainGroupDto(1L, "test", "test1", List.of(domain1), null, List.of(userInfoDto));
 
         User user = new User("user");
         DomainGroup domainGroup = new DomainGroup(1L, "test", "test1");
@@ -539,14 +529,14 @@ class DomainServiceTest {
 
         when(domainGroupRepository.findById(1L)).thenReturn(Optional.of(domainGroup));
 
-        DomainGroupDto result = domainService.updateMembers(List.of(userView2), domainGroupView);
+        DomainGroupDto result = domainService.updateMembers(List.of(userInfoDto2), domainGroupDto);
 
         assertEquals(1, result.getManagers().size());
         assertEquals(2L, result.getManagers().getFirst().getId());
     }
 
     @Test
-    void shouldAddMembersFromGroupView() {
+    void shouldAddMembersFromGroupDto() {
         DomainBaseDto domain1 = new DomainBaseDto();
         domain1.setId(1L);
         domain1.setName("dom1");
@@ -557,19 +547,19 @@ class DomainServiceTest {
         when(userService.findById(1L)).thenReturn(Optional.of(new User("test")));
         when(userService.findById(2L)).thenReturn(Optional.of(new User("test2")));
 
-        UserInfoDto userView = new UserInfoDto();
-        userView.setId(1L);
+        UserInfoDto userInfoDto = new UserInfoDto();
+        userInfoDto.setId(1L);
 
-        UserInfoDto userView2 = new UserInfoDto();
-        userView2.setId(2L);
+        UserInfoDto userInfoDto2 = new UserInfoDto();
+        userInfoDto2.setId(2L);
 
-        DomainGroupDto domainGroupView = new DomainGroupDto(1L, "test", "test1", List.of(domain1), null, List.of(userView));
+        DomainGroupDto domainGroupView = new DomainGroupDto(1L, "test", "test1", List.of(domain1), null, List.of(userInfoDto));
         User user = new User("user");
         DomainGroup domainGroup = new DomainGroup(1L, "test", "test1");
         domainGroup.setManagers(List.of(user));
         when(domainGroupRepository.findById(1L)).thenReturn(Optional.of(domainGroup));
 
-        DomainGroupDto result = domainService.updateMembers(List.of(userView2, userView), domainGroupView);
+        DomainGroupDto result = domainService.updateMembers(List.of(userInfoDto2, userInfoDto), domainGroupView);
 
         assertEquals(2, result.getManagers().size());
     }
@@ -586,16 +576,16 @@ class DomainServiceTest {
         when(userService.findById(1L)).thenReturn(Optional.of(new User("test")));
         when(userService.findById(2L)).thenReturn(Optional.of(new User("test2")));
 
-        UserInfoDto userView = new UserInfoDto();
-        userView.setId(1L);
+        UserInfoDto userInfoDto = new UserInfoDto();
+        userInfoDto.setId(1L);
 
-        DomainGroupDto domainGroupView = new DomainGroupDto(1L, "test", "test1", List.of(domain1), null, List.of(userView));
+        DomainGroupDto domainGroupDto = new DomainGroupDto(1L, "test", "test1", List.of(domain1), null, List.of(userInfoDto));
         User user = new User("user");
         DomainGroup domainGroup = new DomainGroup(1L, "test", "test1");
         domainGroup.setManagers(List.of(user));
         when(domainGroupRepository.findById(1L)).thenReturn(Optional.of(domainGroup));
 
-        DomainGroupDto result = domainService.updateMembers(List.of(), domainGroupView);
+        DomainGroupDto result = domainService.updateMembers(List.of(), domainGroupDto);
 
         assertEquals(0, result.getManagers().size());
     }

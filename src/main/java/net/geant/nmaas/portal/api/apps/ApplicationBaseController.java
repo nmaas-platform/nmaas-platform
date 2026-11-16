@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -72,7 +73,8 @@ public class ApplicationBaseController extends AppBaseController {
         return applicationBaseService.findAll().stream()
                 .filter(app -> isSystemAdmin || app.getOwner().equals(principal.getName()))
                 .map(app -> modelMapper.map(app, ApplicationBaseDto.class))
-                .map(this::setAppRating)
+                //.map(this::setAppRating) -> rating information is no longer used
+                .sorted(Comparator.comparing(ApplicationBaseDto::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
@@ -83,12 +85,19 @@ public class ApplicationBaseController extends AppBaseController {
         return this.setAppRating(app);
     }
 
+    @GetMapping("/name/{name}")
+    @Transactional
+    public ApplicationBaseDto getApplicationBase(@PathVariable String name) {
+        ApplicationBaseDto app = modelMapper.map(applicationBaseService.findByName(name), ApplicationBaseDto.class);
+        return this.setAppRating(app);
+    }
+
     @PatchMapping
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_TOOL_MANAGER')")
     @Transactional
-    public void updateApplicationBase(@RequestBody ApplicationBaseDto baseView, Principal principal) {
-        this.applicationBaseOwnerCheck(baseView.getName(), principal);
-        applicationBaseService.update(modelMapper.map(baseView, ApplicationBase.class));
+    public void updateApplicationBase(@RequestBody ApplicationBaseDto dto, Principal principal) {
+        this.applicationBaseOwnerCheck(dto.getName(), principal);
+        applicationBaseService.update(modelMapper.map(dto, ApplicationBase.class));
     }
 
     @PatchMapping("/{id}/owner/{owner}")
@@ -116,14 +125,6 @@ public class ApplicationBaseController extends AppBaseController {
         applicationBaseService.deleteAppBase(base);
     }
 
-    @GetMapping("/name/{name}")
-    @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_TOOL_MANAGER')")
-    @Transactional
-    public ApplicationBaseDto getApplicationBase(@PathVariable String name) {
-        ApplicationBaseDto app = modelMapper.map(applicationBaseService.findByName(name), ApplicationBaseDto.class);
-        return this.setAppRating(app);
-    }
-
     @GetMapping("/{id}/versions")
     @Transactional
     public ApplicationExportDto getDtoWithBaseAndAllVersions(@PathVariable Long id) {
@@ -139,10 +140,10 @@ public class ApplicationBaseController extends AppBaseController {
         );
     }
 
-    private ApplicationBaseDto setAppRating(ApplicationBaseDto baseView) {
-        Integer[] rating = ratingRepository.getApplicationRating(baseView.getId());
-        baseView.setRate(createAppRate(rating));
-        return baseView;
+    private ApplicationBaseDto setAppRating(ApplicationBaseDto dto) {
+        Integer[] rating = ratingRepository.getApplicationRating(dto.getId());
+        dto.setRate(createAppRate(rating));
+        return dto;
     }
 
     private static AppRateDto createAppRate(Integer[] rating) {

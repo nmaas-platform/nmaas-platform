@@ -70,18 +70,15 @@ public class HelmKServiceManager implements KServiceLifecycleManager {
         }
     }
 
-    @Override
-    @Loggable(LogLevel.DEBUG)
-    public void updateHelmRepo() {
-        helmCommandExecutor.executeHelmRepoUpdateCommand();
-    }
-
     private void installHelmChart(KubernetesNmServiceInfo serviceInfo) {
+        Map<String, String> arguments = createArgumentsMap(serviceInfo);
+        // complete list of install arguments is stored to make it available for helm upgrade
+        repositoryManager.addAdditionalParameters(serviceInfo.getDeploymentId(), arguments);
         helmCommandExecutor.executeHelmInstallCommand(
                 getTargetNamespace(serviceInfo),
                 serviceInfo.getDescriptiveDeploymentId().getValue(),
                 serviceInfo.getKubernetesTemplate(),
-                createArgumentsMap(serviceInfo),
+                arguments,
                 serviceInfo.getRemoteCluster() != null ? serviceInfo.getRemoteCluster().getPathConfigFile() : null
         );
     }
@@ -142,7 +139,10 @@ public class HelmKServiceManager implements KServiceLifecycleManager {
                 .collect(Collectors.toSet());
     }
 
-    static Map<String, String> removeRedundantParameters(Map<String, String> additionalParameters) {
+    public static Map<String, String> removeRedundantParameters(Map<String, String> additionalParameters) {
+        if (additionalParameters == null) {
+            return new HashMap<>();
+        }
         return additionalParameters.entrySet().stream().filter(entry ->
                 !entry.getKey().contains(RANDOM_ARGUMENT_EXPRESSION_PREFIX)
                         && !entry.getKey().contains(PUBLIC_ACCESS_SELECTOR_ARGUMENT_EXPRESSION_PREFIX)
@@ -168,6 +168,12 @@ public class HelmKServiceManager implements KServiceLifecycleManager {
             return domainTechDetailsRepository.findByDomainCodename(domain).orElseThrow(() -> new IllegalArgumentException("DomainTechDetails cannot be found for domain " + domain)).getKubernetesIngressClass();
         }
         return ingressManager.getSupportedIngressClass();
+    }
+
+    @Override
+    @Loggable(LogLevel.DEBUG)
+    public void updateHelmRepo() {
+        helmCommandExecutor.executeHelmRepoUpdateCommand();
     }
 
     @Override
@@ -221,10 +227,28 @@ public class HelmKServiceManager implements KServiceLifecycleManager {
             if (!helmRepoUpdateAsyncEnabled && !HelmChartUtils.isOciChart(targetVersion)) {
                 updateHelmRepo();
             }
-            helmCommandExecutor.executeHelmUpgradeCommand(
+            helmCommandExecutor.executeHelmUpgradeWithConfigCommand(
                     getTargetNamespace(serviceInfo),
                     serviceInfo.getDescriptiveDeploymentId().getValue(),
                     targetVersion,
+                    removeRedundantParameters(serviceInfo.getAdditionalParameters()),
+                    serviceInfo.getRemoteCluster() != null ? serviceInfo.getRemoteCluster().getPathConfigFile() : null
+            );
+        } catch (CommandExecutionException cee) {
+            throw new KServiceManipulationException(HELM_COMMAND_EXECUTION_FAILED_ERROR_MESSAGE + cee.getMessage());
+        }
+    }
+
+    @Override
+    @Loggable(LogLevel.TRACE)
+    public void updateService(Identifier deploymentId) {
+        try {
+            final KubernetesNmServiceInfo serviceInfo = repositoryManager.loadService(deploymentId);
+            helmCommandExecutor.executeHelmUpgradeWithConfigCommand(
+                    getTargetNamespace(serviceInfo),
+                    serviceInfo.getDescriptiveDeploymentId().getValue(),
+                    serviceInfo.getKubernetesTemplate(),
+                    removeRedundantParameters(serviceInfo.getAdditionalParameters()),
                     serviceInfo.getRemoteCluster() != null ? serviceInfo.getRemoteCluster().getPathConfigFile() : null
             );
         } catch (CommandExecutionException cee) {

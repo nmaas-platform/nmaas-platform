@@ -15,6 +15,7 @@ import net.geant.nmaas.orchestration.events.app.AppRemoveActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppRemoveFailedActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppRestartActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppUpdateBasicAuthActionEvent;
+import net.geant.nmaas.orchestration.events.app.AppUpdateConfigurationActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppUpgradeActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppVerifyRequestActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppVerifyServiceActionEvent;
@@ -32,7 +33,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -42,8 +42,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
@@ -56,12 +54,9 @@ import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 @Slf4j
 public class DefaultAppLifecycleManager implements AppLifecycleManager {
 
-    public static final String TAG_DOT = "_dot_";
-    public static final String TAG_BRACKET = "_bracket_";
-
     private final AppDeploymentRepositoryManager deploymentRepositoryManager;
     private final ApplicationEventPublisher eventPublisher;
-    private final NmServiceRepositoryManager serviceRepositoryManager;
+    private final NmServiceRepositoryManager<?> serviceRepositoryManager;
 
     private final UserRepository userRepository;
 
@@ -130,7 +125,7 @@ public class DefaultAppLifecycleManager implements AppLifecycleManager {
     private boolean deploymentIdAlreadyInUse(Identifier generatedId) {
         try {
             deploymentRepositoryManager.load(generatedId);
-        } catch (InvalidDeploymentIdException e) {
+        } catch (InvalidDeploymentIdException _) {
             return false;
         }
         return true;
@@ -161,6 +156,7 @@ public class DefaultAppLifecycleManager implements AppLifecycleManager {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void applyConfiguration(Identifier deploymentId, AppConfigurationDto configuration, String initiator) {
         final AppDeployment appDeployment = deploymentRepositoryManager.load(deploymentId);
+
         verifyTermsAcceptanceIfRequired(configuration, initiator, appDeployment);
         Map<String, String> additionalParameters = preprocessParameters(configuration.getAdditionalParameters());
         Map<String, String> mandatoryParameters = preprocessParameters(configuration.getMandatoryParameters());
@@ -178,6 +174,7 @@ public class DefaultAppLifecycleManager implements AppLifecycleManager {
             serviceRepositoryManager.addAdditionalParameters(deploymentId, additionalParameters);
         }
         if (!mandatoryParameters.isEmpty()) {
+            logWarningIfMandatoryParametersProvided(deploymentId, mandatoryParameters);
             serviceRepositoryManager.addAdditionalParameters(deploymentId, mandatoryParameters);
         }
         if (!accessCredentials.isEmpty()) {
@@ -240,11 +237,38 @@ public class DefaultAppLifecycleManager implements AppLifecycleManager {
             return Collections.emptyMap();
         }
         try {
-            Map<String, String> mappedParameters = jsonMapper.readValue(inputJson, new TypeReference<Map<String, String>>() {
-            });
-            return mappedParameters != null ? mappedParameters : Collections.emptyMap();
+            JsonNode root = jsonMapper.readTree(inputJson);
+            if (root == null || root.isNull()) {
+                return Collections.emptyMap();
+            }
+            Map<String, String> mappedParameters = new HashMap<>();
+            flattenJsonNode("", root, mappedParameters);
+            return mappedParameters;
         } catch (JacksonException e) {
             throw new UserConfigHandlingException("Wasn't able to map additional parameters to model map -> " + e.getMessage());
+        }
+    }
+
+    /**
+     * Recursively flattens a JSON tree into a flat {@code Map<String, String>}
+     * using Helm-compatible dotted/bracket key notation, so that nested objects
+     * and arrays are represented as leaf entries (e.g. {@code targets[0].Addresses[0].ipAddress}).
+     */
+    private void flattenJsonNode(String prefix, JsonNode node, Map<String, String> result) {
+        if (node.isObject()) {
+            for (var entry : node.properties()) {
+                String key = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
+                flattenJsonNode(key, entry.getValue(), result);
+            }
+        } else if (node.isArray()) {
+            for (int i = 0; i < node.size(); i++) {
+                String key = prefix + "[" + i + "]";
+                flattenJsonNode(key, node.get(i), result);
+            }
+        } else {
+            if (!node.isNull()) {
+                result.put(prefix, node.asString());
+            }
         }
     }
 
@@ -262,25 +286,10 @@ public class DefaultAppLifecycleManager implements AppLifecycleManager {
         Map<String, String> newMap = new HashMap<>();
         for (Map.Entry<String, String> entry : parameters.entrySet()) {
             if (StringUtils.isNotEmpty(entry.getValue())) {
-                newMap.put(processParamName(entry.getKey()), processParamValue(entry.getValue()));
+                newMap.put(ParamKeySanitizer.sanitizeKey(entry.getKey()), processParamValue(entry.getValue()));
             }
         }
         return newMap;
-    }
-
-    private static String processParamName(String name) {
-        String processed = name.replace(TAG_DOT, ".");
-        if (countBrackets(name) == 2) {
-            processed = processed.replaceFirst(TAG_BRACKET, "[").replaceFirst(TAG_BRACKET, "]");
-        }
-        return processed;
-    }
-
-    public static int countBrackets(String text) {
-        Matcher m = Pattern.compile(Pattern.quote(TAG_BRACKET)).matcher(text);
-        int count = 0;
-        while (m.find()) count++;
-        return count;
     }
 
     private static String processParamValue(String value) {
@@ -361,15 +370,42 @@ public class DefaultAppLifecycleManager implements AppLifecycleManager {
         }
     }
 
+    /**
+     * Updates configuration of an already running application. It doesn't take into consideration changes made to
+     * parameters used to populate application configuration files (those changes are ignored).
+     *
+     * @param deploymentId  unique identifier of the deployed user application
+     * @param configuration updated application configuration provided by the user
+     * @param initiator     username of a user who triggered this action
+     */
     @Override
     @Loggable(LogLevel.INFO)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void updateConfiguration(Identifier deploymentId, AppConfigurationDto configuration) {
-        // only access credentials update is currently supported
+    public void updateConfiguration(Identifier deploymentId, AppConfigurationDto configuration, String initiator) {
+        Map<String, String> additionalParameters = preprocessParameters(configuration.getAdditionalParameters());
+        Map<String, String> mandatoryParameters = preprocessParameters(configuration.getMandatoryParameters());
         Map<String, String> accessCredentials = preprocessParameters(configuration.getAccessCredentials());
+
+        if (!additionalParameters.isEmpty()) {
+            serviceRepositoryManager.addAdditionalParameters(deploymentId, additionalParameters);
+        }
+        if (!mandatoryParameters.isEmpty()) {
+            logWarningIfMandatoryParametersProvided(deploymentId, mandatoryParameters);
+            serviceRepositoryManager.addAdditionalParameters(deploymentId, mandatoryParameters);
+        }
         if (!accessCredentials.isEmpty()) {
             triggerBasicAuthUpdate(deploymentId, accessCredentials);
         }
+        eventPublisher.publishEvent(new AppUpdateConfigurationActionEvent(this, deploymentId, initiator));
+    }
+
+    /**
+     * Mandatory parameters are deprecated and will no longer be consumed at deployment time. The log message
+     * reports deployments that still provide them, so they can be migrated to additional parameters.
+     */
+    private void logWarningIfMandatoryParametersProvided(Identifier deploymentId, Map<String, String> mandatoryParameters) {
+        log.warn("Mandatory parameters were provided for deployment {} and will be ignored in the future: {}",
+                deploymentId, mandatoryParameters.keySet());
     }
 
     @Override

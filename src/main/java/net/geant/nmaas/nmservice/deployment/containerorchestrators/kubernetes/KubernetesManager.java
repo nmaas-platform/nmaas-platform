@@ -15,6 +15,7 @@ import net.geant.nmaas.kubernetes.remote.entities.KCluster;
 import net.geant.nmaas.nmservice.deployment.ContainerOrchestrator;
 import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.components.cluster.KClusterCheckException;
 import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.components.helm.HelmChartIngressVariable;
+import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.components.helm.HelmKServiceManager;
 import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.components.ingress.IngressControllerManipulationException;
 import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.entities.KubernetesNmServiceInfo;
 import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.entities.KubernetesTemplate;
@@ -30,6 +31,7 @@ import net.geant.nmaas.nmservice.deployment.exceptions.CouldNotPrepareEnvironmen
 import net.geant.nmaas.nmservice.deployment.exceptions.CouldNotRemoveServiceException;
 import net.geant.nmaas.nmservice.deployment.exceptions.CouldNotRestartServiceException;
 import net.geant.nmaas.nmservice.deployment.exceptions.CouldNotResumeServiceException;
+import net.geant.nmaas.nmservice.deployment.exceptions.CouldNotUpdateKubernetesServiceException;
 import net.geant.nmaas.nmservice.deployment.exceptions.CouldNotUpgradeKubernetesServiceException;
 import net.geant.nmaas.nmservice.deployment.exceptions.ServiceRequestVerificationException;
 import net.geant.nmaas.orchestration.AppComponentDetails;
@@ -44,6 +46,7 @@ import net.geant.nmaas.orchestration.entities.AppStorageVolume;
 import net.geant.nmaas.orchestration.exceptions.InvalidConfigurationException;
 import net.geant.nmaas.orchestration.exceptions.InvalidDeploymentIdException;
 import net.geant.nmaas.portal.api.exceptions.ProcessingException;
+import net.geant.nmaas.portal.service.VariableService;
 import net.geant.nmaas.utils.logging.LogLevel;
 import net.geant.nmaas.utils.logging.Loggable;
 import org.apache.commons.lang3.StringUtils;
@@ -89,6 +92,7 @@ public class KubernetesManager implements ContainerOrchestrator {
     private final KubernetesApiJanitorService kubernetesApiJanitorService;
     private final RemoteClusterManagementService remoteClusterManager;
     private final RemoteClusterMonitoringService remoteClusterMonitor;
+    private final VariableService variableService;
 
     @Override
     @Loggable(LogLevel.INFO)
@@ -132,7 +136,9 @@ public class KubernetesManager implements ContainerOrchestrator {
             additionalParameters.putAll(createAdditionalParametersMap(deploymentId, appDeploymentSpec.getDeployParameters(), serviceInfo.getRemoteCluster()));
         }
         if (appDeploymentSpec.getGlobalDeployParameters() != null && !appDeploymentSpec.getGlobalDeployParameters().isEmpty()) {
-            additionalParameters.putAll(KubernetesParameterGenerator.createAdditionalGlobalParametersMap(appDeploymentSpec.getGlobalDeployParameters()));
+            additionalParameters.putAll(KubernetesParameterGenerator.createAdditionalGlobalParametersMap(
+                    appDeploymentSpec.getGlobalDeployParameters(),
+                    name -> this.resolveVariableReference(name, appDeployment.getDomain())));
         }
         serviceInfo.setAdditionalParameters(additionalParameters);
         repositoryManager.storeService(serviceInfo);
@@ -142,6 +148,15 @@ public class KubernetesManager implements ContainerOrchestrator {
         return storageVolumes.stream()
                 .map(ServiceStorageVolume::fromAppStorageVolume)
                 .collect(Collectors.toSet());
+    }
+
+    private String resolveVariableReference(String variableName, String domainCodename) {
+        try {
+            return variableService.getRawValue(variableName, domainCodename);
+        } catch (Exception _) {
+            throw new ServiceRequestVerificationException(
+                    "Referenced variable " + variableName + " no longer exists in the central variable storage");
+        }
     }
 
     private Set<ServiceAccessMethod> generateTemplateAccessMethods(Set<AppAccessMethod> accessMethods) {
@@ -381,7 +396,7 @@ public class KubernetesManager implements ContainerOrchestrator {
                 accessMethods.add(copy);
             });
             repositoryManager.updateKServiceAccessMethods(accessMethods);
-        } catch (JanitorException je) {
+        } catch (JanitorException _) {
             log.error("Could not retrieve IP for {}", service.getDescriptiveDeploymentId());
         }
     }
@@ -471,15 +486,15 @@ public class KubernetesManager implements ContainerOrchestrator {
     public AppUiAccessDetails serviceAccessDetails(Identifier deploymentId) {
         try {
             retrieveOrUpdateInternalServiceIpAddress(repositoryManager.loadService(deploymentId));
-            Set<ServiceAccessMethodDto> serviceAccessMethodViewSet = new HashSet<>();
+            Set<ServiceAccessMethodDto> serviceAccessMethodDtoSet = new HashSet<>();
             repositoryManager.loadService(deploymentId).getAccessMethods().stream()
                     .filter(ServiceAccessMethod::isEnabled)
                     .map(ServiceAccessMethod::copy)
                     .forEach(m -> {
                         m.setUrl(m.getUrl() + getExternalUrlSuffixString(m));
-                        serviceAccessMethodViewSet.add(m.toDto());
+                        serviceAccessMethodDtoSet.add(m.toDto());
                     });
-            return new AppUiAccessDetails(serviceAccessMethodViewSet);
+            return new AppUiAccessDetails(serviceAccessMethodDtoSet);
         } catch (InvalidDeploymentIdException idie) {
             throw new ContainerOrchestratorInternalErrorException(serviceNotFoundMessage(idie.getMessage()));
         }
@@ -493,9 +508,8 @@ public class KubernetesManager implements ContainerOrchestrator {
     @Override
     public Map<String, String> serviceDeployParameters(Identifier deploymentId) {
         try {
-            // TODO filter only relevant parameters
-            return repositoryManager.loadService(deploymentId).getAdditionalParameters();
-        } catch (Exception e) {
+            return HelmKServiceManager.removeRedundantParameters(repositoryManager.loadService(deploymentId).getAdditionalParameters());
+        } catch (Exception _) {
             throw new ProcessingException("Can't find additional parameters for " + deploymentId.value());
         }
     }
@@ -560,6 +574,18 @@ public class KubernetesManager implements ContainerOrchestrator {
             throw new ContainerOrchestratorInternalErrorException(serviceNotFoundMessage(idie.getMessage()));
         } catch (Exception e) {
             throw new CouldNotResumeServiceException(e.getMessage());
+        }
+    }
+
+    @Override
+    @Loggable(LogLevel.INFO)
+    public void updateKubernetesService(Identifier deploymentId) {
+        try {
+            serviceLifecycleManager.updateService(deploymentId);
+        } catch (InvalidDeploymentIdException idie) {
+            throw new ContainerOrchestratorInternalErrorException(serviceNotFoundMessage(idie.getMessage()));
+        } catch (Exception e) {
+            throw new CouldNotUpdateKubernetesServiceException(e.getMessage());
         }
     }
 

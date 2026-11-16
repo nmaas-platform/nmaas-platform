@@ -5,11 +5,13 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.geant.nmaas.api.dto.kubernetes.RemoteKClusterBaseDto;
+import net.geant.nmaas.api.dto.kubernetes.RemoteKClusterCompleteDto;
 import net.geant.nmaas.api.dto.kubernetes.RemoteKClusterDto;
-import net.geant.nmaas.kubernetes.ClusterConfigView;
+import net.geant.nmaas.kubernetes.ClusterConfigDto;
 import net.geant.nmaas.kubernetes.KubernetesApiClientService;
 import net.geant.nmaas.kubernetes.KubernetesClusterDeploymentManager;
 import net.geant.nmaas.kubernetes.KubernetesClusterIngressManager;
+import net.geant.nmaas.kubernetes.remote.api.exceptions.RemoteClusterConfigFileHandlingException;
 import net.geant.nmaas.kubernetes.remote.api.exceptions.RemoteClusterValidationException;
 import net.geant.nmaas.kubernetes.remote.entities.KCluster;
 import net.geant.nmaas.kubernetes.remote.entities.KClusterDeployment;
@@ -28,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.security.Principal;
 import java.time.OffsetDateTime;
@@ -62,11 +65,20 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
 
     @Override
     public RemoteKClusterDto getCluster(Long id, Principal principal) {
+        return toDto(getClusterEntity(id, principal));
+    }
+
+    @Override
+    public RemoteKClusterCompleteDto getClusterForEdit(Long id, Principal principal) {
+        return toCompleteDto(getClusterEntity(id, principal));
+    }
+
+    private KCluster getClusterEntity(Long id, Principal principal) {
         Optional<KCluster> cluster = kClusterRepository.findById(id);
         if (cluster.isPresent()) {
             if (userService.isAdmin(principal.getName())
                     || userService.isUserAdminInAnyDomain(cluster.get().getDomains(), principal.getName())) {
-                return toDto(cluster.get());
+                return cluster.get();
             } else {
                 throw new IllegalArgumentException("No access to cluster " + id);
             }
@@ -78,13 +90,13 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
     @Override
     public List<RemoteKClusterDto> getAllClusters() {
         List<KCluster> clusters = kClusterRepository.findAll();
-        return clusters.stream().map(this::toDto).collect(Collectors.toList());
+        return clusters.stream().map(this::toDto).toList();
     }
 
     @Override
     public List<RemoteKClusterBaseDto> getAllClustersBase() {
         List<KCluster> clusters = kClusterRepository.findAll();
-        return clusters.stream().map(this::toBaseDto).collect(Collectors.toList());
+        return clusters.stream().map(this::toBaseDto).toList();
     }
 
     @Override
@@ -111,40 +123,40 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
         } else {
             clusters = kClusterRepository.findByDomains_Id(domainId);
         }
-        return clusters.stream().map(this::toDto).collect(Collectors.toList());
+        return clusters.stream().map(this::toDto).toList();
     }
 
     @Override
-    public RemoteKClusterDto mapFile(RemoteKClusterDto view, MultipartFile file) {
+    public RemoteKClusterDto mapFile(RemoteKClusterDto dto, MultipartFile file) {
         try {
-            return getRemoteClusterView(view, file.getBytes());
+            return getRemoteClusterDto(dto, file.getBytes());
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RemoteClusterConfigFileHandlingException(e);
         }
     }
 
     @Override
-    public RemoteKClusterDto mapFile(RemoteKClusterDto view, String secretNamespace, String secretName) {
-        return getRemoteClusterView(view, kubernetesApiClientService.readClusterConfigBytesFromSecret(secretNamespace, secretName));
+    public RemoteKClusterDto mapFile(RemoteKClusterDto dto, String secretNamespace, String secretName) {
+        return getRemoteClusterDto(dto, kubernetesApiClientService.readClusterConfigBytesFromSecret(secretNamespace, secretName));
     }
 
-    private RemoteKClusterDto getRemoteClusterView(RemoteKClusterDto view, byte[] fileBytes) {
-        checkRequestRead(view);
+    private RemoteKClusterDto getRemoteClusterDto(RemoteKClusterDto dto, byte[] fileBytes) {
+        checkRequestRead(dto);
 
         ObjectMapper yamlMapper = new ObjectMapper(new YAMLFactory());
         try {
-            ClusterConfigView clusterConfig = yamlMapper.readValue(fileBytes, ClusterConfigView.class);
+            ClusterConfigDto clusterConfig = yamlMapper.readValue(fileBytes, ClusterConfigDto.class);
             log.info("Mapped: {}", clusterConfig.toString());
 
             if (clusterConfig.getClusters().isEmpty()) {
                 log.info("No clusters info provided in configuration file");
             } else if (clusterConfig.getClusters().size() == 1) {
-                log.info("One cluster provided, create view and return ");
-                KClusterDeployment deployment = modelMapper.map(kClusterDeploymentManager.getKClusterDeploymentView(), KClusterDeployment.class);
-                KClusterIngress ingress = modelMapper.map(kClusterIngressManager.getKClusterIngressView(), KClusterIngress.class);
+                log.info("One cluster provided, create dto and return ");
+                KClusterDeployment deployment = modelMapper.map(kClusterDeploymentManager.getKClusterDeploymentDto(), KClusterDeployment.class);
+                KClusterIngress ingress = modelMapper.map(kClusterIngressManager.getKClusterIngressDto(), KClusterIngress.class);
                 return toDto(KCluster.builder()
-                        .name(view.getName())
-                        .description(view.getDescription())
+                        .name(dto.getName())
+                        .description(dto.getDescription())
                         .creationDate(OffsetDateTime.now())
                         .modificationDate(OffsetDateTime.now())
                         .codename(clusterConfig.getClusters().stream().findFirst().get().getName())
@@ -152,15 +164,15 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
                         .deployment(deployment)
                         .ingress(ingress)
                         .state(KClusterState.UNKNOWN)
-                        .contactEmail(view.getContactEmail())
+                        .contactEmail(dto.getContactEmail())
                         .currentStateSince(OffsetDateTime.now())
-                        .domains(toListOfDomains(view))
+                        .domains(toListOfDomains(dto))
                         .build());
             } else {
                 log.warn("More than 1 cluster provided, not implemented yet");
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RemoteClusterConfigFileHandlingException(e);
         }
         return null;
     }
@@ -170,7 +182,7 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
         try {
             return saveNewCluster(remoteClusterSpec, createNamespace, kubeConfigFile.getBytes());
         } catch (IOException | NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
+            throw new RemoteClusterConfigFileHandlingException(e);
         }
     }
 
@@ -180,7 +192,7 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
             byte[] configBytesFromSecret = kubernetesApiClientService.readClusterConfigBytesFromSecret(secretNamespace, secretName);
             return saveNewCluster(remoteClusterSpec, createNamespace, configBytesFromSecret);
         } catch (IOException | NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
+            throw new RemoteClusterConfigFileHandlingException(e);
         }
     }
 
@@ -192,13 +204,13 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
         if (remoteClusterSpec.getDeployment() != null) {
             deployment = modelMapper.map(remoteClusterSpec.getDeployment(), KClusterDeployment.class);
         } else {
-            deployment = modelMapper.map(kClusterDeploymentManager.getKClusterDeploymentView(), KClusterDeployment.class);
+            deployment = modelMapper.map(kClusterDeploymentManager.getKClusterDeploymentDto(), KClusterDeployment.class);
         }
 
         if (remoteClusterSpec.getIngress() != null) {
             ingress = modelMapper.map(remoteClusterSpec.getIngress(), KClusterIngress.class);
         } else {
-            ingress = modelMapper.map(kClusterDeploymentManager.getKClusterDeploymentView(), KClusterIngress.class);
+            ingress = modelMapper.map(kClusterDeploymentManager.getKClusterDeploymentDto(), KClusterIngress.class);
         }
 
         KCluster cluster = KCluster.builder()
@@ -235,9 +247,23 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
                 log.debug("Namespace creation flag is disabled");
             }
             return toDto(savedCluster);
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException _) {
             log.error("Cluster already exists");
             throw new RemoteClusterValidationException("Cluster already exists");
+        }
+    }
+
+    private void updateConfigFile(KCluster updated) {
+        if (updated.getClusterConfigFile() == null) {
+            return;
+        }
+        try {
+            byte[] data = updated.getClusterConfigFile().getBytes(StandardCharsets.UTF_8);
+            String savedPath = saveFileToTmp(data);
+            updated.setPathConfigFile(savedPath);
+            log.debug("Updated configuration kubeConfigFile saved in {}", savedPath);
+        } catch (IOException | NoSuchAlgorithmException e) {
+            throw new RemoteClusterConfigFileHandlingException(e);
         }
     }
 
@@ -254,7 +280,7 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
     }
 
     @Override
-    public RemoteKClusterDto updateCluster(RemoteKClusterDto cluster, Long id) {
+    public RemoteKClusterDto updateCluster(RemoteKClusterCompleteDto cluster, Long id) {
         Optional<KCluster> entity = kClusterRepository.findById(id);
 
         if (entity.isPresent()) {
@@ -265,6 +291,8 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
                 updated.setDescription(cluster.getDescription());
                 updated.setCodename(cluster.getCodename());
                 updated.setModificationDate(OffsetDateTime.now());
+                updated.setClusterConfigFile(cluster.getConfigFileContent());
+                updateConfigFile(updated);
 
                 updated.setDomains(cluster.getDomainNames().stream()
                         .map(d -> {
@@ -279,7 +307,6 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
                 updated.setDeployment(modelMapper.map(cluster.getDeployment(), KClusterDeployment.class));
 
                 updated = kClusterRepository.save(updated);
-                //TODO : implement file update logic
                 return toDto(updated);
             }
         }
@@ -288,14 +315,14 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
     }
 
     @Override
-    public void checkRequest(RemoteKClusterDto view) {
-        if (view.getName() == null) {
+    public void checkRequest(RemoteKClusterDto dto) {
+        if (dto.getName() == null) {
             throw new IllegalArgumentException(CLUSTER_NAME_NULL_MESSAGE);
         }
-        if (view.getDescription() == null) {
+        if (dto.getDescription() == null) {
             throw new IllegalArgumentException("Description of the cluster is null");
         }
-        if (view.getCodename() == null) {
+        if (dto.getCodename() == null) {
             throw new IllegalArgumentException("Codename of the cluster is null");
         }
     }
@@ -306,21 +333,30 @@ public class RemoteClusterManager implements RemoteClusterManagementService {
         }
     }
 
-    private void checkRequest(KCluster entity, RemoteKClusterDto view, Long id) {
-        if (view.getName() == null) {
+    private void checkRequest(KCluster entity, RemoteKClusterDto dto, Long id) {
+        if (dto.getName() == null) {
             throw new IllegalArgumentException(CLUSTER_NAME_NULL_MESSAGE);
         }
-        if (view.getCodename() == null) {
+        if (dto.getCodename() == null) {
             throw new IllegalArgumentException("Codename of the cluster is null");
         }
     }
 
     private RemoteKClusterDto toDto(KCluster kCluster) {
-        RemoteKClusterDto view = modelMapper.map(kCluster, RemoteKClusterDto.class);
+        RemoteKClusterDto dto = modelMapper.map(kCluster, RemoteKClusterDto.class);
         if (Objects.nonNull(kCluster.getDomains())) {
-            view.setDomainNames(kCluster.getDomains().stream().map(Domain::getName).toList());
+            dto.setDomainNames(kCluster.getDomains().stream().map(Domain::getName).toList());
         }
-        return view;
+        return dto;
+    }
+
+    private RemoteKClusterCompleteDto toCompleteDto(KCluster kCluster) {
+        RemoteKClusterCompleteDto dto = modelMapper.map(kCluster, RemoteKClusterCompleteDto.class);
+        dto.setConfigFileContent(kCluster.getClusterConfigFile());
+        if (Objects.nonNull(kCluster.getDomains())) {
+            dto.setDomainNames(kCluster.getDomains().stream().map(Domain::getName).toList());
+        }
+        return dto;
     }
 
     private RemoteKClusterBaseDto toBaseDto(KCluster kCluster) {

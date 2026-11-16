@@ -2,7 +2,7 @@ package net.geant.nmaas.portal.service.impl;
 
 import net.geant.nmaas.portal.api.auth.Registration;
 import net.geant.nmaas.portal.api.bulk.CsvDomain;
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationView;
+import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
 import net.geant.nmaas.portal.api.exceptions.ProcessingException;
 import net.geant.nmaas.portal.api.exceptions.SignupException;
 import net.geant.nmaas.portal.api.security.JWTTokenService;
@@ -39,10 +39,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -276,7 +276,7 @@ class UserServiceImplTest {
         when(userRepository.existsByUsername(anyString())).thenReturn(false);
         Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
         Domain domain = new Domain("GLOBAL", "GLOBAL");
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationView(1L, false, false, "en", false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
         User user = userService.register(registration, domain, null);
         verify(userRepository, times(1)).save(any());
         assertEquals(1, user.getRoles().size());
@@ -287,7 +287,7 @@ class UserServiceImplTest {
     @Test
     void shouldRegisterUserWithGlobalGuestRoleAndRoleInDomain() {
         when(userRepository.existsByUsername(anyString())).thenReturn(false);
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationView(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
         Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
         Domain globalDomain = new Domain("GLOBAL", "GLOBAL");
         Domain domain = new Domain("Non Global", "NONGLO");
@@ -300,22 +300,18 @@ class UserServiceImplTest {
 
     @Test
     void shouldNotRegisterUserWhenUserAlreadyExists() {
-        assertThrows(SignupException.class, () -> {
-            Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
-            Domain domain = new Domain("GLOBAL", "GLOBAL");
-            when(userRepository.existsByUsername(registration.getUsername())).thenReturn(true);
-            userService.register(registration, domain, null);
-        });
+        Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
+        Domain domain = new Domain("GLOBAL", "GLOBAL");
+        when(userRepository.existsByUsername(registration.getUsername())).thenReturn(true);
+        assertThrows(SignupException.class, () -> userService.register(registration, domain, null));
     }
 
     @Test
     void shouldNotRegisterUserWhenUserAlreadyExistsByMail() {
-        assertThrows(SignupException.class, () -> {
-            Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
-            Domain domain = new Domain("GLOBAL", "GLOBAL");
-            when(userRepository.existsByEmail(registration.getEmail())).thenReturn(true);
-            userService.register(registration, domain, null);
-        });
+        Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
+        Domain domain = new Domain("GLOBAL", "GLOBAL");
+        when(userRepository.existsByEmail(registration.getEmail())).thenReturn(true);
+        assertThrows(SignupException.class, () -> userService.register(registration, domain, null));
     }
 
     @Test
@@ -327,20 +323,16 @@ class UserServiceImplTest {
 
     @Test
     void updateShouldFailDueToEmptyUserId() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            User user = new User("test", true);
-            userService.update(user);
-        });
+        User user = new User("test", true);
+        assertThrows(IllegalArgumentException.class, () -> userService.update(user));
     }
 
     @Test
     void updateShouldFailDueToUserDoNotExist() {
-        assertThrows(ProcessingException.class, () -> {
-            when(userRepository.existsById(anyLong())).thenReturn(false);
-            User user = new User("test", true);
-            user.setId((long) 0);
-            userService.update(user);
-        });
+        when(userRepository.existsById(anyLong())).thenReturn(false);
+        User user = new User("test", true);
+        user.setId((long) 0);
+        assertThrows(ProcessingException.class, () -> userService.update(user));
     }
 
     @Test
@@ -439,7 +431,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSOEnable() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationView(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -447,7 +439,7 @@ class UserServiceImplTest {
         csvUser.setSsoEnabled(true);
         Domain domain = new Domain("GLOBAL", "GLOBAL");
 
-        User user = userService.registerBulk(csvUser, domain, null);
+        userService.registerBulk(csvUser, domain, null);
 
         verify(userRepository, times(1)).save(any());
         verify(eventPublisher, times(1)).publishEvent(any());
@@ -455,7 +447,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisable() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationView(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -463,7 +455,7 @@ class UserServiceImplTest {
         csvUser.setSsoEnabled(false);
         Domain domain = new Domain("GLOBAL", "GLOBAL");
 
-        User user = userService.registerBulk(csvUser, domain, null);
+        userService.registerBulk(csvUser, domain, null);
 
         verify(userRepository, times(1)).save(any());
         verify(eventPublisher, times(1)).publishEvent(any());
@@ -471,7 +463,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisableGlobally() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationView(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -487,7 +479,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisableGloballyMailOff() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationView(1L, false, false, "en", false, false, new ArrayList<>(), true, false, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");

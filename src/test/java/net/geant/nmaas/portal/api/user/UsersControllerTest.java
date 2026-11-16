@@ -22,6 +22,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.security.Principal;
@@ -32,6 +35,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -109,11 +114,64 @@ class UsersControllerTest {
 
     @Test
     void shouldNotRetrieveNonExistingUser() {
-        assertThrows(MissingElementException.class, () -> {
-            Long userId = 5L;
-            when(userService.findById(userId)).thenReturn(Optional.empty());
-            usersController.getUser(userId, principal);
-        });
+        Long userId = 5L;
+        when(userService.findById(userId)).thenReturn(Optional.empty());
+        assertThrows(MissingElementException.class, () -> usersController.getUser(userId, principal));
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenSearchPartNotProvided() {
+        List<UserInfoDto> result = usersController.searchUser(null, null);
+        assertEquals(0, result.size());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void shouldSearchUserWithSearchPart() {
+        when(userService.findAll()).thenReturn(userList.stream().map(this::userWithEmail).toList());
+        List<UserInfoDto> result = usersController.searchUser(userList.get(0).getUsername() + "@example.com", null);
+        assertEquals(1, result.size());
+        assertEquals(userList.get(0).getUsername(), result.getFirst().getUsername());
+    }
+
+    @Test
+    void shouldSearchUserWithSearchPartAndDomainId() {
+        when(userService.findAll()).thenReturn(userList.stream().map(this::userWithEmail).toList());
+        List<UserInfoDto> result = usersController.searchUser(userList.get(0).getUsername() + "@example.com", DOMAIN.getId());
+        // both fixture users are members of DOMAIN, so they are excluded
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    void shouldReturnEmptyListWhenSearchPartNotProvidedButDomainIdGiven() {
+        List<UserInfoDto> result = usersController.searchUser(null, DOMAIN.getId());
+        assertEquals(0, result.size());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void shouldReturnEmptyListForGroupManagersSearchWhenSearchPartNotProvided() {
+        List<UserInfoDto> result = usersController.searchGroupManagers(null);
+        assertEquals(0, result.size());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void shouldSearchGroupManagersWithSearchPart() {
+        User groupManager = new User("groupmanager", true, "gm123", DOMAIN, Role.ROLE_GROUP_MANAGER);
+        groupManager.setId(3L);
+        when(userService.findAll()).thenReturn(List.of(
+                userWithEmail(userList.get(0)),
+                userWithEmail(userList.get(1)),
+                userWithEmail(groupManager)));
+        List<UserInfoDto> result = usersController.searchGroupManagers("groupmanager@example.com");
+        assertEquals(1, result.size());
+        assertEquals("groupmanager", result.getFirst().getUsername());
+    }
+
+    private User userWithEmail(User user) {
+        user.setEmail(user.getUsername() + "@example.com");
+        return user;
     }
 
     @Test
@@ -128,43 +186,34 @@ class UsersControllerTest {
 
     @Test
     void shouldNotUpdateNonExistingUser() {
-        assertThrows(MissingElementException.class, () -> {
-            Long userId = 5L;
-            when(userService.findById(userId)).thenReturn(Optional.empty());
-            UserRequest userRequest = new UserRequest(userId, "test", "pass");
-            usersController.updateUser(userId, userRequest, principal);
-        });
+        Long userId = 5L;
+        when(userService.findById(userId)).thenReturn(Optional.empty());
+        UserRequest userRequest = new UserRequest(userId, "test", "pass");
+        assertThrows(MissingElementException.class, () -> usersController.updateUser(userId, userRequest, principal));
     }
 
     @Test
     void shouldNotUpdateWithNullId() {
-        assertThrows(MissingElementException.class, () -> {
-            Long userId = null;
-            UserRequest userRequest = new UserRequest(userId, userList.getFirst().getUsername(), userList.getFirst().getPassword());
-            when(userService.findById(userId)).thenReturn(Optional.empty());
-            usersController.updateUser(userId, userRequest, principal);
-        });
+        Long userId = null;
+        UserRequest userRequest = new UserRequest(userId, userList.getFirst().getUsername(), userList.getFirst().getPassword());
+        when(userService.findById(userId)).thenReturn(Optional.empty());
+        assertThrows(MissingElementException.class, () -> usersController.updateUser(userId, userRequest, principal));
     }
 
     @Test
     void shouldNotUpdateWithNullUserRequest() {
-        assertThrows(MissingElementException.class, () -> {
-            Long userId = 1L;
-            usersController.updateUser(userId, null, principal);
-        });
+        Long userId = 1L;
+        assertThrows(MissingElementException.class, () -> usersController.updateUser(userId, null, principal));
     }
 
     @Test
     void shouldNotUpdateUserWithNonUniqueEmail() {
         when(principal.getName()).thenReturn(userList.getFirst().getUsername());
-        assertThrows(ProcessingException.class, () -> {
-            when(userService.existsByEmail(anyString())).thenReturn(true);
-            UserRequest userRequest = new UserRequest(userList.getFirst().getId(), userList.getFirst().getUsername(), userList.get(0).getPassword());
-            userRequest.setEmail("test@nmaas.net");
-            userRequest.setFirstname("test");
-            usersController.updateUser(userList.getFirst().getId(), userRequest, principal);
-            verify(userService, times(2)).update(userList.getFirst());
-        });
+        when(userService.existsByEmail(anyString())).thenReturn(true);
+        UserRequest userRequest = new UserRequest(userList.getFirst().getId(), userList.getFirst().getUsername(), userList.get(0).getPassword());
+        userRequest.setEmail("test@nmaas.net");
+        userRequest.setFirstname("test");
+        assertThrows(ProcessingException.class, () -> usersController.updateUser(userList.getFirst().getId(), userRequest, principal));
     }
 
     @Test
@@ -186,11 +235,9 @@ class UsersControllerTest {
 
     @Test
     void shouldNotGetUserRolesForNonExistingUser() {
-        assertThrows(MissingElementException.class, () -> {
-            Long userId = 5L;
-            when(userService.findById(userId)).thenReturn(Optional.empty());
-            Set<UserRoleDto> result = usersController.getUserRoles(userId);
-        });
+        Long userId = 5L;
+        when(userService.findById(userId)).thenReturn(Optional.empty());
+        assertThrows(MissingElementException.class, () -> usersController.getUserRoles(userId));
     }
 
     @Test
@@ -233,31 +280,25 @@ class UsersControllerTest {
 
     @Test
     void shouldNotRemoveUserRoleWhenUserIdIsNull() {
-        assertThrows(MissingElementException.class, () -> {
-            Long userId = null;
-            UserRoleDto userRole = new UserRoleDto();
-            userRole.setRole(RoleDto.ROLE_OPERATOR);
-            when(userService.findById(userId)).thenReturn(Optional.empty());
-            usersController.removeUserRole(userId, userRole, principal);
-        });
+        Long userId = null;
+        UserRoleDto userRole = new UserRoleDto();
+        userRole.setRole(RoleDto.ROLE_OPERATOR);
+        when(userService.findById(userId)).thenReturn(Optional.empty());
+        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userId, userRole, principal));
     }
 
     @Test
     void shouldNotRemoveUserRoleWhenUserRoleIsNull() {
-        assertThrows(MissingElementException.class, () -> {
-            UserRoleDto userRole = null;
-            usersController.removeUserRole(userList.getFirst().getId(), userRole, principal);
-        });
+        UserRoleDto userRole = null;
+        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
     void shouldNotRemoveUserRoleWithoutDomain() {
-        assertThrows(MissingElementException.class, () -> {
-            UserRoleDto userRole = new UserRoleDto();
-            userRole.setRole(RoleDto.ROLE_OPERATOR);
-            when(domainService.getGlobalDomain()).thenReturn(Optional.empty());
-            usersController.removeUserRole(userList.getFirst().getId(), userRole, principal);
-        });
+        UserRoleDto userRole = new UserRoleDto();
+        userRole.setRole(RoleDto.ROLE_OPERATOR);
+        when(domainService.getGlobalDomain()).thenReturn(Optional.empty());
+        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
@@ -272,14 +313,11 @@ class UsersControllerTest {
 
     @Test
     void shouldNotChangePasswordOnPreviousPasswordMismatch() {
-        assertThrows(ProcessingException.class, () -> {
-            when(principal.getName()).thenReturn(userList.getFirst().getUsername());
-            when(userService.findByUsername(userList.getFirst().getUsername())).thenReturn(Optional.of(userList.getFirst()));
-            PasswordChangeRequest passwordChange = new PasswordChangeRequest("wrongpass", "test1234");
-            when(passwordEncoder.matches(userList.getFirst().getPassword(), passwordChange.password())).thenReturn(false);
-            usersController.changePassword(principal, passwordChange);
-            verify(userService, times(1)).update(userList.getFirst());
-        });
+        when(principal.getName()).thenReturn(userList.getFirst().getUsername());
+        when(userService.findByUsername(userList.getFirst().getUsername())).thenReturn(Optional.of(userList.getFirst()));
+        PasswordChangeRequest passwordChange = new PasswordChangeRequest("wrongpass", "test1234");
+        when(passwordEncoder.matches(userList.getFirst().getPassword(), passwordChange.password())).thenReturn(false);
+        assertThrows(ProcessingException.class, () -> usersController.changePassword(principal, passwordChange));
     }
 
     @Test
@@ -301,22 +339,18 @@ class UsersControllerTest {
 
     @Test
     void shouldNotGetDomainUserWhenDomainNotExists() {
-        assertThrows(MissingElementException.class, () -> {
-            Long domainId = 5L;
-            Long userId = 1L;
-            when(domainService.getMember(domainId, userId)).thenThrow(ObjectNotFoundException.class);
-            UserDto user = usersController.getDomainUser(domainId, userId);
-        });
+        Long domainId = 5L;
+        Long userId = 1L;
+        when(domainService.getMember(domainId, userId)).thenThrow(ObjectNotFoundException.class);
+        assertThrows(MissingElementException.class, () -> usersController.getDomainUser(domainId, userId));
     }
 
     @Test
     void shouldNotGetDomainUserWhenUserNotExist() {
-        assertThrows(ProcessingException.class, () -> {
-            Long domainId = 1L;
-            Long userId = 8L;
-            when(domainService.getMember(domainId, userId)).thenThrow(ProcessingException.class);
-            usersController.getDomainUser(domainId, userId);
-        });
+        Long domainId = 1L;
+        Long userId = 8L;
+        when(domainService.getMember(domainId, userId)).thenThrow(ProcessingException.class);
+        assertThrows(ProcessingException.class, () -> usersController.getDomainUser(domainId, userId));
     }
 
     @Test
@@ -363,43 +397,35 @@ class UsersControllerTest {
 
     @Test
     void shouldNotAddUserRoleWithNullUserRole() {
-        assertThrows(MissingElementException.class, () -> {
-            UserRoleDto userRole = new UserRoleDto();
-            userRole.setRole(null);
-            usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal);
-        });
+        UserRoleDto userRole = new UserRoleDto();
+        userRole.setRole(null);
+        assertThrows(MissingElementException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
     void shouldNotAddGlobalUserRoleInNotGlobalDomain() {
-        assertThrows(ProcessingException.class, () -> {
-            UserRoleDto userRole = new UserRoleDto();
-            userRole.setDomainId(DOMAIN.getId());
-            userRole.setRole(RoleDto.ROLE_OPERATOR);
-            when(domainService.findDomain(GLOBAL_DOMAIN.getId())).thenReturn(Optional.of(GLOBAL_DOMAIN));
-            usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal);
-        });
+        UserRoleDto userRole = new UserRoleDto();
+        userRole.setDomainId(DOMAIN.getId());
+        userRole.setRole(RoleDto.ROLE_OPERATOR);
+        when(domainService.findDomain(GLOBAL_DOMAIN.getId())).thenReturn(Optional.of(GLOBAL_DOMAIN));
+        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
     void shouldNotAddNonGlobalRoleToGlobalDomain() {
-        assertThrows(ProcessingException.class, () -> {
-            UserRoleDto userRole = new UserRoleDto();
-            userRole.setDomainId(GLOBAL_DOMAIN.getId());
-            userRole.setRole(RoleDto.ROLE_DOMAIN_ADMIN);
-            when(domainService.findDomain(GLOBAL_DOMAIN.getId())).thenReturn(Optional.of(GLOBAL_DOMAIN));
-            usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal);
-        });
+        UserRoleDto userRole = new UserRoleDto();
+        userRole.setDomainId(GLOBAL_DOMAIN.getId());
+        userRole.setRole(RoleDto.ROLE_DOMAIN_ADMIN);
+        when(domainService.findDomain(GLOBAL_DOMAIN.getId())).thenReturn(Optional.of(GLOBAL_DOMAIN));
+        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
     void shouldNotAddGlobalRoleToCustomDomain() {
-        assertThrows(ProcessingException.class, () -> {
-            UserRoleDto userRole = new UserRoleDto();
-            userRole.setDomainId(DOMAIN.getId());
-            userRole.setRole(RoleDto.ROLE_SYSTEM_ADMIN);
-            usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal);
-        });
+        UserRoleDto userRole = new UserRoleDto();
+        userRole.setDomainId(DOMAIN.getId());
+        userRole.setRole(RoleDto.ROLE_SYSTEM_ADMIN);
+        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
@@ -439,6 +465,40 @@ class UsersControllerTest {
         when(instanceService.findAllByOwner(tester.getId())).thenReturn(new ArrayList<>());
         usersController.deleteUser(tester.getId());
         verify(userService, times(1)).deleteById(tester.getId());
+    }
+
+    @Test
+    void shouldApplyNullsFirstForAscendingLoginDateSort() {
+        Pageable input = PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "firstLoginDate"));
+        Pageable output = UsersController.withNullsFirstLoginDateSort(input);
+        Sort.Order order = output.getSort().getOrderFor("firstLoginDate");
+        assertThat(order, is(notNullValue()));
+        assertEquals(Sort.NullHandling.NULLS_FIRST, order.getNullHandling());
+    }
+
+    @Test
+    void shouldApplyNullsLastForDescendingLoginDateSort() {
+        Pageable input = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "lastSuccessfulLoginDate"));
+        Pageable output = UsersController.withNullsFirstLoginDateSort(input);
+        Sort.Order order = output.getSort().getOrderFor("lastSuccessfulLoginDate");
+        assertThat(order, is(notNullValue()));
+        assertEquals(Sort.NullHandling.NULLS_LAST, order.getNullHandling());
+    }
+
+    @Test
+    void shouldNotAlterNullHandlingForOtherSortProperties() {
+        Pageable input = PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "id"));
+        Pageable output = UsersController.withNullsFirstLoginDateSort(input);
+        Sort.Order order = output.getSort().getOrderFor("id");
+        assertThat(order, is(notNullValue()));
+        assertEquals(Sort.NullHandling.NATIVE, order.getNullHandling());
+    }
+
+    @Test
+    void shouldLeaveUnsortedPageableUntouched() {
+        Pageable input = PageRequest.of(0, 10);
+        Pageable output = UsersController.withNullsFirstLoginDateSort(input);
+        assertEquals(input, output);
     }
 
 }

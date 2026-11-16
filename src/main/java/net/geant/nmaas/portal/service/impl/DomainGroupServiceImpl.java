@@ -76,9 +76,9 @@ public class DomainGroupServiceImpl implements DomainGroupService {
         domainGroupEntity.setApplicationStatePerDomain(applicationStatePerDomainList);
         domainGroupEntity = domainGroupRepository.save(domainGroupEntity);
 
-        DomainGroupDto domainGroupView = modelMapper.map(domainGroupEntity, DomainGroupDto.class);
-        eventPublisher.publishEvent(new DomainGroupChangedEvent(this, "create", domainGroupView));
-        return domainGroupView;
+        DomainGroupDto response = modelMapper.map(domainGroupEntity, DomainGroupDto.class);
+        eventPublisher.publishEvent(new DomainGroupChangedEvent(this, "create", response));
+        return response;
     }
 
     @Override
@@ -123,7 +123,7 @@ public class DomainGroupServiceImpl implements DomainGroupService {
     @Override
     public void deleteDomainGroup(Long domainGroupId) {
         DomainGroup domainGroup = domainGroupRepository.findById(domainGroupId).orElseThrow();
-        DomainGroupDto domainGroupView = modelMapper.map(domainGroup, DomainGroupDto.class);
+        DomainGroupDto domainGroupDto = modelMapper.map(domainGroup, DomainGroupDto.class);
         List<Domain> toRemove = new ArrayList<>(domainGroup.getDomains());
         Iterator<Domain> iterator = toRemove.iterator();
         while (iterator.hasNext()) {
@@ -133,7 +133,7 @@ public class DomainGroupServiceImpl implements DomainGroupService {
             iterator.remove();
         }
         domainGroupRepository.deleteById(domainGroupId);
-        eventPublisher.publishEvent(new DomainGroupChangedEvent(this, "delete", domainGroupView));
+        eventPublisher.publishEvent(new DomainGroupChangedEvent(this, "delete", domainGroupDto));
     }
 
     @Override
@@ -184,20 +184,19 @@ public class DomainGroupServiceImpl implements DomainGroupService {
     }
 
     @Override
-    public DomainGroupDto updateDomainGroup(Long domainGroupId, DomainGroupDto view) {
-        if (!domainGroupId.equals(view.getId())) {
+    public DomainGroupDto updateDomainGroup(Long domainGroupId, DomainGroupDto dto) {
+        if (!domainGroupId.equals(dto.getId())) {
             throw new ProcessingException(String.format("Wrong domain group identifier (%s)", domainGroupId));
         }
-        DomainGroup domainGroup = this.domainGroupRepository.findById(domainGroupId).orElseThrow();
-        // updateRolesInDomainsByUsers(view);
-        domainGroup.setCodename(view.getCodename());
-        domainGroup.setName(view.getName());
-        domainGroup.setManagers(view.getManagers().stream()
+        DomainGroup domainGroup = domainGroupRepository.findById(domainGroupId).orElseThrow();
+        domainGroup.setCodename(dto.getCodename());
+        domainGroup.setName(dto.getName());
+        domainGroup.setManagers(dto.getManagers().stream()
                 .map(user -> modelMapper.map(user, User.class))
                 .collect(Collectors.toCollection(ArrayList::new))
         );
         for (ApplicationStatePerDomain appState : domainGroup.getApplicationStatePerDomain()) {
-            for (ApplicationStatePerDomainDto appStateView : view.getApplicationStatePerDomain()) {
+            for (ApplicationStatePerDomainDto appStateView : dto.getApplicationStatePerDomain()) {
                 if (appState.getApplicationBase().getId().equals(appStateView.getApplicationBaseId())) {
                     appState.applyChangedState(appStateView);
                 }
@@ -206,9 +205,9 @@ public class DomainGroupServiceImpl implements DomainGroupService {
 
         domainGroupRepository.save(domainGroup);
 
-        DomainGroupDto domainGroupView = modelMapper.map(domainGroup, DomainGroupDto.class);
-        eventPublisher.publishEvent(new DomainGroupChangedEvent(this, "update", domainGroupView));
-        return domainGroupView;
+        DomainGroupDto domainGroupDto = modelMapper.map(domainGroup, DomainGroupDto.class);
+        eventPublisher.publishEvent(new DomainGroupChangedEvent(this, "update", domainGroupDto));
+        return domainGroupDto;
     }
 
     protected void checkParam(DomainGroupDto domainGroup) {

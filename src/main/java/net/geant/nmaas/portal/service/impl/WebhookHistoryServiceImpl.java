@@ -20,7 +20,9 @@ import org.springframework.stereotype.Service;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,9 +35,11 @@ public class WebhookHistoryServiceImpl implements WebhookHistoryService {
     private final DomainRepository domainRepository;
     private final ModelMapper modelMapper;
     private final JsonMapper jsonMapper;
+    private final Clock clock;
+
 
     @Override
-    public void create(WebhookEventDto webhook, Object payload, Integer responseStatus, String responseBody) {
+    public void create(WebhookEventDto webhook, Object payload, Integer responseStatus, String responseBody, String requestBody) {
         WebhookHistory webhookHistory = new WebhookHistory();
         webhookHistory.setWebhookEventId(webhook.getId());
         webhookHistory.setEventType(WebhookEventType.from(webhook.getEventType()));
@@ -43,14 +47,18 @@ public class WebhookHistoryServiceImpl implements WebhookHistoryService {
             webhookHistory.setDomainCodename(webhook.getDomain().getCodename());
         }
         webhookHistory.setUrl(webhook.getTargetUrl());
-        try {
-            webhookHistory.setRequestBody(jsonMapper.writeValueAsString(payload));
-        } catch (JacksonException e) {
-            log.warn("Failed to write webhook request body to json String with error: {}", e.getMessage());
+        if(requestBody != null && !requestBody.isBlank()) {
+        webhookHistory.setRequestBody(requestBody);
+        }else{
+            try {
+                webhookHistory.setRequestBody(jsonMapper.writeValueAsString(payload));
+            } catch (JacksonException e) {
+                log.warn("Failed to write webhook request body to json String with error: {}", e.getMessage());
+            }
         }
         webhookHistory.setResponseStatus(responseStatus);
         webhookHistory.setResponseBody(responseBody);
-        webhookHistory.setExecutionTimestamp(LocalDateTime.now());
+        webhookHistory.setExecutionTimestamp(LocalDateTime.now(clock));
         webhookHistoryRepository.save(webhookHistory);
     }
 

@@ -38,7 +38,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -174,7 +176,7 @@ public class UsersController {
     public Page<UserListEntryDto> getUsersList(@PageableDefault(page = 0, size = 15, sort = "id") Pageable pageable,
                                                @RequestParam(required = false) String searchValue,
                                                Principal principal) {
-        return userEntryListRepository.findAll(searchValue, pageable)
+        return userEntryListRepository.findAll(searchValue, withNullsFirstLoginDateSort(pageable))
                 .map(UserListEntry::toDto);
     }
 
@@ -183,8 +185,35 @@ public class UsersController {
     public Page<UserListEntryDto> getUsersListDomain(@PageableDefault(page = 0, size = 15, sort = "id") Pageable pageable,
                                                      @RequestParam(required = false) String searchValue,
                                                      @PathVariable Long domainId) {
-        return userEntryListRepository.findAllByDomainId(domainId, searchValue, pageable)
+        return userEntryListRepository.findAllByDomainId(domainId, searchValue, withNullsFirstLoginDateSort(pageable))
                 .map(UserListEntry::toDto);
+    }
+
+    /**
+     * Login date columns whose NULL values must be treated as the oldest when
+     * sorting.
+     */
+    private static final Set<String> NULLS_FIRST_SORT_PROPERTIES =
+            Set.of("firstLoginDate", "lastSuccessfulLoginDate");
+
+    /**
+     * Returns a {@link Pageable} equivalent to the given one but whose
+     * {@code firstLoginDate}/{@code lastSuccessfulLoginDate} sort orders carry
+     * explicit NULL handling
+     */
+    static Pageable withNullsFirstLoginDateSort(Pageable pageable) {
+        if (pageable.isUnpaged() || pageable.getSort().isUnsorted()) {
+            return pageable;
+        }
+        Sort rewritten = Sort.by(pageable.getSort().stream()
+                .map(order -> {
+                    if (!NULLS_FIRST_SORT_PROPERTIES.contains(order.getProperty())) {
+                        return order;
+                    }
+                    return order.getDirection().isDescending() ? order.nullsLast() : order.nullsFirst();
+                })
+                .toList());
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), rewritten);
     }
 
     @GetMapping(value = "/users/{userId}")
@@ -336,7 +365,11 @@ public class UsersController {
     public void sendResetPasswordNotification(@RequestBody String email) {
         User user = userService.findByEmail(email);
         checkSSOUser(user);
-        this.sendMail(modelMapper.map(user, UserDto.class), MailType.PASSWORD_RESET, Map.of("accessURL", generateResetPasswordUrl(this.jwtTokenService.getResetToken(email))));
+        Map<String, Object> otherAttributes = Map.of(
+                "accessURL", generateResetPasswordUrl(this.jwtTokenService.getResetToken(email)),
+                "username",user.getUsername()
+        );
+        this.sendMail(modelMapper.map(user, UserDto.class), MailType.PASSWORD_RESET, otherAttributes);
     }
 
     private String generateResetPasswordUrl(String token) {
@@ -600,11 +633,13 @@ public class UsersController {
         this.userService.setUserTheme(userId, defaultTheme);
     }
 
-    @GetMapping(value = "/users/search", params = {"searchPart"})
+    @GetMapping("/users/search")
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') or hasRole('ROLE_DOMAIN_ADMIN') or hasRole('ROLE_GROUP_MANAGER')")
     public List<UserInfoDto> searchUser(@RequestParam(required = false) String searchPart, @RequestParam(required = false) Long domainId) {
+        if (searchPart == null) {
+            return Collections.emptyList();
+        }
         String search = searchPart.toLowerCase();
-
         List<User> allUsers = this.userService.findAll().stream()
                 .filter(User::isEnabled)
                 .filter(user -> Objects.nonNull(user.getEmail()))
@@ -615,17 +650,19 @@ public class UsersController {
                     .filter(user -> user.getRoles().stream().noneMatch(roles -> roles.getDomain().getId().equals(domainId)))
                     .map(this::mapUserInfo)
                     .toList();
-        } else {
-            return allUsers.stream()
-                    .filter(user -> user.getEmail().toLowerCase().contentEquals(search))
-                    .map(this::mapUserInfo)
-                    .toList();
         }
+        return allUsers.stream()
+                .filter(user -> user.getEmail().toLowerCase().contentEquals(search))
+                .map(this::mapUserInfo)
+                .toList();
     }
 
-    @GetMapping(value = "/users/search/managers", params = {"searchPart"})
+    @GetMapping("/users/search/managers")
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') or hasRole('ROLE_GROUP_MANAGER')")
     public List<UserInfoDto> searchGroupManagers(@RequestParam(required = false) String searchPart) {
+        if (searchPart == null) {
+            return Collections.emptyList();
+        }
         String search = searchPart.toLowerCase();
         return userService.findAll().stream()
                 .filter(User::isEnabled)
@@ -640,7 +677,7 @@ public class UsersController {
         Role role;
         try {
             role = Role.valueOf(userRole);
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException _) {
             throw new MissingElementException("Missing or invalid role");
         }
         return role;

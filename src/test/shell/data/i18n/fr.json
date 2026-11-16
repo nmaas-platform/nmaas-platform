@@ -38,7 +38,8 @@
       "TITLE": "Webhooks",
       "LIST": "Liste",
       "HISTORY": "Histoire"
-    }
+    },
+    "VARIABLES": "Variables"
   },
   "WELCOME": {
     "LOGIN": "S'identifier",
@@ -133,6 +134,7 @@
     "ASSIGN": "Attribuer au domaine?",
     "TITLE": "Configuration du cluster Kubernetes",
     "HELM": "Helm",
+    "EDIT": "Edit",
     "HOST_ADDRESS": "Adresse de l'hôte REST",
     "HOST_SSH_USERNAME": "Nom d'utilisateur de l'hôte SSH",
     "HOST_SSH_USERNAME_VALIDATION_MESSAGE": "l'adresse ne doit contenir que des chiffres et des points",
@@ -208,6 +210,7 @@
     "ID" : "Cluster id",
     "DESCRIPTION" : "Description",
     "CREATION_DATE" : "Creation date",
+    "CONFIG_FILE": "Config file content",
     "MODIFICATION_DATE" : "Modification date",
     "PATH_TO_CONFIG" : "Path to config file",
     "CONFIGURATION" : "Remote clusters",
@@ -341,6 +344,7 @@
     "DOMAIN": "Organisation",
     "OWNER": "Propriétaire",
     "CLUSTER": "Cluster",
+    "REMOTE_CLUSTER": "Remote cluster",
     "DEPLOYED_AT": "Temps de déploiement",
     "APPLICATION": "Application",
     "VERSION": "Version",
@@ -378,6 +382,52 @@
       "HEADER": "Confirmation",
       "ACCEPT": "Oui",
       "REJECT": "Non"
+    },
+    "NO_INSTANCE": {
+      "HEADER": "No instances yet",
+      "CONTENT": "Choose an application and deploy your first instance.\n Your instances will appear here once created.",
+      "BUTTON": "Browse applications"
+    }
+  },
+  "BUNDLES": {
+    "TITLE": "Bundles",
+    "ADD_BUTTON": "Add",
+    "CODENAME": "Codename",
+    "NAME": "Name",
+    "QUANTITY": "Quantity",
+    "DESCRIPTION": "Description",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "DETAILS": {
+      "TITLE": "Bundle details",
+      "NAME": "Name",
+      "CODENAME": "Codename",
+      "ID": "Id in db",
+      "DESCRIPTIONS": "Descriptions",
+      "APPLICATIONS": "Applications",
+      "SAVE_BUTTON": "Save",
+      "CREATE_BUTTON": "Submit",
+      "NAME_REQUIRED": "Name is required.",
+      "CODENAME_REQUIRED": "Codename is required.",
+      "DESCRIPTION": {
+        "OPTIONAL_DESCRIPTIONS_HEADER": "Descriptions facultatives",
+        "OPTIONAL_LANGS_LABEL": "Sélectionner des langues supplémentaires",
+        "BRIEF": "Short description",
+        "FULL": "Long description",
+        "REMOVE": "Remove description",
+        "MISSING": "Description is missing",
+        "ADD": "Add mew description"
+      },
+      "APPLICATION": {
+        "ADD": "Add",
+        "ICON": "Icon",
+        "NAME": "Name",
+        "OWNER": "Owner",
+        "TITLE": "Select applications",
+        "ADD_INFO": "Choose applications to be part of the bundle",
+        "ID": "Id",
+        "MINIMUM": "Select at least two applications"
+      }
     }
   },
   "MONITOR": {
@@ -547,6 +597,7 @@
     "REMOVED": "Ce commentaire a été supprimé"
   },
   "APPLICATIONS": {
+    "BUNDLES": "Available bundles",
     "DETAILS_BUTTON": "Details",
     "SUBSCRIBE_BUTTON": "S'enregister",
     "SUBSCRIBED_BUTTON": "Souscrit",
@@ -650,7 +701,8 @@
       "NO_LIMIT": "No limit"
     },
     "ADD_MEMBERS_BUTTON": "Add members",
-    "UPDATE_CONFIG_BUTTON": "Update configuration",
+    "UPDATE_CONFIG_GIT_BUTTON": "Configure with git",
+    "UPDATE_CONFIG_FORM_BUTTON": "Update configuration",
     "ENABLE_AUTO_UPGRADES_BUTTON": "Enable auto upgrades",
     "DISABLE_AUTO_UPGRADES_BUTTON": "Disable auto upgrades",
     "ADDITIONAL_INFO": "Additional Information",
@@ -887,6 +939,7 @@
     "UPDATE_CONFIG_WIZARD_PREVIEW_HEADER": "Update configuration wizard preview"
   },
   "APPS_WIZARD": {
+    "APP_CONFIG_SPECIFICATION": "Application configuration specification",
     "FIRST_PAGE_MESSAGE": "You are about to fill in a request for adding new application to the nmaas portfolio. You will be guided through a few step process of providing all necessary information about the application, its description, deployment and configuration details. Once the request is submitted it will be reviewed by administrator and either approved or rejected with a proper comment send via email. By checking the box below you confirm that you have the right to publish this application in nmaas.",
     "ACCEPT_RULES_CHECKBOX": "I read the general instructions above",
     "NEXT_BUTTON": "Next",
@@ -959,6 +1012,7 @@
     "REPOSITORY_REQUIRED_TOOLTIP": "nmaas can use GitLab to store configuration of each instance.",
     "DISABLED_NEXT_BUTTON_TOOLTIP": "You have to fill all required fields!",
     "DEPLOY_PARAMETERS_DROPDOWN": "Select global deployment parameters",
+    "RESOURCES_SPECIFICATION": "Spécification des ressources consommées",
     "CONFIG_FILENAME_LABEL": "Configuration filename",
     "CONFIG_FILENAME_TOOLTIP": "Enter name of configuration file",
     "CONFIG_FILEDIRECTORY_LABEL": "Configuration file directory (folder name)",
@@ -1456,6 +1510,23 @@
       "RESPONSE_BODY": "Response body"
     }
   },
+  "VARIABLES": {
+    "TITLE": "Variables",
+    "NAME": "Nom",
+    "VALUE": "Valeur",
+    "TYPE": "Type",
+    "SCOPE": "Portée",
+    "DOMAIN": "Domaine",
+    "NEW": "Ajouter",
+    "EDIT": "Modifier",
+    "REMOVE": "Supprimer",
+    "SAVE": "Enregistrer",
+    "TITLE_NEW": "Nouvelle variable",
+    "TITLE_EDIT": "Modifier la variable",
+    "NAME_REQUIRED": "Le nom est requis",
+    "NAME_PATTERN": "Nom de variable invalide",
+    "SECRET_PLACEHOLDER": "Valeur secrète"
+  },
   "DASHBOARD": {
     "NUMBERS_OF_USERS": "Nombre actuel d'utilisateurs",
     "NUMBERS_OF_DOMAINS": "Nombre actuel de domaines",
@@ -1487,7 +1558,8 @@
       "NOTIFICATION": "Notification envoyée avec succès",
       "NEW_WEBHOOK": "Nouveau webhook ajouté",
       "WEBHOOK": "Webhook mis à jour",
-      "GLOBAL_LIMIT": "Limite globale ajoutée"
+      "GLOBAL_LIMIT": "Limite globale ajoutée",
+      "NEW_VARIABLE": "Nouvelle variable ajoutée"
     },
     "ERROR": {
       "NEW_GROUP": "Échec de l’ajout d’un nouveau groupe.",
@@ -1495,7 +1567,9 @@
       "NEW_CLUSTER": "Échec de l'ajout d'un nouveau cluster",
       "SETTINGS": "La mise à jour des paramètres a échoué",
       "NOTIFICATION": "Le message n'a pas pu être envoyé.",
-      "WEBHOOK": "Échec de la mise à jour du Webhook"
+      "WEBHOOK": "Échec de la mise à jour du Webhook",
+      "NEW_VARIABLE": "Échec de l'ajout d'une nouvelle variable",
+      "FILE": "Le fichier est trop volumineux. La taille maximale autorisée est de 2 Mo."
     }
   }
 }

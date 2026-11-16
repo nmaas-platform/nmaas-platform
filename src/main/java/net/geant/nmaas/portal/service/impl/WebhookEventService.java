@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import net.geant.nmaas.api.dto.webhooks.WebhookEventDto;
 import net.geant.nmaas.portal.api.exceptions.MissingElementException;
 import net.geant.nmaas.portal.api.security.EncryptionService;
+import net.geant.nmaas.portal.api.webhooks.WebhookEncryptionException;
 import net.geant.nmaas.portal.persistence.entity.Domain;
 import net.geant.nmaas.portal.persistence.entity.WebhookEvent;
 import net.geant.nmaas.portal.persistence.entity.WebhookEventType;
@@ -96,10 +97,11 @@ public class WebhookEventService {
                     try {
                         return getWebhookEventDto(x);
                     } catch (GeneralSecurityException e) {
-                        throw new RuntimeException(e);
+                        throw new WebhookEncryptionException(e);
                     }
                 }).toList();
     }
+
     @Transactional(readOnly = true)
     public Page<WebhookEventDto> getAllWebhooks(Pageable pageable, String searchValue) {
         if (searchValue == null || searchValue.isEmpty()) {
@@ -107,19 +109,20 @@ public class WebhookEventService {
                 try {
                     return getWebhookEventDto(x);
                 } catch (GeneralSecurityException e) {
-                    throw new RuntimeException(e);
+                    throw new WebhookEncryptionException(e);
                 }
             });
-        }else {
+        } else {
             return webhookRepository.findByNameContaining(searchValue, pageable).map(x -> {
                 try {
                     return getWebhookEventDto(x);
                 } catch (GeneralSecurityException e) {
-                    throw new RuntimeException(e);
+                    throw new WebhookEncryptionException(e);
                 }
             });
         }
     }
+
     @Transactional(readOnly = true)
     public Page<WebhookEventDto> getAllWebhooks(Long domainId, Pageable pageable, String searchValue) {
         if (searchValue == null || searchValue.isEmpty()) {
@@ -127,15 +130,15 @@ public class WebhookEventService {
                 try {
                     return getWebhookEventDto(x);
                 } catch (GeneralSecurityException e) {
-                    throw new RuntimeException(e);
+                    throw new WebhookEncryptionException(e);
                 }
             });
-        }else {
+        } else {
             return webhookRepository.findAllByDomainIdAndNameContaining(domainId, searchValue, pageable).map(x -> {
                 try {
                     return getWebhookEventDto(x);
                 } catch (GeneralSecurityException e) {
-                    throw new RuntimeException(e);
+                    throw new WebhookEncryptionException(e);
                 }
             });
         }
@@ -148,7 +151,7 @@ public class WebhookEventService {
                     try {
                         return getWebhookEventDto(x);
                     } catch (GeneralSecurityException e) {
-                        throw new RuntimeException(e);
+                        throw new WebhookEncryptionException(e);
                     }
                 }).toList();
     }
@@ -171,10 +174,6 @@ public class WebhookEventService {
         WebhookEventDto dto = modelMapper.map(event, WebhookEventDto.class);
         dto.setTokenValue(event.getTokenValue() == null ? null : encryptionService.decrypt(event.getTokenValue()));
         return dto;
-    }
-
-    private boolean checkPrivileges(Long id, String username, Domain domain) {
-        return userService.isAdmin(username) || userService.isUserAdminInAnyDomain(domain != null ? List.of(domain) : List.of(), username);
     }
 
 }

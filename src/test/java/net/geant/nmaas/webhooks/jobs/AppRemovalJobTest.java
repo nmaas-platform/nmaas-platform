@@ -26,6 +26,9 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.security.GeneralSecurityException;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -48,7 +51,12 @@ class AppRemovalJobTest {
     private final ModelMapper mapper = new ModelMapper();
     private final JsonMapper jsonMapper = new JsonMapper();
 
-    private final WebhookHistoryService webhookHistoryService = new WebhookHistoryServiceImpl(webhookHistoryRepository, domainRepository, mapper, jsonMapper);
+    private final Clock fixedClock = Clock.fixed(
+            Instant.parse("2026-07-15T10:00:00Z"),
+            ZoneId.of("Europe/Warsaw")
+    );
+
+    private final WebhookHistoryService webhookHistoryService = new WebhookHistoryServiceImpl(webhookHistoryRepository, domainRepository, mapper, jsonMapper, fixedClock);
 
     @Test
     void shouldExecuteSampleJob() throws GeneralSecurityException {
@@ -66,10 +74,8 @@ class AppRemovalJobTest {
         when(kubernetesRepositoryManager.loadService(Identifier.newInstance("id"))).thenReturn(
                 new KubernetesNmServiceInfo());
 
-        assertThrows(JobExecutionException.class, () -> {
-            AppRemovalJob job = new AppRemovalJob(restClient, webhookEventService, mapper, appDeploymentRepositoryManager, kubernetesRepositoryManager, webhookHistoryService, templateService);
-            job.execute(jobExecutionContext);
-        });
+        AppRemovalJob job = new AppRemovalJob(restClient, webhookEventService, mapper, appDeploymentRepositoryManager, kubernetesRepositoryManager, webhookHistoryService, templateService);
+        assertThrows(JobExecutionException.class, () -> job.execute(jobExecutionContext));
 
         ArgumentCaptor<WebhookHistory> webhookHistoryCaptor = ArgumentCaptor.forClass(WebhookHistory.class);
         verify(webhookHistoryRepository).save(webhookHistoryCaptor.capture());

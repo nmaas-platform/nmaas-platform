@@ -16,6 +16,7 @@ import net.geant.nmaas.api.dto.applications.ServiceAccessMethodTypeDto;
 import net.geant.nmaas.orchestration.AppDeploymentMonitor;
 import net.geant.nmaas.orchestration.AppDeploymentRepositoryManager;
 import net.geant.nmaas.orchestration.AppLifecycleState;
+import net.geant.nmaas.orchestration.ParamKeySanitizer;
 import net.geant.nmaas.orchestration.Identifier;
 import net.geant.nmaas.orchestration.api.model.AppDeploymentHistoryDto;
 import net.geant.nmaas.orchestration.exceptions.InvalidAppStateException;
@@ -67,6 +68,8 @@ public class AppInstanceReadController extends AppBaseController {
     private static final String MISSING_APP_INSTANCE_MESSAGE = "Missing app instance";
     private static final String MISSING_USER_MESSAGE = "User not found";
     private static final String DOMAIN_NOT_FOUND_MESSAGE = "Domain %s not found";
+    private static final String DEPLOYED_STATUS = "deployed";
+    private static final String UNDEPLOYED_STATUS = "undeployed";
 
     private final AppDeploymentMonitor appDeploymentMonitor;
     private final ApplicationInstanceService applicationInstanceService;
@@ -95,16 +98,18 @@ public class AppInstanceReadController extends AppBaseController {
     @GetMapping
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN')")
     @Transactional
-    public List<AppInstanceBase> getAllInstances(@RequestParam(required = false) String status) {
+    public List<AppInstanceBase> getAllInstances(@RequestParam(required = false) String status,
+                                                 @RequestParam(required = false) Long remoteClusterId) {
         List<AppInstanceBase> result = applicationInstanceService.findAll().stream()
                 .map(this::mapAppInstanceBase)
+                .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
                 .toList();
         List<AppInstanceState> undeployedStates = List.of(AppInstanceState.REMOVED, AppInstanceState.DONE);
-        if (status == null || status.equals("deployed")) {
+        if (status == null || status.equals(DEPLOYED_STATUS)) {
             return result.stream()
                     .filter(instance -> !undeployedStates.contains(instance.getState()))
                     .toList();
-        } else if (status.equals("undeployed")) {
+        } else if (status.equals(UNDEPLOYED_STATUS)) {
             return result.stream()
                     .filter(instance -> undeployedStates.contains(instance.getState()))
                     .toList();
@@ -128,6 +133,11 @@ public class AppInstanceReadController extends AppBaseController {
     public List<AppInstanceBase> getMyAllInstances(@NotNull Principal principal) {
         User user = userService.findByUsername(principal.getName()).orElseThrow(() ->
                 new MissingElementException(MISSING_USER_MESSAGE));
+        if (isSystemAdmin(user)) {
+            return applicationInstanceService.findAll().stream()
+                    .map(this::mapAppInstanceBase)
+                    .toList();
+        }
         return applicationInstanceService.findAllByOwner(user).stream()
                 .map(this::mapAppInstanceBase)
                 .toList();
@@ -138,15 +148,22 @@ public class AppInstanceReadController extends AppBaseController {
     public Page<AppInstanceBase> getMyAllInstances(@NotNull Principal principal,
                                                    @RequestParam(required = false) String status,
                                                    @RequestParam(required = false, defaultValue = "") String search,
+                                                   @RequestParam(required = false) Long remoteClusterId,
                                                    Pageable pageable) {
         logPageable(pageable);
         pageable = pageableValidator(pageable);
         User user = userService.findByUsername(principal.getName()).orElseThrow(() ->
                 new MissingElementException(MISSING_USER_MESSAGE));
-        if (status != null) {
-            return instanceBaseService.findAllByOwner(user, pageable, status.equals("deployed"), search);
+        if (isSystemAdmin(user)) {
+            if (status != null) {
+                return instanceBaseService.findAll(pageable, status.equals(DEPLOYED_STATUS), search, remoteClusterId);
+            }
+            return instanceBaseService.findAll(pageable, remoteClusterId);
         }
-        return instanceBaseService.findAllByOwner(user, pageable, search);
+        if (status != null) {
+            return instanceBaseService.findAllByOwner(user, pageable, status.equals(DEPLOYED_STATUS), search, remoteClusterId);
+        }
+        return instanceBaseService.findAllByOwner(user, pageable, search, remoteClusterId);
     }
 
     @GetMapping("/domain/{domainId}")
@@ -154,7 +171,8 @@ public class AppInstanceReadController extends AppBaseController {
     @Transactional
     public List<AppInstanceBase> getAllInstances(@PathVariable Long domainId,
                                                  @NotNull Principal principal,
-                                                 @RequestParam(required = false) String status) {
+                                                 @RequestParam(required = false) String status,
+                                                 @RequestParam(required = false) Long remoteClusterId) {
         List<AppInstanceBase> result;
         Domain domain = domainService.findDomain(domainId)
                 .orElseThrow(() -> new MissingElementException(String.format(DOMAIN_NOT_FOUND_MESSAGE, domainId)));
@@ -164,19 +182,21 @@ public class AppInstanceReadController extends AppBaseController {
         if (this.isSystemAdminAndIsDomainGlobal(user, domainId)) {
             result = applicationInstanceService.findAll().stream()
                     .map(this::mapAppInstanceBase)
+                    .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
                     .toList();
         } else {
             result = applicationInstanceService.findAllByDomain(domain).stream()
                     .map(this::mapAppInstanceBase)
+                    .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
                     .toList();
         }
 
         List<AppInstanceState> undeployedStates = List.of(AppInstanceState.REMOVED, AppInstanceState.DONE);
-        if (status == null || status.equals("deployed")) {
+        if (status == null || status.equals(DEPLOYED_STATUS)) {
             return result.stream()
                     .filter(instance -> !undeployedStates.contains(instance.getState()))
                     .toList();
-        } else if (status.equals("undeployed")) {
+        } else if (status.equals(UNDEPLOYED_STATUS)) {
             return result.stream()
                     .filter(instance -> undeployedStates.contains(instance.getState()))
                     .toList();
@@ -191,7 +211,8 @@ public class AppInstanceReadController extends AppBaseController {
                                                  @NotNull Principal principal,
                                                  Pageable pageable,
                                                  @RequestParam(required = false) String status,
-                                                 @RequestParam(required = false, defaultValue = "") String search) {
+                                                 @RequestParam(required = false, defaultValue = "") String search,
+                                                 @RequestParam(required = false) Long remoteClusterId) {
         logPageable(pageable);
         Domain domain = domainService.findDomain(domainId)
                 .orElseThrow(() -> new MissingElementException(String.format(DOMAIN_NOT_FOUND_MESSAGE, domainId)));
@@ -200,14 +221,14 @@ public class AppInstanceReadController extends AppBaseController {
 
         if (this.isSystemAdminAndIsDomainGlobal(user, domainId)) {
             if (status != null) {
-                return instanceBaseService.findAll(pageable, status.equals("deployed"), search);
+                return instanceBaseService.findAll(pageable, status.equals(DEPLOYED_STATUS), search, remoteClusterId);
             }
-            return instanceBaseService.findAll(pageable);
+            return instanceBaseService.findAll(pageable, remoteClusterId);
         } else {
             if (status != null) {
-                return instanceBaseService.findAllByDomain(domain, pageable, status.equals("deployed"), search);
+                return instanceBaseService.findAllByDomain(domain, pageable, status.equals(DEPLOYED_STATUS), search, remoteClusterId);
             }
-            return instanceBaseService.findAllByDomain(domain, pageable, search);
+            return instanceBaseService.findAllByDomain(domain, pageable, search, remoteClusterId);
         }
     }
 
@@ -215,7 +236,7 @@ public class AppInstanceReadController extends AppBaseController {
     @PreAuthorize("hasPermission(#domainId, 'domain', 'ANY')")
     @Transactional
     public List<AppInstanceDto> getRunningAppInstances(@PathVariable(value = "domainId") long domainId,
-                                                        @NotNull Principal principal) {
+                                                       @NotNull Principal principal) {
         Domain domain = domainService.findDomain(domainId).orElseThrow(() -> new InvalidDomainException("Domain not found"));
         return getAllRunningByDomain(domain);
     }
@@ -224,8 +245,8 @@ public class AppInstanceReadController extends AppBaseController {
     @PreAuthorize("hasPermission(#domainId, 'domain', 'ANY')")
     @Transactional
     public Page<AppInstanceDto> getRunningAppInstances(@PathVariable(value = "domainId") long domainId,
-                                                        @NotNull Principal principal,
-                                                        Pageable pageable) {
+                                                       @NotNull Principal principal,
+                                                       Pageable pageable) {
         logPageable(pageable);
         pageable = pageableValidator(pageable);
         Domain domain = domainService.findDomain(domainId).orElseThrow(() -> new InvalidDomainException("Domain not found"));
@@ -249,20 +270,23 @@ public class AppInstanceReadController extends AppBaseController {
     @Transactional
     public List<AppInstanceBase> getMyAllInstances(@PathVariable Long domainId,
                                                    @NotNull Principal principal,
-                                                   @RequestParam(required = false) String status) {
+                                                   @RequestParam(required = false) String status,
+                                                   @RequestParam(required = false) Long remoteClusterId) {
         User user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException(MISSING_USER_MESSAGE));
 
         if (this.isSystemAdminAndIsDomainGlobal(user, domainId)) {
-            if (status != null && status.equals("deployed")) {
+            if (status != null && status.equals(DEPLOYED_STATUS)) {
                 return applicationInstanceService.findAllByOwner(user).stream()
                         .map(this::mapAppInstanceBase)
+                        .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
                         .filter(appInstanceBase ->
                                 appInstanceBase.getState() != AppInstanceState.REMOVED &&
                                         appInstanceBase.getState() != AppInstanceState.DONE)
                         .toList();
-            } else if (status != null && status.equals("undeployed")) {
+            } else if (status != null && status.equals(UNDEPLOYED_STATUS)) {
                 return applicationInstanceService.findAllByOwner(user).stream()
                         .map(this::mapAppInstanceBase)
+                        .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
                         .filter(appInstanceBase ->
                                 appInstanceBase.getState() == AppInstanceState.REMOVED ||
                                         appInstanceBase.getState() == AppInstanceState.DONE)
@@ -270,22 +294,27 @@ public class AppInstanceReadController extends AppBaseController {
             }
             return applicationInstanceService.findAllByOwner(user).stream()
                     .map(this::mapAppInstanceBase)
+                    .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
                     .toList();
         } else {
-            if (status != null && status.equals("deployed")) {
-                return getUserDomainAppInstances(domainId, principal.getName())
-                        .stream().filter(appInstanceBase ->
+            if (status != null && status.equals(DEPLOYED_STATUS)) {
+                return getUserDomainAppInstances(domainId, principal.getName()).stream()
+                        .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
+                        .filter(appInstanceBase ->
                                 appInstanceBase.getState() != AppInstanceState.REMOVED &&
                                         appInstanceBase.getState() != AppInstanceState.DONE)
                         .toList();
-            } else if (status != null && status.equals("undeployed")) {
-                return getUserDomainAppInstances(domainId, principal.getName())
-                        .stream().filter(appInstanceBase ->
+            } else if (status != null && status.equals(UNDEPLOYED_STATUS)) {
+                return getUserDomainAppInstances(domainId, principal.getName()).stream()
+                        .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
+                        .filter(appInstanceBase ->
                                 appInstanceBase.getState() == AppInstanceState.REMOVED ||
                                         appInstanceBase.getState() == AppInstanceState.DONE)
                         .toList();
             }
-            return getUserDomainAppInstances(domainId, principal.getName());
+            return getUserDomainAppInstances(domainId, principal.getName()).stream()
+                    .filter(instance -> matchesRemoteCluster(instance, remoteClusterId))
+                    .toList();
         }
     }
 
@@ -296,21 +325,22 @@ public class AppInstanceReadController extends AppBaseController {
                                                    @NotNull Principal principal,
                                                    Pageable pageable,
                                                    @RequestParam(required = false) String status,
-                                                   @RequestParam(required = false, defaultValue = "") String search) {
+                                                   @RequestParam(required = false, defaultValue = "") String search,
+                                                   @RequestParam(required = false) Long remoteClusterId) {
         logPageable(pageable);
         pageable = pageableValidator(pageable);
         User user = userService.findByUsername(principal.getName()).orElseThrow(() -> new UsernameNotFoundException(MISSING_USER_MESSAGE));
 
         if (this.isSystemAdminAndIsDomainGlobal(user, domainId)) {
             if (status != null) {
-                return instanceBaseService.findAllByOwner(user, pageable, status.equals("deployed"), search);
+                return instanceBaseService.findAllByOwner(user, pageable, status.equals(DEPLOYED_STATUS), search, remoteClusterId);
             }
-            return instanceBaseService.findAllByOwner(user, pageable);
+            return instanceBaseService.findAllByOwner(user, pageable, remoteClusterId);
         } else {
             if (status != null) {
-                return getPageUserDomainAppInstances(domainId, principal.getName(), pageable, status.equals("deployed"), search);
+                return getPageUserDomainAppInstances(domainId, principal.getName(), pageable, status.equals(DEPLOYED_STATUS), search, remoteClusterId);
             }
-            return getPageUserDomainAppInstances(domainId, principal.getName(), pageable);
+            return getPageUserDomainAppInstances(domainId, principal.getName(), pageable, remoteClusterId);
         }
     }
 
@@ -370,9 +400,11 @@ public class AppInstanceReadController extends AppBaseController {
 
     @GetMapping("/{appInstanceId}/parameters")
     @PreAuthorize("hasPermission(#appInstanceId, 'appInstance', 'OWNER')")
-    public Map<String, String> getDeploymentParameters(@PathVariable Long appInstanceId) {
+    public Map<String, String> getDeploymentParameters(@PathVariable Long appInstanceId,
+                                                       @RequestParam(required = false, defaultValue = "false") boolean restoreKeys) {
         Identifier internalId = findAppInstance(appInstanceId).getInternalId();
-        return appDeploymentMonitor.appDeploymentParameters(internalId);
+        Map<String, String> parameters = appDeploymentMonitor.appDeploymentParameters(internalId);
+        return restoreKeys ? ParamKeySanitizer.restoreKeys(parameters) : parameters;
     }
 
     private List<AppInstanceDto> getAllRunningByDomain(Domain domain) {
@@ -396,6 +428,10 @@ public class AppInstanceReadController extends AppBaseController {
         return appDeploymentMonitor.state(app.getInternalId()).equals(AppLifecycleState.APPLICATION_DEPLOYMENT_VERIFIED);
     }
 
+    private boolean matchesRemoteCluster(AppInstanceBase instance, Long remoteClusterId) {
+        return remoteClusterId == null || remoteClusterId.equals(instance.getRemoteClusterId());
+    }
+
     private List<AppInstanceBase> getUserDomainAppInstances(Long domainId, String username) {
         Domain domain = domainService.findDomain(domainId)
                 .orElseThrow(() -> new MissingElementException(String.format(DOMAIN_NOT_FOUND_MESSAGE, domainId)));
@@ -409,23 +445,31 @@ public class AppInstanceReadController extends AppBaseController {
     private Page<AppInstanceBase> getPageUserDomainAppInstances(Long domainId,
                                                                 String username,
                                                                 Pageable pageable) {
+        return getPageUserDomainAppInstances(domainId, username, pageable, null);
+    }
+
+    private Page<AppInstanceBase> getPageUserDomainAppInstances(Long domainId,
+                                                                String username,
+                                                                Pageable pageable,
+                                                                Long remoteClusterId) {
         Domain domain = domainService.findDomain(domainId)
                 .orElseThrow(() -> new MissingElementException(String.format(DOMAIN_NOT_FOUND_MESSAGE, domainId)));
         User user = userService.findByUsername(username)
                 .orElseThrow(() -> new MissingElementException(MISSING_USER_MESSAGE));
-        return instanceBaseService.findAllByOwner(user, domain, pageable);
+        return instanceBaseService.findAllByOwner(user, domain, pageable, remoteClusterId);
     }
 
     private Page<AppInstanceBase> getPageUserDomainAppInstances(Long domainId,
                                                                 String username,
                                                                 Pageable pageable,
                                                                 boolean deployed,
-                                                                String search) {
+                                                                String search,
+                                                                Long remoteClusterId) {
         Domain domain = domainService.findDomain(domainId)
                 .orElseThrow(() -> new MissingElementException(String.format(DOMAIN_NOT_FOUND_MESSAGE, domainId)));
         User user = userService.findByUsername(username)
                 .orElseThrow(() -> new MissingElementException(MISSING_USER_MESSAGE));
-        return instanceBaseService.findAllByOwner(user, domain, pageable, deployed, search);
+        return instanceBaseService.findAllByOwner(user, domain, pageable, deployed, search, remoteClusterId);
     }
 
     private AppInstanceStatus getAppInstanceState(AppInstance appInstance) {
@@ -437,7 +481,7 @@ public class AppInstanceReadController extends AppBaseController {
                     appInstance.getId(),
                     appDeploymentMonitor.state(appInstance.getInternalId()),
                     appDeploymentMonitor.previousState(appInstance.getInternalId()));
-        } catch (InvalidDeploymentIdException e) {
+        } catch (InvalidDeploymentIdException _) {
             throw new ProcessingException(MISSING_APP_INSTANCE_MESSAGE);
         }
     }
@@ -486,7 +530,7 @@ public class AppInstanceReadController extends AppBaseController {
         try {
             ai.setState(AppInstanceController.mapAppInstanceState(this.appDeploymentMonitor.state(appInstance.getInternalId())));
             ai.setUserFriendlyState(ai.getState().getUserFriendlyState());
-        } catch (Exception e) {
+        } catch (Exception _) {
             ai.setState(AppInstanceState.UNKNOWN);
             ai.setUserFriendlyState(ai.getState().getUserFriendlyState());
         }
@@ -508,7 +552,7 @@ public class AppInstanceReadController extends AppBaseController {
         try {
             return appDeploymentMonitor.userAccessDetails(internalId).getServiceAccessMethods().stream()
                     .anyMatch(this::isExternallyAccessible);
-        } catch (Exception e) {
+        } catch (Exception _) {
             return false;
         }
     }
@@ -534,19 +578,19 @@ public class AppInstanceReadController extends AppBaseController {
         Identifier identifier = appInstance.getInternalId();
         try {
             ai.setServiceAccessMethods(appDeploymentMonitor.userAccessDetails(identifier).getServiceAccessMethods());
-        } catch (InvalidAppStateException | InvalidDeploymentIdException e) {
+        } catch (InvalidAppStateException | InvalidDeploymentIdException _) {
             ai.setServiceAccessMethods(null);
         }
 
         try {
-            ai.setAppConfigRepositoryAccessDetails(appDeploymentMonitor.configRepositoryAccessDetails(identifier));
-        } catch (InvalidAppStateException | InvalidDeploymentIdException e) {
-            ai.setAppConfigRepositoryAccessDetails(null);
+            ai.setAppConfigRepositoryAccessDto(appDeploymentMonitor.configRepositoryAccessDetails(identifier));
+        } catch (InvalidAppStateException | InvalidDeploymentIdException _) {
+            ai.setAppConfigRepositoryAccessDto(null);
         }
 
         try {
             ai.setDescriptiveDeploymentId(appDeploymentRepositoryManager.load(appInstance.getInternalId()).getDescriptiveDeploymentId().value());
-        } catch (InvalidDeploymentIdException e) {
+        } catch (InvalidDeploymentIdException _) {
             ai.setDescriptiveDeploymentId(null);
         }
 
@@ -554,7 +598,7 @@ public class AppInstanceReadController extends AppBaseController {
             ai.setConfigWizardTemplate(new ConfigWizardTemplateDto(
                     appInstance.getApplication().getConfigWizardTemplate().getId(),
                     appInstance.getApplication().getConfigWizardTemplate().getTemplate()));
-        } catch (Exception e) {
+        } catch (Exception _) {
             ai.setConfigWizardTemplate(null);
         }
 
@@ -562,7 +606,7 @@ public class AppInstanceReadController extends AppBaseController {
             ai.setConfigUpdateWizardTemplate(new ConfigWizardTemplateDto(
                     appInstance.getApplication().getConfigUpdateWizardTemplate().getId(),
                     appInstance.getApplication().getConfigUpdateWizardTemplate().getTemplate()));
-        } catch (Exception e) {
+        } catch (Exception _) {
             ai.setConfigUpdateWizardTemplate(null);
         }
 
@@ -575,16 +619,14 @@ public class AppInstanceReadController extends AppBaseController {
         log.trace("Page number: {}\tPage size:{}\tPage offset:{}\tSort:{}", p.getPageNumber(), p.getPageSize(), p.getOffset(), p.getSort());
     }
 
+    private boolean isSystemAdmin(User user) {
+        return user.getRoles().stream().anyMatch((UserRole ur) -> ur.getRole().equals(Role.ROLE_SYSTEM_ADMIN));
+    }
+
     private boolean isSystemAdminAndIsDomainGlobal(User user, Long domainId) {
-        boolean isSystemAdmin = false;
-        boolean isDomainGlobal = false;
-        if (user.getRoles().stream().anyMatch((UserRole ur) -> ur.getRole().equals(Role.ROLE_SYSTEM_ADMIN))) {
-            isSystemAdmin = true;
-        }
-        if (domainId.equals(domainService.getGlobalDomain().orElseThrow(() -> new InvalidDomainException("Global Domain not found")).getId())) {
-            isDomainGlobal = true;
-        }
-        return isSystemAdmin && isDomainGlobal;
+        boolean isDomainGlobal = domainId.equals(domainService.getGlobalDomain()
+                .orElseThrow(() -> new InvalidDomainException("Global Domain not found")).getId());
+        return isSystemAdmin(user) && isDomainGlobal;
     }
 
     private static Pageable pageableValidator(Pageable pageable) {

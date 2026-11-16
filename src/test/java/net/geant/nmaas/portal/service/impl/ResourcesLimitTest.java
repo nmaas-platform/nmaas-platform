@@ -1,9 +1,9 @@
 package net.geant.nmaas.portal.service.impl;
 
+import net.geant.nmaas.api.dto.domains.DomainBaseDto;
 import net.geant.nmaas.api.dto.domains.ResourcesLimitDto;
 import net.geant.nmaas.api.dto.domains.ResourcesLimitTypeDto;
 import net.geant.nmaas.api.dto.domains.ResourcesLimitUpdateDto;
-import net.geant.nmaas.api.dto.domains.DomainBaseDto;
 import net.geant.nmaas.portal.domain.converters.ResourceLimitConverter;
 import net.geant.nmaas.portal.domain.converters.ResourceLimitInverseConverter;
 import net.geant.nmaas.portal.persistence.entity.Domain;
@@ -15,8 +15,8 @@ import net.geant.nmaas.portal.persistence.repositories.DomainRepository;
 import net.geant.nmaas.portal.persistence.repositories.ResourcesLimitRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.modelmapper.ModelMapper;
 import org.mockito.ArgumentCaptor;
+import org.modelmapper.ModelMapper;
 
 import java.util.Collections;
 import java.util.List;
@@ -29,16 +29,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-public class ResourcesLimitTest {
+class ResourcesLimitTest {
 
     private final ResourcesLimitRepository resourcesLimitRepository = mock(ResourcesLimitRepository.class);
     private final DomainRepository domainRepository = mock(DomainRepository.class);
     private final DomainGroupRepository domainGroupRepository = mock(DomainGroupRepository.class);
 
-    private final DomainBaseDto domainView = new DomainBaseDto();
+    private final DomainBaseDto domainBaseDto = new DomainBaseDto();
     private final ModelMapper mapper = new ModelMapper();
 
     private ResourcesLimitDto resourcesLimitDto;
@@ -51,11 +51,11 @@ public class ResourcesLimitTest {
         mapper.addConverter(new ResourceLimitConverter());
         mapper.addConverter(new ResourceLimitInverseConverter());
         resourcesLimitService = new ResourcesLimitServiceImpl(resourcesLimitRepository, domainRepository, domainGroupRepository, mapper);
-        domainView.setId(1L);
+        domainBaseDto.setId(1L);
         when(domainRepository.getReferenceById(org.mockito.ArgumentMatchers.anyLong()))
                 .thenAnswer(invocation -> new Domain(invocation.getArgument(0)));
         resourcesLimitDto = new ResourcesLimitDto(1L, 500, 100, 10, 50,
-                ResourcesLimitTypeDto.DOMAIN, null, domainView);
+                ResourcesLimitTypeDto.DOMAIN, null, domainBaseDto);
         resourcesLimit = new ResourcesLimit(1L, 500, 100, 10, 50, new Domain(1L));
         when(resourcesLimitRepository.save(isA(ResourcesLimit.class))).thenReturn(resourcesLimit);
         resourcesLimitService.create(resourcesLimitDto);
@@ -63,10 +63,10 @@ public class ResourcesLimitTest {
 
     @Test
     void crudResourcesLimit() {
-        DomainBaseDto domainView2 = new DomainBaseDto();
-        domainView2.setId(2L);
+        DomainBaseDto domainBaseDto2 = new DomainBaseDto();
+        domainBaseDto2.setId(2L);
         ResourcesLimitDto resourcesLimitDto2 = new ResourcesLimitDto(2L, 500, 100, 10, 50,
-                ResourcesLimitTypeDto.DOMAIN, null, domainView2);
+                ResourcesLimitTypeDto.DOMAIN, null, domainBaseDto2);
         ResourcesLimit resourcesLimit2 = new ResourcesLimit(2L, 500, 100, 10, 50, new Domain(2L));
         resourcesLimit2.setLimitType(ResourcesLimitType.DOMAIN);
         when(resourcesLimitRepository.save(isA(ResourcesLimit.class))).thenReturn(resourcesLimit2);
@@ -96,7 +96,7 @@ public class ResourcesLimitTest {
     @Test
     void shouldClearDomainGroupRelationBeforeDeletingResourcesLimit() {
         DomainGroup domainGroup = new DomainGroup(10L);
-        ResourcesLimit resourcesLimit = ResourcesLimit.builder()
+        ResourcesLimit groupLimit = ResourcesLimit.builder()
                 .id(20L)
                 .memory(500)
                 .cpu(100)
@@ -105,22 +105,22 @@ public class ResourcesLimitTest {
                 .limitType(ResourcesLimitType.DOMAIN_GROUP)
                 .domainGroup(domainGroup)
                 .build();
-        domainGroup.setResourcesLimit(resourcesLimit);
-        when(resourcesLimitRepository.findById(20L)).thenReturn(Optional.of(resourcesLimit));
+        domainGroup.setResourcesLimit(groupLimit);
+        when(resourcesLimitRepository.findById(20L)).thenReturn(Optional.of(groupLimit));
 
         resourcesLimitService.delete(20L);
 
         assertNull(domainGroup.getResourcesLimit());
-        assertNull(resourcesLimit.getDomainGroup());
-        verify(resourcesLimitRepository).delete(resourcesLimit);
+        assertNull(groupLimit.getDomainGroup());
+        verify(resourcesLimitRepository).delete(groupLimit);
     }
 
     @Test
     void shouldUseDefaultValuesWhenCreatingResourcesLimitWithNullOrZeroValues() {
-        DomainBaseDto domainView2 = new DomainBaseDto();
-        domainView2.setId(2L);
+        DomainBaseDto domainBaseDto2 = new DomainBaseDto();
+        domainBaseDto2.setId(2L);
         ResourcesLimitDto dto = new ResourcesLimitDto(2L, null, 0, null, 0,
-                ResourcesLimitTypeDto.DOMAIN, null, domainView2);
+                ResourcesLimitTypeDto.DOMAIN, null, domainBaseDto2);
         when(resourcesLimitRepository.save(isA(ResourcesLimit.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         resourcesLimitService.create(dto);

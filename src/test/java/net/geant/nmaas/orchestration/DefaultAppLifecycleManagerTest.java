@@ -12,15 +12,16 @@ import net.geant.nmaas.orchestration.events.app.AppApplyConfigurationActionEvent
 import net.geant.nmaas.orchestration.events.app.AppRemoveActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppRestartActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppUpdateBasicAuthActionEvent;
+import net.geant.nmaas.orchestration.events.app.AppUpdateConfigurationActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppUpgradeActionEvent;
 import net.geant.nmaas.orchestration.events.app.AppVerifyRequestActionEvent;
 import net.geant.nmaas.orchestration.exceptions.InvalidDeploymentIdException;
 import net.geant.nmaas.portal.persistence.repositories.UserRepository;
 import net.geant.nmaas.portal.service.ConfigurationManager;
-import net.geant.nmaas.portal.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -59,7 +60,7 @@ class DefaultAppLifecycleManagerTest {
 
     @BeforeEach
     void setup() {
-        appLifecycleManager = new DefaultAppLifecycleManager(repositoryManager, eventPublisher, serviceRepositoryManager,userRepository, appTermsAcceptanceService, configurationManager, new JsonMapper());
+        appLifecycleManager = new DefaultAppLifecycleManager(repositoryManager, eventPublisher, serviceRepositoryManager, userRepository, appTermsAcceptanceService, configurationManager, new JsonMapper());
     }
 
     @Test
@@ -85,10 +86,10 @@ class DefaultAppLifecycleManagerTest {
     void shouldNotTriggerAppInstanceConfiguration() {
         when(repositoryManager.load(any())).thenReturn(new AppDeployment());
         when(serviceRepositoryManager.loadService(any())).thenReturn(new KubernetesNmServiceInfo());
-        AppConfigurationDto configurationView = mock(AppConfigurationDto.class);
-        when(configurationView.getStorageSpace()).thenReturn(null);
-        when(configurationView.getJsonInput()).thenReturn(jsonMapper.readTree(""));
-        appLifecycleManager.applyConfiguration(new Identifier(), configurationView, "TEST");
+        AppConfigurationDto configurationDto = mock(AppConfigurationDto.class);
+        when(configurationDto.getStorageSpace()).thenReturn(null);
+        when(configurationDto.getJsonInput()).thenReturn(jsonMapper.readTree(""));
+        appLifecycleManager.applyConfiguration(new Identifier(), configurationDto, "TEST");
         verify(repositoryManager, times(1)).update(any());
         verify(serviceRepositoryManager, times(0)).updateStorageSpace(any(), anyInt());
         verify(serviceRepositoryManager, times(0)).addAdditionalParameters(any(), anyMap());
@@ -99,12 +100,12 @@ class DefaultAppLifecycleManagerTest {
     void shouldNotTriggerAppInstanceConfigurationButPopulateAdditionalParameters() {
         when(repositoryManager.load(any())).thenReturn(new AppDeployment());
         when(serviceRepositoryManager.loadService(any())).thenReturn(new KubernetesNmServiceInfo());
-        AppConfigurationDto configurationView = mock(AppConfigurationDto.class);
-        when(configurationView.getStorageSpace()).thenReturn(10);
-        when(configurationView.getAdditionalParameters()).thenReturn(jsonMapper.readTree("{\"keyadd1\": \"valadd1\"}"));
-        when(configurationView.getMandatoryParameters()).thenReturn(jsonMapper.readTree("{\"keyman1\": \"valman1\", \"keyman2\": \"valman2\"}"));
-        when(configurationView.getJsonInput()).thenReturn(jsonMapper.readTree(""));
-        appLifecycleManager.applyConfiguration(Identifier.newInstance(1L), configurationView, "TEST");
+        AppConfigurationDto configurationDto = mock(AppConfigurationDto.class);
+        when(configurationDto.getStorageSpace()).thenReturn(10);
+        when(configurationDto.getAdditionalParameters()).thenReturn(jsonMapper.readTree("{\"keyadd1\": \"valadd1\"}"));
+        when(configurationDto.getMandatoryParameters()).thenReturn(jsonMapper.readTree("{\"keyman1\": \"valman1\", \"keyman2\": \"valman2\"}"));
+        when(configurationDto.getJsonInput()).thenReturn(jsonMapper.readTree(""));
+        appLifecycleManager.applyConfiguration(Identifier.newInstance(1L), configurationDto, "TEST");
         ArgumentCaptor<Identifier> idArg = ArgumentCaptor.forClass(Identifier.class);
         ArgumentCaptor<Map<String, String>> mapArg = ArgumentCaptor.forClass(Map.class);
         verify(serviceRepositoryManager, times(1)).updateStorageSpace(Identifier.newInstance(1L), 10);
@@ -117,18 +118,23 @@ class DefaultAppLifecycleManagerTest {
     void shouldTriggerAppInstanceConfigurationInCorrectState() {
         when(repositoryManager.load(any())).thenReturn(AppDeployment.builder().state(AppDeploymentState.MANAGEMENT_VPN_CONFIGURED).build());
         when(serviceRepositoryManager.loadService(any())).thenReturn(new KubernetesNmServiceInfo());
-        AppConfigurationDto configurationView = mock(AppConfigurationDto.class);
-        when(configurationView.getJsonInput()).thenReturn(jsonMapper.readTree(""));
-        appLifecycleManager.applyConfiguration(new Identifier(), configurationView, "TEST");
+        AppConfigurationDto configurationDto = mock(AppConfigurationDto.class);
+        when(configurationDto.getJsonInput()).thenReturn(jsonMapper.readTree(""));
+        appLifecycleManager.applyConfiguration(new Identifier(), configurationDto, "TEST");
         verify(eventPublisher, times(1)).publishEvent(any(AppApplyConfigurationActionEvent.class));
     }
 
     @Test
-    void shouldNotTriggerAppInstanceConfigurationUpdate() {
+    void shouldTriggerAppInstanceConfigurationUpdateWithoutAccessCredentialsUpdate() {
+        Identifier deploymentId = new Identifier();
         when(repositoryManager.load(any())).thenReturn(AppDeployment.builder().configuration(new AppConfiguration()).build());
-        AppConfigurationDto configurationView = mock(AppConfigurationDto.class);
-        when(configurationView.getJsonInput()).thenReturn(null);
-        appLifecycleManager.updateConfiguration(new Identifier(), configurationView);
+        AppConfigurationDto configurationDto = mock(AppConfigurationDto.class);
+        when(configurationDto.getJsonInput()).thenReturn(null);
+        appLifecycleManager.updateConfiguration(deploymentId, configurationDto, "TEST");
+        verify(eventPublisher, times(1))
+                .publishEvent(argThat((AppUpdateConfigurationActionEvent arg) ->
+                        arg.getRelatedTo().equals(deploymentId) && arg.getUserInitiator().equals("TEST")));
+        verify(eventPublisher, times(0)).publishEvent(any(AppUpdateBasicAuthActionEvent.class));
         verifyNoMoreInteractions(eventPublisher);
     }
 
@@ -143,13 +149,26 @@ class DefaultAppLifecycleManagerTest {
                         .configuration(new AppConfiguration())
                         .build()
         );
-        AppConfigurationDto configurationView = mock(AppConfigurationDto.class);
-        when(configurationView.getAccessCredentials()).thenReturn(jsonMapper.readTree("{\"accessUsername\":\"username\", \"accessPassword\":\"password\"}"));
-        appLifecycleManager.updateConfiguration(deploymentId, configurationView);
-        verify(eventPublisher, times(1))
-                .publishEvent(
-                        argThat((AppUpdateBasicAuthActionEvent arg) ->
-                                arg.getRelatedTo().equals(deploymentId) && arg.getBasicAuthUsername().equals("username") && arg.getBasicAuthPassword().equals("password")));
+        AppConfigurationDto configurationDto = mock(AppConfigurationDto.class);
+        when(configurationDto.getAccessCredentials()).thenReturn(jsonMapper.readTree("{\"accessUsername\":\"username\", \"accessPassword\":\"password\"}"));
+        appLifecycleManager.updateConfiguration(deploymentId, configurationDto, "TEST");
+        ArgumentCaptor<ApplicationEvent> eventCaptor = ArgumentCaptor.forClass(ApplicationEvent.class);
+        verify(eventPublisher, times(2)).publishEvent(eventCaptor.capture());
+        AppUpdateBasicAuthActionEvent authEvent = eventCaptor.getAllValues().stream()
+                .filter(AppUpdateBasicAuthActionEvent.class::isInstance)
+                .map(AppUpdateBasicAuthActionEvent.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("AppUpdateBasicAuthActionEvent not published"));
+        assertThat(authEvent.getRelatedTo(), is(deploymentId));
+        assertThat(authEvent.getBasicAuthUsername(), is("username"));
+        assertThat(authEvent.getBasicAuthPassword(), is("password"));
+        AppUpdateConfigurationActionEvent configurationEvent = eventCaptor.getAllValues().stream()
+                .filter(AppUpdateConfigurationActionEvent.class::isInstance)
+                .map(AppUpdateConfigurationActionEvent.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("AppUpdateConfigurationActionEvent not published"));
+        assertThat(configurationEvent.getRelatedTo(), is(deploymentId));
+        assertThat(configurationEvent.getUserInitiator(), is("TEST"));
     }
 
     @Test
@@ -240,11 +259,106 @@ class DefaultAppLifecycleManagerTest {
     }
 
     @Test
+    void shouldRestoreParamKeysAsInverseOfPreprocessParameters() {
+        Map<String, String> original = new HashMap<>();
+        original.put("targets_bracket_0_bracket__dot_Addresses_bracket_0_bracket__dot_ipAddress", "1.1.1.1:1000");
+        original.put("persistence_dot_size", "8Gi");
+        Map<String, String> processed = DefaultAppLifecycleManager.preprocessParameters(original);
+        Map<String, String> restored = ParamKeySanitizer.restoreKeys(processed);
+        assertThat(restored, is(equalTo(original)));
+    }
+
+    @Test
     void shouldGetMapFromJson() {
         Map<String, String> map = appLifecycleManager.getMapFromJson("{\"key1\": \"val1\", \"key2\": \"val2\"}");
         assertThat(map.size(), is(2));
         assertThat(map.get("key1"), allOf(is(notNullValue()), is(equalTo("val1"))));
         assertThat(map.get("key2"), allOf(is(notNullValue()), is(equalTo("val2"))));
+    }
+
+    @Test
+    void shouldFlattenNestedJsonIntoDottedBracketKeys() {
+        String json = "{"
+                + "\"persistence_dot_size\": \"8Gi\","
+                + "\"targets\": ["
+                + "  {"
+                + "    \"scrape_interval\": \"15s\","
+                + "    \"metrics_path\": \"/metrics\","
+                + "    \"Addresses\": ["
+                + "      {\"ipAddress\": \"1.1.1.1:1000\"},"
+                + "      {\"ipAddress\": \"2.2.2.2:2000\"}"
+                + "    ],"
+                + "    \"jobName\": \"job1\""
+                + "  },"
+                + "  {"
+                + "    \"jobName\": \"job2\","
+                + "    \"scrape_interval\": \"15s\","
+                + "    \"metrics_path\": \"/metrics\","
+                + "    \"Addresses\": ["
+                + "      {\"ipAddress\": \"3.3.3.3:3000\"}"
+                + "    ]"
+                + "  }"
+                + "]"
+                + "}";
+        Map<String, String> map = appLifecycleManager.getMapFromJson(json);
+        assertThat(map.size(), is(10));
+        assertThat(map.get("persistence_dot_size"), is(equalTo("8Gi")));
+        assertThat(map.get("targets[0].scrape_interval"), is(equalTo("15s")));
+        assertThat(map.get("targets[0].metrics_path"), is(equalTo("/metrics")));
+        assertThat(map.get("targets[0].Addresses[0].ipAddress"), is(equalTo("1.1.1.1:1000")));
+        assertThat(map.get("targets[0].Addresses[1].ipAddress"), is(equalTo("2.2.2.2:2000")));
+        assertThat(map.get("targets[0].jobName"), is(equalTo("job1")));
+        assertThat(map.get("targets[1].jobName"), is(equalTo("job2")));
+        assertThat(map.get("targets[1].Addresses[0].ipAddress"), is(equalTo("3.3.3.3:3000")));
+    }
+
+    @Test
+    void shouldHandleEmptyAndNullJsonInput() {
+        assertThat(appLifecycleManager.getMapFromJson(null).isEmpty(), is(true));
+        assertThat(appLifecycleManager.getMapFromJson("").isEmpty(), is(true));
+        assertThat(appLifecycleManager.getMapFromJson("null").isEmpty(), is(true));
+        assertThat(appLifecycleManager.getMapFromJson("{}").isEmpty(), is(true));
+    }
+
+    @Test
+    void shouldSkipNullLeafValuesWhenFlattening() {
+        String json = "{\"a\": \"1\", \"b\": null, \"c\": {\"d\": null, \"e\": \"2\"}}";
+        Map<String, String> map = appLifecycleManager.getMapFromJson(json);
+        assertThat(map.size(), is(2));
+        assertThat(map.get("a"), is(equalTo("1")));
+        assertThat(map.get("c.e"), is(equalTo("2")));
+        assertThat(map.containsKey("b"), is(false));
+        assertThat(map.containsKey("c.d"), is(false));
+    }
+
+    @Test
+    void shouldIndexArrayElementsWithBracketsWhenFlattening() {
+        // arrays are turned into multiple map entries, one per element, using
+        // a zero-based index inside square brackets appended to the key prefix
+        String json = "{"
+                + "\"targets\": ["
+                + "  {\"jobName\": \"job1\", \"Addresses\": ["
+                + "      {\"ipAddress\": \"1.1.1.1:1000\"},"
+                + "      {\"ipAddress\": \"2.2.2.2:2000\"}"
+                + "  ]},"
+                + "  {\"jobName\": \"job2\", \"Addresses\": ["
+                + "      {\"ipAddress\": \"3.3.3.3:3000\"}"
+                + "  ]}"
+                + "],"
+                + "\"simple\": [\"a\", \"b\", \"c\"]"
+                + "}";
+        Map<String, String> map = appLifecycleManager.getMapFromJson(json);
+        // each array element becomes its own bracketed entry -> no value is lost
+        assertThat(map.size(), is(8));
+        assertThat(map.get("targets[0].jobName"), is(equalTo("job1")));
+        assertThat(map.get("targets[0].Addresses[0].ipAddress"), is(equalTo("1.1.1.1:1000")));
+        assertThat(map.get("targets[0].Addresses[1].ipAddress"), is(equalTo("2.2.2.2:2000")));
+        assertThat(map.get("targets[1].jobName"), is(equalTo("job2")));
+        assertThat(map.get("targets[1].Addresses[0].ipAddress"), is(equalTo("3.3.3.3:3000")));
+        // arrays of scalars are indexed the same way
+        assertThat(map.get("simple[0]"), is(equalTo("a")));
+        assertThat(map.get("simple[1]"), is(equalTo("b")));
+        assertThat(map.get("simple[2]"), is(equalTo("c")));
     }
 
 }

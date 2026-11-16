@@ -58,17 +58,17 @@ public class UserDomainAssignmentJob extends WebhookJob {
             }
             Domain domain = domainService.findDomain(domainId).orElseThrow(() -> new MissingElementException(String.format("Domain with id: %d cannot be found", domainId)));
             User user = userService.findById(userId).orElseThrow(() -> new MissingElementException(String.format("User with id: %d cannot be found", userId)));
-            UserDto userView = modelMapper.map(user, UserDto.class);
-            userView.setSshKeys(null);
+            UserDto userDto = modelMapper.map(user, UserDto.class);
+            userDto.setSshKeys(null);
 
-            UserDomainAssignmentWebhookDto dto = new UserDomainAssignmentWebhookDto(userView, modelMapper.map(domain, DomainBaseDto.class), RoleDto.valueOf(role.name()), action, WebhookEventTypeDto.USER_ASSIGNMENT);
+            UserDomainAssignmentWebhookDto dto = new UserDomainAssignmentWebhookDto(userDto, modelMapper.map(domain, DomainBaseDto.class), RoleDto.valueOf(role.name()), action, WebhookEventTypeDto.USER_ASSIGNMENT);
             callWebhook(webhook, dto);
-        } catch (GeneralSecurityException e) {
+        } catch (GeneralSecurityException _) {
             log.error("Failed to decrypt webhook with id {}", webhookId);
             throw new JobExecutionException("Failed webhook decryption");
         } catch (MissingElementException e) {
             log.warn("{} UserDomainAssignmentJob is abandoned", e.getMessage());
-        } catch (WebServiceCommunicationException e) {
+        } catch (WebServiceCommunicationException _) {
             log.error("Failed to communicate with external system for the webhook of assignment of the user with id {} in the domain with id {}", userId, domainId);
             throw new JobExecutionException("Failed communication with external system");
         }
