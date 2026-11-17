@@ -62,4 +62,10 @@ public class ConfigurationDto {
 
     private Integer appInstanceNameLengthLimit;
 
+    private String landingPageContent;
+
+    private String aboutPageContent;
+
+    private boolean showChangelog;
+
 }
