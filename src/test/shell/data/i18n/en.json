@@ -476,7 +476,13 @@
     "BULK_DEPLOYMENT_THRESHOLD": "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX": "Deployment prefix",
     "CLUSTER_HEALTH_CHECK": "Cluster health check job cron",
-    "APP_INSTANCE_LIMIT": "Application instance name length limit"
+    "APP_INSTANCE_LIMIT": "Application instance name length limit",
+    "PAGE_CONTENT_TAB": "Page content",
+    "LANDING_PAGE_CONTENT": "Landing page content (HTML)",
+    "LANDING_PAGE_CONTENT_HINT": "Leave empty to use the default landing page content.",
+    "ABOUT_PAGE_CONTENT": "About page contact details content (HTML)",
+    "ABOUT_PAGE_CONTENT_HINT": "Leave empty to use the default contact details content.",
+    "SHOW_CHANGELOG": "Show changelog"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain details",
