@@ -91,6 +91,16 @@ public class Configuration {
     @Column(name = "app_instance_name_length_limit", nullable = false)
     private Integer appInstanceNameLengthLimit;
 
+    @Column(name = "landing_page_content", columnDefinition = "text")
+    private String landingPageContent;
+
+    @Column(name = "about_page_content", columnDefinition = "text")
+    private String aboutPageContent;
+
+    @Builder.Default
+    @Column(name = "show_changelog", nullable = false)
+    private boolean showChangelog = true;
+
     public Configuration(
             boolean maintenance,
             boolean ssoLoginAllowed,
