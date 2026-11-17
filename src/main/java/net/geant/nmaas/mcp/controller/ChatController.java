@@ -3,6 +3,7 @@ package net.geant.nmaas.mcp.controller;
 import net.geant.nmaas.mcp.exception.TokenLimitExceeded;
 import net.geant.nmaas.mcp.service.ChatService;
 import net.geant.nmaas.mcp.service.TokenLimitService;
+import net.geant.nmaas.mcp.service.UserLlmConfigService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,19 +20,28 @@ public class ChatController {
 
     private final ChatService chatService;
     private final TokenLimitService tokenLimitService;
+    private final UserLlmConfigService userLlmConfigService;
 
-    public ChatController(ChatService chatService, TokenLimitService tokenLimitService) {
+    public ChatController(ChatService chatService,
+                          TokenLimitService tokenLimitService,
+                          UserLlmConfigService userLlmConfigService) {
         this.chatService = chatService;
         this.tokenLimitService = tokenLimitService;
+        this.userLlmConfigService = userLlmConfigService;
     }
 
     @PostMapping
     public ChatResponse chat(@RequestBody ChatRequest request) throws TokenLimitExceeded {
         String username = currentUsername();
 
-        tokenLimitService.checkLimit(username);
+        // the daily token limit protects the platform-provided (fallback) model only;
+        // users who bring their own model are not limited, usage is still recorded
+        boolean usingOwnModel = userLlmConfigService.hasEnabledConfig(username);
+        if (!usingOwnModel) {
+            tokenLimitService.checkLimit(username);
+        }
 
-        var result = chatService.reply(request.message());
+        var result = chatService.reply(username, request.message());
         long dailyTotal = tokenLimitService.recordUsage(username, result.totalTokens());
 
         return new ChatResponse(result.text(), dailyTotal, TokenLimitService.getDailyLimit());

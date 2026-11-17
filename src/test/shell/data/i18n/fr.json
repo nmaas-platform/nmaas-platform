@@ -1571,5 +1571,43 @@
       "NEW_VARIABLE": "Échec de l'ajout d'une nouvelle variable",
       "FILE": "Le fichier est trop volumineux. La taille maximale autorisée est de 2 Mo."
     }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Modèle : {{model}} (plateforme)",
+      "CUSTOM": "Modèle : {{model}} (personnel)",
+      "USAGE": "Requêtes aujourd'hui : {{total}}",
+      "USAGE_LIMITED": "Requêtes aujourd'hui : {{total}} / {{limit}}"
+    },
+    "SETTINGS": {
+      "TITLE": "Paramètres du modèle d'IA",
+      "BUTTON": "Paramètres du modèle d'IA",
+      "PROVIDER": "Fournisseur",
+      "PROVIDER_PLACEHOLDER": "Sélectionnez un fournisseur",
+      "MODEL_PLACEHOLDER": "Sélectionnez ou saisissez un nom de modèle",
+      "MODEL_HINT": "La liste des modèles disponibles se charge automatiquement après la saisie de l'URL de base (ou via « Tester la connexion »)",
+      "MODELS_LOADING": "Récupération des modèles disponibles…",
+      "API_KEY_PLACEHOLDER": "Clé API",
+      "API_KEY_KEEP_HINT": "Laissez vide pour conserver la clé enregistrée",
+      "SKIP_TLS_WARNING": "Désactive la vérification du certificat TLS — à utiliser uniquement pour des points de terminaison de confiance avec des certificats auto-signés",
+      "ENABLED": "Utiliser ce modèle dans le chat",
+      "BASE_URL_DEFAULT_HINT": "Laissez vide pour utiliser la valeur par défaut : {{url}}",
+      "CURRENT_PLATFORM": "Vous utilisez actuellement le modèle de la plateforme : {{model}}",
+      "CURRENT_CUSTOM": "Vous utilisez actuellement votre propre modèle : {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Votre propre modèle {{model}} est configuré mais désactivé — le modèle de la plateforme est utilisé",
+      "TEST": "Tester la connexion",
+      "TEST_SUCCESS": "Connexion réussie",
+      "SAVE": "Enregistrer",
+      "DELETE": "Supprimer la configuration",
+      "DELETE_CONFIRM_HEADER": "Supprimer la configuration du modèle d'IA",
+      "DELETE_CONFIRM_MESSAGE": "Voulez-vous vraiment supprimer votre configuration de modèle d'IA ? Le chat reviendra au modèle de la plateforme.",
+      "SAVED": "Configuration du modèle d'IA enregistrée",
+      "DELETED": "Configuration du modèle d'IA supprimée — le modèle de la plateforme est à nouveau utilisé",
+      "MISSING_PROVIDER": "Sélectionnez d'abord un fournisseur",
+      "MISSING_MODEL": "Le nom du modèle est requis",
+      "MISSING_BASE_URL": "L'URL de base est requise pour ce fournisseur",
+      "MISSING_API_KEY": "La clé API est requise pour ce fournisseur",
+      "REQUEST_FAILED": "La requête a échoué. Veuillez réessayer."
+    }
   }
 }

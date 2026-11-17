@@ -1570,5 +1570,44 @@
       "NEW_VARIABLE": "Nie udało się dodać nowej zmiennej",
       "FILE": "Plik jest za duży. Maksymalny dozwolony rozmiar to 2 MB."
     }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Model: {{model}} (platformowy)",
+      "CUSTOM": "Model: {{model}} (własny)",
+      "USAGE": "Zapytania dzisiaj: {{total}}",
+      "USAGE_LIMITED": "Zapytania dzisiaj: {{total}} / {{limit}}"
+    },
+    "SETTINGS": {
+      "TITLE": "Ustawienia modelu AI",
+      "BUTTON": "Ustawienia modelu AI",
+      "PROVIDER": "Dostawca",
+      "PROVIDER_PLACEHOLDER": "Wybierz dostawcę",
+      "MODEL_PLACEHOLDER": "Wybierz lub wpisz nazwę modelu",
+      "MODEL_HINT": "Lista dostępnych modeli wczytuje się automatycznie po wpisaniu adresu Base URL (lub przez „Testuj połączenie”)",
+      "MODELS_LOADING": "Pobieranie dostępnych modeli…",
+      "API_KEY_PLACEHOLDER": "Klucz API",
+      "API_KEY_KEEP_HINT": "Pozostaw puste, aby zachować zapisany klucz",
+      "SKIP_TLS_WARNING": "Wyłącza weryfikację certyfikatu TLS — używaj tylko dla zaufanych endpointów z certyfikatami self-signed",
+      "ENABLED": "Używaj tego modelu w czacie",
+      "BASE_URL_DEFAULT_HINT": "Puste pole użyje wartości domyślnej: {{url}}",
+      "CURRENT_PLATFORM": "Obecnie używasz modelu platformowego: {{model}}",
+      "CURRENT_CUSTOM": "Obecnie używasz własnego modelu: {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Własny model {{model}} jest skonfigurowany, ale wyłączony — używany jest model platformowy",
+      "TEST": "Testuj połączenie",
+      "TEST_SUCCESS": "Połączenie nawiązane",
+      "SAVE": "Zapisz",
+      "DELETE": "Usuń konfigurację",
+      "DELETE_CONFIRM_HEADER": "Usunięcie konfiguracji modelu AI",
+      "DELETE_CONFIRM_MESSAGE": "Czy na pewno chcesz usunąć konfigurację własnego modelu AI? Czat wróci do modelu platformowego.",
+      "SAVED": "Konfiguracja modelu AI zapisana",
+      "DELETED": "Konfiguracja modelu AI usunięta — używany jest ponownie model platformowy",
+      "MISSING_PROVIDER": "Najpierw wybierz dostawcę",
+      "MISSING_MODEL": "Nazwa modelu jest wymagana",
+      "MISSING_BASE_URL": "Adres Base URL jest wymagany dla tego dostawcy",
+      "MISSING_API_KEY": "Klucz API jest wymagany dla tego dostawcy",
+      "REQUEST_FAILED": "Żądanie nie powiodło się. Spróbuj ponownie."
+    }
   }
+
 }

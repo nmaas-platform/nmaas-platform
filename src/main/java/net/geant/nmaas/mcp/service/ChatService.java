@@ -12,18 +12,14 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ChatService {
 
-    private final ChatClient chatClient;
+    private final UserChatClientFactory chatClientFactory;
 
-    public ChatService(ChatClient chatClient) {
-        this.chatClient = chatClient;
+    public ChatService(UserChatClientFactory chatClientFactory) {
+        this.chatClientFactory = chatClientFactory;
     }
 
-    //    public String reply(String userMessage) {
-//        return chatClient.prompt(userMessage)
-//                .call()
-//                .content();
-//    }
-    public ChatReply reply(String userMessage) {
+    public ChatReply reply(String username, String userMessage) {
+        ChatClient chatClient = chatClientFactory.getChatClient(username);
         ChatResponse response = chatClient.prompt(userMessage).call().chatResponse();
         assert response != null;
         Usage usage = response.getMetadata().getUsage();
@@ -33,30 +29,3 @@ public class ChatService {
         return new ChatReply(text, usage.getTotalTokens());
     }
 }
-
-//@Service
-//public class MockChatService {
-//
-//
-//    private final McpSyncClient mcpClient;
-//
-//    public MockChatService(List<McpSyncClient> mcpClients) {
-//        this.mcpClient = mcpClients.getFirst();
-//    }
-//
-//    public String reply(String userMessage) {
-//        var tools = mcpClient.listTools().tools();
-//
-//        var matchedTool = tools.stream()
-//                .filter(tool -> userMessage.toLowerCase().contains(tool.name().toLowerCase()))
-//                .findFirst();
-//
-//        if (matchedTool.isPresent()) {
-//            var tool = matchedTool.get();
-//            var result = mcpClient.callTool(new McpSchema.CallToolRequest(tool.name(), Map.of("searchValue", "Test")));
-//            return "I called the tool '" + tool.name() + "'. Result: " + result.content();
-//        }
-//
-//        return "This is a mock response. I couldn't find a suitable tool for the message: \"" + userMessage + "\"";
-//    }
-//}

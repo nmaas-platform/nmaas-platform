@@ -133,10 +133,15 @@ dependencies {
     integrationTestImplementation('org.springframework.security:spring-security-test')
 
 
-    implementation platform("org.springframework.ai:spring-ai-bom:1.1.8")
+    // Spring AI 2.0.x is the line compatible with Spring Boot 4 / Spring Framework 7
+    // (1.1.x is built against Boot 3 and fails binary-incompatibly, e.g. HttpHeaders.addAll)
+    implementation platform("org.springframework.ai:spring-ai-bom:2.0.2")
     implementation 'org.springframework.ai:spring-ai-starter-mcp-client'
 
     implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+
+    // per-user chat models against OpenAI-compatible endpoints
+    implementation 'org.springframework.ai:spring-ai-openai'
 
 }
 
