@@ -476,7 +476,8 @@
     "BULK_DEPLOYMENT_THRESHOLD" : "Limit czasu dla uruchamiania aplikacji ( w sekundach)",
     "DEPLOYMENT_PREFIX" : "Prefix instancji",
     "CLUSTER_HEALTH_CHECK" : "Cron sprawdzania połączenia klastrów",
-    "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji"
+    "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji",
+    "CHAT_ENABLED": "Enable AI chat assistant"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Szczegóły domeny",

@@ -475,7 +475,8 @@
     "BULK_DEPLOYMENT_THRESHOLD" : "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
-    "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen"
+    "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen",
+    "CHAT_ENABLED": "KI-Chat-Assistent aktivieren"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain Details",

@@ -477,7 +477,8 @@
     "BULK_DEPLOYMENT_THRESHOLD" : "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
-    "APP_INSTANCE_LIMIT": "Limite de longueur du nom de l'instance d'application"
+    "APP_INSTANCE_LIMIT": "Limite de longueur du nom de l'instance d'application",
+    "CHAT_ENABLED": "Activer l'assistant de chat IA"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Détails de l'organisation",
