@@ -16,7 +16,7 @@ public class ChatClientConfig {
     ChatClient platformDefaultChatClient(ChatClient.Builder builder, ToolCallbackProvider tools) {
         return builder
                 .defaultSystem(ChatPrompts.ASSISTANT_SYSTEM_PROMPT)
-                .defaultToolCallbacks(tools.getToolCallbacks())
+                .defaultTools(tools)
                 .build();
     }
 

@@ -101,7 +101,7 @@ public class UserChatClientFactory {
                 config.getUser().getUsername(), decrypted.provider(), decrypted.model());
         return ChatClient.builder(chatModel)
                 .defaultSystem(ChatPrompts.ASSISTANT_SYSTEM_PROMPT)
-                .defaultToolCallbacks(toolCallbackProvider.getToolCallbacks())
+                .defaultTools(toolCallbackProvider)
                 .build();
     }
 
