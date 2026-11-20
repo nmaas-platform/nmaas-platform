@@ -1,6 +1,6 @@
 package net.geant.nmaas.portal.domain.converters;
 
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.persistence.entity.Configuration;
 import net.geant.nmaas.portal.persistence.entity.Domain;
 import org.modelmapper.AbstractConverter;
