@@ -16,7 +16,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.geant.nmaas.mcp.llm.LlmProvider;
+import net.geant.nmaas.api.dto.mcp.LlmProvider;
 import net.geant.nmaas.portal.persistence.entity.User;
 
 import java.time.LocalDateTime;

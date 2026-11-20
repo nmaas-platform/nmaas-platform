@@ -1,8 +1,8 @@
 package net.geant.nmaas.mcp.service;
 
+import net.geant.nmaas.api.dto.mcp.LlmProvider;
 import net.geant.nmaas.mcp.exception.NoChatModelConfiguredException;
 import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
-import net.geant.nmaas.mcp.llm.LlmProvider;
 import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
 import net.geant.nmaas.mcp.model.UserLlmConfig;
 import org.junit.jupiter.api.BeforeEach;

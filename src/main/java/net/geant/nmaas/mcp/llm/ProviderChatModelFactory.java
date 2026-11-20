@@ -1,6 +1,7 @@
 package net.geant.nmaas.mcp.llm;
 
-import net.geant.nmaas.mcp.dto.ConnectionTestResult;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
+import net.geant.nmaas.api.dto.mcp.LlmProvider;
 import org.springframework.ai.chat.model.ChatModel;
 
 /**

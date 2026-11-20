@@ -1,12 +1,12 @@
 package net.geant.nmaas.mcp.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import net.geant.nmaas.mcp.dto.ConnectionTestResult;
-import net.geant.nmaas.mcp.dto.ProviderDescriptor;
-import net.geant.nmaas.mcp.dto.UserLlmConfigInput;
-import net.geant.nmaas.mcp.dto.UserLlmConfigStatus;
-import net.geant.nmaas.mcp.dto.UserLlmConfigView;
-import net.geant.nmaas.mcp.llm.LlmProvider;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
+import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.mcp.ProviderDescriptor;
+import net.geant.nmaas.api.dto.mcp.UserLlmConfigInput;
+import net.geant.nmaas.api.dto.mcp.UserLlmConfigStatus;
+import net.geant.nmaas.api.dto.mcp.UserLlmConfigView;
 import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
 import net.geant.nmaas.mcp.service.ChatFeatureService;
 import net.geant.nmaas.mcp.service.UserLlmConfigService;

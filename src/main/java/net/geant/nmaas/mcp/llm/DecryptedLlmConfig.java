@@ -1,5 +1,7 @@
 package net.geant.nmaas.mcp.llm;
 
+import net.geant.nmaas.api.dto.mcp.LlmProvider;
+
 /**
  * Decrypted, ready-to-use view of a user's LLM configuration.
  * Secrets are only present in this in-memory representation.

@@ -1,13 +1,13 @@
 package net.geant.nmaas.mcp.service;
 
 import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.mcp.dto.ConnectionTestResult;
-import net.geant.nmaas.mcp.dto.PlatformModelInfo;
-import net.geant.nmaas.mcp.dto.UserLlmConfigInput;
-import net.geant.nmaas.mcp.dto.UserLlmConfigStatus;
-import net.geant.nmaas.mcp.dto.UserLlmConfigView;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
+import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.mcp.PlatformModelInfo;
+import net.geant.nmaas.api.dto.mcp.UserLlmConfigInput;
+import net.geant.nmaas.api.dto.mcp.UserLlmConfigStatus;
+import net.geant.nmaas.api.dto.mcp.UserLlmConfigView;
 import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
-import net.geant.nmaas.mcp.llm.LlmProvider;
 import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
 import net.geant.nmaas.mcp.model.UserLlmConfig;
 import net.geant.nmaas.mcp.repository.UserLlmConfigRepository;
