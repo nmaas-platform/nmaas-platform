@@ -1,6 +1,6 @@
 package net.geant.nmaas.portal.persistence.entity;
 
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.domain.converters.ConfigurationConverter;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Test;
