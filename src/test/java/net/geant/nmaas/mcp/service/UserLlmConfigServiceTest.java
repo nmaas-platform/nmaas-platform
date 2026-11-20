@@ -57,7 +57,9 @@ class UserLlmConfigServiceTest {
                 new EncryptionService(SECRET_KEY, ALGORITHM),
                 List.of(ollamaFactory, openAiFactory),
                 eventPublisher,
-                "platform-default-model");
+                "ollama",
+                "platform-default-model",
+                "");
     }
 
     @Test
@@ -187,6 +189,47 @@ class UserLlmConfigServiceTest {
         assertNull(status.config());
         assertEquals("OLLAMA", status.platformModel().provider());
         assertEquals("platform-default-model", status.platformModel().model());
+    }
+
+    @Test
+    void statusShouldReportNoPlatformModelWhenPlatformModelDisabled() {
+        UserLlmConfigService byoOnlyService = new UserLlmConfigService(
+                repository,
+                userService,
+                new EncryptionService(SECRET_KEY, ALGORITHM),
+                List.of(ollamaFactory, openAiFactory),
+                eventPublisher,
+                "none",
+                "",
+                "");
+        when(repository.findByUserId(any())).thenReturn(Optional.empty());
+
+        var status = byoOnlyService.getStatus("testuser");
+
+        assertFalse(status.configured());
+        assertNull(status.config());
+        assertNull(status.platformModel());
+    }
+
+    @Test
+    void statusShouldReportOpenAiPlatformModelWhenOpenAiProfileActive() {
+        UserLlmConfigService openAiPlatformService = new UserLlmConfigService(
+                repository,
+                userService,
+                new EncryptionService(SECRET_KEY, ALGORITHM),
+                List.of(ollamaFactory, openAiFactory),
+                eventPublisher,
+                "openai",
+                "",
+                "gpt-4o-mini");
+        when(repository.findByUserId(any())).thenReturn(Optional.empty());
+
+        var status = openAiPlatformService.getStatus("testuser");
+
+        assertFalse(status.configured());
+        assertNull(status.config());
+        assertEquals("OPENAI", status.platformModel().provider());
+        assertEquals("gpt-4o-mini", status.platformModel().model());
     }
 
     @Test

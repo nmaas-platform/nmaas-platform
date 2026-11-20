@@ -2,6 +2,7 @@ package net.geant.nmaas.mcp.service;
 
 import lombok.extern.slf4j.Slf4j;
 import net.geant.nmaas.mcp.config.ChatPrompts;
+import net.geant.nmaas.mcp.exception.NoChatModelConfiguredException;
 import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
 import net.geant.nmaas.mcp.llm.LlmProvider;
 import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
@@ -9,6 +10,8 @@ import net.geant.nmaas.mcp.model.UserLlmConfig;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.tool.ToolCallbackProvider;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,7 +22,8 @@ import java.util.stream.Collectors;
 
 /**
  * Resolves the chat client for a given user: their personal (BYO) model
- * when configured, or the platform default model otherwise.
+ * when configured, or the platform default model otherwise (when the
+ * platform model is enabled via the 'chat' profile).
  * Per-user clients are cached and rebuilt whenever the stored
  * configuration changes.
  */
@@ -28,13 +32,13 @@ import java.util.stream.Collectors;
 public class UserChatClientFactory {
 
     private final UserLlmConfigService configService;
-    private final ChatClient platformDefaultChatClient;
+    private final ObjectProvider<ChatClient> platformDefaultChatClient;
     private final ToolCallbackProvider toolCallbackProvider;
     private final Map<LlmProvider, ProviderChatModelFactory> providerFactories;
     private final ConcurrentHashMap<Long, CachedChatClient> cache = new ConcurrentHashMap<>();
 
     public UserChatClientFactory(UserLlmConfigService configService,
-                                 ChatClient platformDefaultChatClient,
+                                 ObjectProvider<ChatClient> platformDefaultChatClient,
                                  ToolCallbackProvider toolCallbackProvider,
                                  List<ProviderChatModelFactory> factories) {
         this.configService = configService;
@@ -47,13 +51,27 @@ public class UserChatClientFactory {
     public ChatClient getChatClient(String username) {
         return configService.findEnabled(username)
                 .map(config -> clientFor(config))
-                .orElse(platformDefaultChatClient);
+                .orElseGet(this::platformDefaultClient);
+    }
+
+    /**
+     * The platform-provided fallback client, or a meaningful error when the
+     * platform model is disabled and the user has no personal configuration.
+     */
+    private ChatClient platformDefaultClient() {
+        ChatClient client = platformDefaultChatClient.getIfAvailable();
+        if (client == null) {
+            throw new NoChatModelConfiguredException(
+                    "No LLM model is available. Configure your own model in the assistant settings"
+                            + " or ask the platform operator to enable the platform model.");
+        }
+        return client;
     }
 
     /**
      * Invalidates the cached client of the given user (called after config save/delete).
      */
-    @org.springframework.context.event.EventListener(UserLlmConfigChangedEvent.class)
+    @EventListener(UserLlmConfigChangedEvent.class)
     public void onConfigChanged(UserLlmConfigChangedEvent event) {
         if (event.userId() != null) {
             cache.remove(event.userId());

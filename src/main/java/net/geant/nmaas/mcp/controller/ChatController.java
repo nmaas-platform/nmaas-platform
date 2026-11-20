@@ -1,6 +1,9 @@
 package net.geant.nmaas.mcp.controller;
 
+import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.mcp.exception.NoChatModelConfiguredException;
 import net.geant.nmaas.mcp.exception.TokenLimitExceeded;
+import net.geant.nmaas.mcp.service.ChatFeatureService;
 import net.geant.nmaas.mcp.service.ChatService;
 import net.geant.nmaas.mcp.service.TokenLimitService;
 import net.geant.nmaas.mcp.service.UserLlmConfigService;
@@ -21,17 +24,21 @@ public class ChatController {
     private final ChatService chatService;
     private final TokenLimitService tokenLimitService;
     private final UserLlmConfigService userLlmConfigService;
+    private final ChatFeatureService chatFeatureService;
 
     public ChatController(ChatService chatService,
                           TokenLimitService tokenLimitService,
-                          UserLlmConfigService userLlmConfigService) {
+                          UserLlmConfigService userLlmConfigService,
+                          ChatFeatureService chatFeatureService) {
         this.chatService = chatService;
         this.tokenLimitService = tokenLimitService;
         this.userLlmConfigService = userLlmConfigService;
+        this.chatFeatureService = chatFeatureService;
     }
 
     @PostMapping
     public ChatResponse chat(@RequestBody ChatRequest request) throws TokenLimitExceeded {
+        chatFeatureService.assertChatEnabled();
         String username = currentUsername();
 
         // the daily token limit protects the platform-provided (fallback) model only;
@@ -49,6 +56,7 @@ public class ChatController {
 
     @GetMapping("/usage")
     public UsageResponse usage() {
+        chatFeatureService.assertChatEnabled();
         String username = currentUsername();
         return new UsageResponse(
                 tokenLimitService.getCurrentUsage(username),
@@ -59,6 +67,18 @@ public class ChatController {
     @ExceptionHandler(TokenLimitExceeded.class)
     public ResponseEntity<ErrorResponse> handleTokenLimit(TokenLimitExceeded ex) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(NoChatModelConfiguredException.class)
+    public ResponseEntity<ErrorResponse> handleNoChatModelConfigured(NoChatModelConfiguredException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ChatFeatureDisabledException.class)
+    public ResponseEntity<ErrorResponse> handleChatFeatureDisabled(ChatFeatureDisabledException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 

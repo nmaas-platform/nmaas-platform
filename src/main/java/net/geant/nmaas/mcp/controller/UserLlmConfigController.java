@@ -7,6 +7,8 @@ import net.geant.nmaas.mcp.dto.UserLlmConfigInput;
 import net.geant.nmaas.mcp.dto.UserLlmConfigStatus;
 import net.geant.nmaas.mcp.dto.UserLlmConfigView;
 import net.geant.nmaas.mcp.llm.LlmProvider;
+import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.mcp.service.ChatFeatureService;
 import net.geant.nmaas.mcp.service.UserLlmConfigService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,24 +32,30 @@ import java.util.List;
 public class UserLlmConfigController {
 
     private final UserLlmConfigService configService;
+    private final ChatFeatureService chatFeatureService;
 
-    public UserLlmConfigController(UserLlmConfigService configService) {
+    public UserLlmConfigController(UserLlmConfigService configService,
+                                   ChatFeatureService chatFeatureService) {
         this.configService = configService;
+        this.chatFeatureService = chatFeatureService;
     }
 
     @GetMapping
     public UserLlmConfigStatus getStatus() {
+        chatFeatureService.assertChatEnabled();
         return configService.getStatus(currentUsername());
     }
 
     @PutMapping
     public UserLlmConfigView save(@RequestBody UserLlmConfigInput input) {
+        chatFeatureService.assertChatEnabled();
         return configService.save(currentUsername(), input);
     }
 
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete() {
+        chatFeatureService.assertChatEnabled();
         configService.delete(currentUsername());
     }
 
@@ -58,11 +66,13 @@ public class UserLlmConfigController {
      */
     @PostMapping("/test")
     public ConnectionTestResult test(@RequestBody UserLlmConfigInput input) {
+        chatFeatureService.assertChatEnabled();
         return configService.testConnection(currentUsername(), input);
     }
 
     @GetMapping("/providers")
     public List<ProviderDescriptor> providers() {
+        chatFeatureService.assertChatEnabled();
         return Arrays.stream(LlmProvider.values())
                 .map(ProviderDescriptor::from)
                 .toList();
@@ -77,6 +87,12 @@ public class UserLlmConfigController {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErrorResponse> handleInternalState(IllegalStateException ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ChatFeatureDisabledException.class)
+    public ResponseEntity<ErrorResponse> handleChatFeatureDisabled(ChatFeatureDisabledException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 

@@ -97,7 +97,7 @@ public class OpenAiProviderFactory implements ProviderChatModelFactory {
         }
     }
 
-    static String normalizeBaseUrl(String baseUrl) {
+    public static String normalizeBaseUrl(String baseUrl) {
         if (!StringUtils.hasText(baseUrl)) {
             return DEFAULT_BASE_URL;
         }

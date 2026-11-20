@@ -276,7 +276,7 @@ class UserServiceImplTest {
         when(userRepository.existsByUsername(anyString())).thenReturn(false);
         Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
         Domain domain = new Domain("GLOBAL", "GLOBAL");
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, false));
         User user = userService.register(registration, domain, null);
         verify(userRepository, times(1)).save(any());
         assertEquals(1, user.getRoles().size());
@@ -287,7 +287,7 @@ class UserServiceImplTest {
     @Test
     void shouldRegisterUserWithGlobalGuestRoleAndRoleInDomain() {
         when(userRepository.existsByUsername(anyString())).thenReturn(false);
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, false));
         Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
         Domain globalDomain = new Domain("GLOBAL", "GLOBAL");
         Domain domain = new Domain("Non Global", "NONGLO");
@@ -431,7 +431,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSOEnable() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, false));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -447,7 +447,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisable() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, false));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -463,7 +463,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisableGlobally() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, false));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -479,7 +479,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisableGloballyMailOff() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, false));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");

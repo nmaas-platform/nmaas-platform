@@ -2,6 +2,7 @@ package net.geant.nmaas.mcp.config;
 
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -17,25 +18,16 @@ import java.security.cert.X509Certificate;
 @Configuration
 
 public class OllamaAuthConfig {
-    
-//    @Bean
-//    OllamaApi ollamaApi(
-//            @Value("${spring.ai.ollama.base-url}") String baseUrl,
-//            @Value("${openwebui.api-key}") String apiKey) {
-//
-//        RestClient.Builder restClientBuilder = RestClient.builder()
-//                .requestInterceptor((request, body, execution) -> {
-//                    request.getHeaders().add("Authorization", "Bearer " + apiKey);
-//                    return execution.execute(request, body);
-//                });
-//
-//        return OllamaApi.builder()
-//                .baseUrl(baseUrl)
-//                .restClientBuilder(restClientBuilder)
-//                .build();
-//    }
 
+    /**
+     * Ollama API client for the platform-provided fallback model.
+     * Only created when the platform model is enabled (spring.ai.model.chat=ollama,
+     * set by the 'ollama' profile). When disabled the bean is not instantiated,
+     * so no platform LLM credentials (Ollama/OpenWebUI) are required and the
+     * assistant works only with user-provided models.
+     */
     @Bean
+    @ConditionalOnProperty(name = "spring.ai.model.chat", havingValue = "ollama")
     OllamaApi ollamaApi(
             @Value("${spring.ai.ollama.base-url}") String baseUrl,
             @Value("${openwebui.api-key}") String apiKey) throws Exception {

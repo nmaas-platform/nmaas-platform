@@ -62,4 +62,7 @@ public class ConfigurationDto {
 
     private Integer appInstanceNameLengthLimit;
 
+    @Builder.Default
+    private boolean chatEnabled = false;
+
 }

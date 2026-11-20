@@ -41,21 +41,27 @@ public class UserLlmConfigService {
     private final Map<LlmProvider, ProviderChatModelFactory> providerFactories;
     private final ApplicationEventPublisher eventPublisher;
 
-    private final String platformDefaultModel;
+    private final String platformChatModel;
+    private final String platformOllamaModel;
+    private final String platformOpenAiModel;
 
     public UserLlmConfigService(UserLlmConfigRepository repository,
                                 UserService userService,
                                 EncryptionService encryptionService,
                                 java.util.List<ProviderChatModelFactory> factories,
                                 ApplicationEventPublisher eventPublisher,
-                                @Value("${spring.ai.ollama.chat.model:}") String platformDefaultModel) {
+                                @Value("${spring.ai.model.chat:none}") String platformChatModel,
+                                @Value("${spring.ai.ollama.chat.model:}") String platformOllamaModel,
+                                @Value("${spring.ai.openai.chat.model:}") String platformOpenAiModel) {
         this.repository = repository;
         this.userService = userService;
         this.encryptionService = encryptionService;
         this.providerFactories = factories.stream()
                 .collect(Collectors.toMap(ProviderChatModelFactory::provider, Function.identity()));
         this.eventPublisher = eventPublisher;
-        this.platformDefaultModel = platformDefaultModel;
+        this.platformChatModel = platformChatModel;
+        this.platformOllamaModel = platformOllamaModel;
+        this.platformOpenAiModel = platformOpenAiModel;
     }
 
     public UserLlmConfigStatus getStatus(String username) {
@@ -64,7 +70,22 @@ public class UserLlmConfigService {
         return new UserLlmConfigStatus(
                 config.filter(UserLlmConfig::isEnabled).isPresent(),
                 config.map(this::toView).orElse(null),
-                new PlatformModelInfo(LlmProvider.OLLAMA.name(), platformDefaultModel));
+                platformModelInfo());
+    }
+
+    /**
+     * Details of the platform-provided fallback model, or null when the
+     * platform model is disabled (BYO-only mode without the 'ollama'/'openai'
+     * profile).
+     */
+    private PlatformModelInfo platformModelInfo() {
+        if ("ollama".equals(platformChatModel)) {
+            return new PlatformModelInfo(LlmProvider.OLLAMA.name(), platformOllamaModel);
+        }
+        if ("openai".equals(platformChatModel)) {
+            return new PlatformModelInfo(LlmProvider.OPENAI.name(), platformOpenAiModel);
+        }
+        return null;
     }
 
     public boolean hasEnabledConfig(String username) {

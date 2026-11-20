@@ -47,7 +47,7 @@ public final class LlmHttp {
      * Trust manager that accepts any certificate (used only when the user
      * explicitly opts out of TLS verification for a self-signed endpoint).
      */
-    static X509TrustManager trustAllManager() {
+    public static X509TrustManager trustAllManager() {
         return new X509TrustManager() {
             public X509Certificate[] getAcceptedIssuers() {
                 return new X509Certificate[0];
@@ -61,7 +61,7 @@ public final class LlmHttp {
         };
     }
 
-    static SSLContext trustAllSslContext(X509TrustManager trustManager) {
+    public static SSLContext trustAllSslContext(X509TrustManager trustManager) {
         try {
             SSLContext sslContext = SSLContext.getInstance("TLS");
             sslContext.init(null, new TrustManager[]{trustManager}, new SecureRandom());

@@ -28,6 +28,7 @@ public class PortalConfigInit implements InitializingBean {
     private final String bulkDeploymentCron;
     private final String healthCheckJobCron;
     private final Integer appInstanceNameLengthLimit;
+    private final boolean chatEnabled;
 
     private final ConfigurationManager configurationManager;
 
@@ -43,6 +44,7 @@ public class PortalConfigInit implements InitializingBean {
                             @Value("${nmaas.service.bulk-deployment.cron}") String bulkDeploymentCron,
                             @Value("${nmaas.service.health-check.cron}") String healthCheckJobCron,
                             @Value("${portal.config.appInstanceNameLengthLimit}") Integer appInstanceNameLengthLimit,
+                            @Value("${portal.config.chatEnabled:false}") boolean chatEnabled,
                             ConfigurationManager configurationManager,
                             ApplicationService applicationService) {
         this.maintenance = maintenance;
@@ -56,6 +58,7 @@ public class PortalConfigInit implements InitializingBean {
         this.bulkDeploymentCron = bulkDeploymentCron;
         this.healthCheckJobCron = healthCheckJobCron;
         this.appInstanceNameLengthLimit = appInstanceNameLengthLimit;
+        this.chatEnabled = chatEnabled;
         this.configurationManager = configurationManager;
     }
 
@@ -76,6 +79,7 @@ public class PortalConfigInit implements InitializingBean {
                 .deploymentPrefix(UUID.randomUUID().toString().substring(0, 3))
                 .healthCheckJobCron(healthCheckJobCron)
                 .appInstanceNameLengthLimit(appInstanceNameLengthLimit)
+                .chatEnabled(this.chatEnabled)
                 .build();
         try {
             log.debug("[Init] Initializing portal configuration");

@@ -10,4 +10,6 @@ public interface ConfigurationManager {
 
     void updateConfiguration(Long id, ConfigurationDto updatedConfiguration);
 
+    boolean isChatEnabled();
+
 }

@@ -28,6 +28,7 @@ public class ConfigurationConverter extends AbstractConverter<Configuration, Con
                 .healthCheckJobCron(source.getHealthCheckJobCron())
                 .defaultDomainForSsoUsers(convertDomain(source.getDefaultDomainForSsoUsers()))
                 .appInstanceNameLengthLimit(source.getAppInstanceNameLengthLimit())
+                .chatEnabled(source.isChatEnabled())
                 .build();
     }
 

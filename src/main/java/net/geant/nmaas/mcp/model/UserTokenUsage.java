@@ -27,7 +27,7 @@ import java.time.LocalDate;
 @Builder
 @Table(
         name = "user_token_usage",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "date"})
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "usage_date"})
 )
 public class UserTokenUsage {
 

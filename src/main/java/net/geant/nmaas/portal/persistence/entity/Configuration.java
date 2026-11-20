@@ -91,6 +91,10 @@ public class Configuration {
     @Column(name = "app_instance_name_length_limit", nullable = false)
     private Integer appInstanceNameLengthLimit;
 
+    @Builder.Default
+    @Column(name = "chat_enabled", nullable = false)
+    private boolean chatEnabled = false;
+
     public Configuration(
             boolean maintenance,
             boolean ssoLoginAllowed,
