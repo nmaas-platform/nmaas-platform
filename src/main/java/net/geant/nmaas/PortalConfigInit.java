@@ -1,7 +1,7 @@
 package net.geant.nmaas;
 
 import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.exceptions.OnlyOneConfigurationSupportedException;
 import net.geant.nmaas.portal.service.ApplicationService;
 import net.geant.nmaas.portal.service.ConfigurationManager;
@@ -28,6 +28,9 @@ public class PortalConfigInit implements InitializingBean {
     private final String bulkDeploymentCron;
     private final String healthCheckJobCron;
     private final Integer appInstanceNameLengthLimit;
+    private final String landingPageContent;
+    private final String aboutPageContent;
+    private final boolean showChangelog;
 
     private final ConfigurationManager configurationManager;
 
@@ -43,6 +46,9 @@ public class PortalConfigInit implements InitializingBean {
                             @Value("${nmaas.service.bulk-deployment.cron}") String bulkDeploymentCron,
                             @Value("${nmaas.service.health-check.cron}") String healthCheckJobCron,
                             @Value("${portal.config.appInstanceNameLengthLimit}") Integer appInstanceNameLengthLimit,
+                            @Value("${portal.config.landingPageContent}") String landingPageContent,
+                            @Value("${portal.config.aboutPageContent}") String aboutPageContent,
+                            @Value("${portal.config.showChangelogSelector}") boolean showChangelog,
                             ConfigurationManager configurationManager,
                             ApplicationService applicationService) {
         this.maintenance = maintenance;
@@ -56,6 +62,9 @@ public class PortalConfigInit implements InitializingBean {
         this.bulkDeploymentCron = bulkDeploymentCron;
         this.healthCheckJobCron = healthCheckJobCron;
         this.appInstanceNameLengthLimit = appInstanceNameLengthLimit;
+        this.landingPageContent = landingPageContent;
+        this.aboutPageContent = aboutPageContent;
+        this.showChangelog = showChangelog;
         this.configurationManager = configurationManager;
     }
 
@@ -76,6 +85,9 @@ public class PortalConfigInit implements InitializingBean {
                 .deploymentPrefix(UUID.randomUUID().toString().substring(0, 3))
                 .healthCheckJobCron(healthCheckJobCron)
                 .appInstanceNameLengthLimit(appInstanceNameLengthLimit)
+                .aboutPageContent(this.aboutPageContent)
+                .landingPageContent(this.landingPageContent)
+                .showChangelog(this.showChangelog)
                 .build();
         try {
             log.debug("[Init] Initializing portal configuration");
