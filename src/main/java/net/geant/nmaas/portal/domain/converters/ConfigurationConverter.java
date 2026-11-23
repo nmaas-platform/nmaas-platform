@@ -31,6 +31,7 @@ public class ConfigurationConverter extends AbstractConverter<Configuration, Con
                 .landingPageContent(source.getLandingPageContent())
                 .aboutPageContent(source.getAboutPageContent())
                 .showChangelog(source.isShowChangelog())
+                .chatEnabled(source.isChatEnabled())
                 .build();
     }
 

@@ -31,6 +31,7 @@ public class PortalConfigInit implements InitializingBean {
     private final String landingPageContent;
     private final String aboutPageContent;
     private final boolean showChangelog;
+    private final boolean chatEnabled;
 
     private final ConfigurationManager configurationManager;
 
@@ -49,6 +50,7 @@ public class PortalConfigInit implements InitializingBean {
                             @Value("${portal.config.landingPageContent}") String landingPageContent,
                             @Value("${portal.config.aboutPageContent}") String aboutPageContent,
                             @Value("${portal.config.showChangelogSelector}") boolean showChangelog,
+                            @Value("${portal.config.chatEnabled:false}") boolean chatEnabled,
                             ConfigurationManager configurationManager,
                             ApplicationService applicationService) {
         this.maintenance = maintenance;
@@ -65,6 +67,7 @@ public class PortalConfigInit implements InitializingBean {
         this.landingPageContent = landingPageContent;
         this.aboutPageContent = aboutPageContent;
         this.showChangelog = showChangelog;
+        this.chatEnabled = chatEnabled;
         this.configurationManager = configurationManager;
     }
 
@@ -88,6 +91,7 @@ public class PortalConfigInit implements InitializingBean {
                 .aboutPageContent(this.aboutPageContent)
                 .landingPageContent(this.landingPageContent)
                 .showChangelog(this.showChangelog)
+                .chatEnabled(this.chatEnabled)
                 .build();
         try {
             log.debug("[Init] Initializing portal configuration");

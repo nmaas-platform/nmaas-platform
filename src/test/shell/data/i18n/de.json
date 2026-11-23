@@ -475,7 +475,8 @@
     "BULK_DEPLOYMENT_THRESHOLD" : "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
-    "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen"
+    "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen",
+    "CHAT_ENABLED": "KI-Chat-Assistent aktivieren"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain Details",
@@ -1566,6 +1567,44 @@
       "WEBHOOK": "Das Webhook-Update ist fehlgeschlagen",
       "NEW_VARIABLE": "Das Hinzufügen einer neuen Variable ist fehlgeschlagen",
       "FILE": "Die Datei ist zu groß. Die maximal zulässige Größe beträgt 2 MB."
+    }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Modell: {{model}} (Plattform)",
+      "CUSTOM": "Modell: {{model}} (eigenes)",
+      "USAGE": "Anfragen heute: {{total}}",
+      "USAGE_LIMITED": "Anfragen heute: {{total}} / {{limit}}"
+    },
+    "SETTINGS": {
+      "TITLE": "KI-Modelleinstellungen",
+      "BUTTON": "KI-Modelleinstellungen",
+      "PROVIDER": "Anbieter",
+      "PROVIDER_PLACEHOLDER": "Anbieter auswählen",
+      "MODEL_PLACEHOLDER": "Modell auswählen oder Name eingeben",
+      "MODEL_HINT": "Die Liste der verfügbaren Modelle wird nach der Eingabe der Base-URL automatisch geladen (oder über „Verbindung testen”)",
+      "MODELS_LOADING": "Verfügbare Modelle werden geladen…",
+      "API_KEY_PLACEHOLDER": "API-Schlüssel",
+      "API_KEY_KEEP_HINT": "Leer lassen, um den gespeicherten Schlüssel zu behalten",
+      "SKIP_TLS_WARNING": "Deaktiviert die TLS-Zertifikatsprüfung — nur für vertrauenswürdige Endpunkte mit selbstsignierten Zertifikaten verwenden",
+      "ENABLED": "Dieses Modell im Chat verwenden",
+      "BASE_URL_DEFAULT_HINT": "Leer lassen, um den Standard zu verwenden: {{url}}",
+      "CURRENT_PLATFORM": "Derzeit wird das Plattformmodell verwendet: {{model}}",
+      "CURRENT_CUSTOM": "Derzeit wird Ihr eigenes Modell verwendet: {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Ihr eigenes Modell {{model}} ist konfiguriert, aber deaktiviert — das Plattformmodell wird verwendet",
+      "TEST": "Verbindung testen",
+      "TEST_SUCCESS": "Verbindung erfolgreich",
+      "SAVE": "Speichern",
+      "DELETE": "Konfiguration löschen",
+      "DELETE_CONFIRM_HEADER": "KI-Modellkonfiguration löschen",
+      "DELETE_CONFIRM_MESSAGE": "Möchten Sie Ihre KI-Modellkonfiguration wirklich löschen? Der Chat wechselt zurück zum Plattformmodell.",
+      "SAVED": "KI-Modellkonfiguration gespeichert",
+      "DELETED": "KI-Modellkonfiguration gelöscht — das Plattformmodell wird wieder verwendet",
+      "MISSING_PROVIDER": "Wählen Sie zuerst einen Anbieter aus",
+      "MISSING_MODEL": "Modellname ist erforderlich",
+      "MISSING_BASE_URL": "Base-URL ist für diesen Anbieter erforderlich",
+      "MISSING_API_KEY": "API-Schlüssel ist für diesen Anbieter erforderlich",
+      "REQUEST_FAILED": "Anfrage fehlgeschlagen. Bitte versuchen Sie es erneut."
     }
   }
 }

@@ -476,7 +476,8 @@
     "BULK_DEPLOYMENT_THRESHOLD": "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX": "Deployment prefix",
     "CLUSTER_HEALTH_CHECK": "Cluster health check job cron",
-    "APP_INSTANCE_LIMIT": "Application instance name length limit"
+    "APP_INSTANCE_LIMIT": "Application instance name length limit",
+    "CHAT_ENABLED": "Enable AI chat assistant"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain details",
@@ -1570,6 +1571,44 @@
       "WEBHOOK": "Webhook data update failed",
       "NEW_VARIABLE": "Failed to add new variable",
       "FILE": "The file is too large. The maximum allowed size is 2 MB."
+    }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Model: {{model}} (platform)",
+      "CUSTOM": "Model: {{model}} (your own)",
+      "USAGE": "Requests today: {{total}}",
+      "USAGE_LIMITED": "Requests today: {{total}} / {{limit}}"
+    },
+    "SETTINGS": {
+      "TITLE": "AI model settings",
+      "BUTTON": "AI model settings",
+      "PROVIDER": "Provider",
+      "PROVIDER_PLACEHOLDER": "Select provider",
+      "MODEL_PLACEHOLDER": "Select or type a model name",
+      "MODEL_HINT": "The list of available models loads automatically after entering the Base URL (or use \"Test connection\")",
+      "MODELS_LOADING": "Fetching available models…",
+      "API_KEY_PLACEHOLDER": "API key",
+      "API_KEY_KEEP_HINT": "Leave empty to keep the saved key",
+      "SKIP_TLS_WARNING": "Disables TLS certificate verification — use only for trusted self-signed endpoints",
+      "ENABLED": "Use this model in chat",
+      "BASE_URL_DEFAULT_HINT": "Leave empty to use the default: {{url}}",
+      "CURRENT_PLATFORM": "Currently using the platform model: {{model}}",
+      "CURRENT_CUSTOM": "Currently using your own model: {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Your own model {{model}} is configured but disabled — the platform model is used",
+      "TEST": "Test connection",
+      "TEST_SUCCESS": "Connection successful",
+      "SAVE": "Save",
+      "DELETE": "Delete configuration",
+      "DELETE_CONFIRM_HEADER": "Delete AI model configuration",
+      "DELETE_CONFIRM_MESSAGE": "Are you sure you want to delete your AI model configuration? The chat will switch back to the platform model.",
+      "SAVED": "AI model configuration saved",
+      "DELETED": "AI model configuration deleted — the platform model is used again",
+      "MISSING_PROVIDER": "Select a provider first",
+      "MISSING_MODEL": "Model name is required",
+      "MISSING_BASE_URL": "Base URL is required for this provider",
+      "MISSING_API_KEY": "API key is required for this provider",
+      "REQUEST_FAILED": "Request failed. Please try again."
     }
   }
 }

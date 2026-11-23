@@ -73,6 +73,14 @@ public class ConfigurationManagerImpl implements ConfigurationManager {
         repository.save(configurationToSave);
     }
 
+    @Override
+    public boolean isChatEnabled() {
+        if (repository.count() != 1) {
+            return false;
+        }
+        return repository.findAll().getFirst().isChatEnabled();
+    }
+
     private Configuration loadSingleConfiguration() {
         if (repository.count() > 1 || repository.count() == 0) {
             throw new IllegalStateException("Found " + repository.count() + " configurations instead of one");
