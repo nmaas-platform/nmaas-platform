@@ -3,6 +3,7 @@ package net.geant.nmaas.portal.api.auth;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.ws.rs.core.HttpHeaders;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.api.dto.users.UserDto;
 import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
 import net.geant.nmaas.portal.api.exceptions.AuthenticationException;

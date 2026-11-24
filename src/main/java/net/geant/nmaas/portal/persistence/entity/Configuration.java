@@ -101,6 +101,10 @@ public class Configuration {
     @Column(name = "show_changelog", nullable = false)
     private boolean showChangelog = true;
 
+    @Builder.Default
+    @Column(name = "chat_enabled", nullable = false)
+    private boolean chatEnabled = false;
+
     public Configuration(
             boolean maintenance,
             boolean ssoLoginAllowed,

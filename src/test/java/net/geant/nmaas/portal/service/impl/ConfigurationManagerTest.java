@@ -1,7 +1,7 @@
 package net.geant.nmaas.portal.service.impl;
 
 import net.geant.nmaas.nmservice.deployment.bulks.BulkDeploymentJob;
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.api.i18n.api.I18nDto;
 import net.geant.nmaas.portal.domain.converters.ConfigurationConverter;
 import net.geant.nmaas.portal.exceptions.ConfigurationNotFoundException;
@@ -21,7 +21,9 @@ import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -61,7 +63,7 @@ class ConfigurationManagerTest {
                 .build();
         this.internationalization = new I18nDto("pl", true, "{\"test\":\"test\"}");
         this.configurationDto = new ConfigurationDto(1L, false, false, "pl",
-                false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10);
+                false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false);
         this.modelMapper.addConverter(new ConfigurationConverter());
     }
 
@@ -109,6 +111,31 @@ class ConfigurationManagerTest {
         assertThrows(ConfigurationNotFoundException.class, () -> {
             configurationManager.updateConfiguration(1L, configurationDto);
         });
+    }
+
+    @Test
+    void shouldReportChatEnabled() {
+        config.setChatEnabled(true);
+        when(repository.count()).thenReturn(1L);
+        when(repository.findAll()).thenReturn(Collections.singletonList(config));
+
+        assertTrue(configurationManager.isChatEnabled());
+    }
+
+    @Test
+    void shouldReportChatDisabled() {
+        config.setChatEnabled(false);
+        when(repository.count()).thenReturn(1L);
+        when(repository.findAll()).thenReturn(Collections.singletonList(config));
+
+        assertFalse(configurationManager.isChatEnabled());
+    }
+
+    @Test
+    void shouldReportChatDisabledWhenConfigurationMissing() {
+        when(repository.count()).thenReturn(0L);
+
+        assertFalse(configurationManager.isChatEnabled());
     }
 
     @Test

@@ -482,6 +482,7 @@
     "DEPLOYMENT_PREFIX": "Deployment prefix",
     "CLUSTER_HEALTH_CHECK": "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Application instance name length limit",
+    "CHAT_ENABLED": "Enable AI chat assistant",
     "PAGE_CONTENT_TAB": "Page content",
     "LANDING_PAGE_CONTENT": "Landing page content (HTML)",
     "LANDING_PAGE_CONTENT_HINT": "Leave empty to use the default landing page content.",

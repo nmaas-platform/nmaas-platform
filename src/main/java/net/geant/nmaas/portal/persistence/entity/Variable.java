@@ -43,7 +43,7 @@ public class Variable {
     /**
      * Variable value. Never exposed for {@link VariableType#SECRET} variables.
      */
-    @Column(nullable = false, columnDefinition = "text")
+    @Column(name = "value_string", nullable = false, columnDefinition = "text")
     private String value;
 
     /**
