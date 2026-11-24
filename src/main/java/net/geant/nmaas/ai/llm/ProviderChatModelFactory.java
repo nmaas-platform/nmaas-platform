@@ -1,7 +1,7 @@
-package net.geant.nmaas.mcp.llm;
+package net.geant.nmaas.ai.llm;
 
-import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResultDto;
 import org.springframework.ai.chat.model.ChatModel;
 
 /**
@@ -12,9 +12,10 @@ import org.springframework.ai.chat.model.ChatModel;
  */
 public interface ProviderChatModelFactory {
 
-    LlmProvider provider();
+    LlmProviderDto provider();
 
     ChatModel createChatModel(DecryptedLlmConfig config);
 
-    ConnectionTestResult testConnection(DecryptedLlmConfig config);
+    ConnectionTestResultDto testConnection(DecryptedLlmConfig config);
+
 }

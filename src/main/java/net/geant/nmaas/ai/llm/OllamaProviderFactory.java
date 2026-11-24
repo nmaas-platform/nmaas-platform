@@ -1,7 +1,7 @@
-package net.geant.nmaas.mcp.llm;
+package net.geant.nmaas.ai.llm;
 
-import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResultDto;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -21,8 +21,8 @@ import java.util.Map;
 public class OllamaProviderFactory implements ProviderChatModelFactory {
 
     @Override
-    public LlmProvider provider() {
-        return LlmProvider.OLLAMA;
+    public LlmProviderDto provider() {
+        return LlmProviderDto.OLLAMA;
     }
 
     @Override
@@ -50,7 +50,7 @@ public class OllamaProviderFactory implements ProviderChatModelFactory {
 
     @Override
     @SuppressWarnings("unchecked")
-    public ConnectionTestResult testConnection(DecryptedLlmConfig config) {
+    public ConnectionTestResultDto testConnection(DecryptedLlmConfig config) {
         String baseUrl = normalizeBaseUrl(config.baseUrl());
         RestClient client = testRestClient(config);
         try {
@@ -65,9 +65,9 @@ public class OllamaProviderFactory implements ProviderChatModelFactory {
                     .filter(StringUtils::hasText)
                     .sorted()
                     .toList();
-            return ConnectionTestResult.success(models);
+            return ConnectionTestResultDto.success(models);
         } catch (Exception e) {
-            return ConnectionTestResult.failure(describeError(e));
+            return ConnectionTestResultDto.failure(describeError(e));
         }
     }
 

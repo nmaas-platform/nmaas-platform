@@ -1,10 +1,10 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
-import net.geant.nmaas.mcp.exception.NoChatModelConfiguredException;
-import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
-import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
-import net.geant.nmaas.mcp.model.UserLlmConfig;
+import net.geant.nmaas.ai.exception.NoChatModelConfiguredException;
+import net.geant.nmaas.ai.llm.DecryptedLlmConfig;
+import net.geant.nmaas.ai.llm.ProviderChatModelFactory;
+import net.geant.nmaas.ai.model.UserLlmConfig;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
@@ -41,10 +41,10 @@ class UserChatClientFactoryTest {
     @BeforeEach
     void setup() {
         when(toolCallbackProvider.getToolCallbacks()).thenReturn(new ToolCallback[0]);
-        when(ollamaFactory.provider()).thenReturn(LlmProvider.OLLAMA);
+        when(ollamaFactory.provider()).thenReturn(LlmProviderDto.OLLAMA);
         when(ollamaFactory.createChatModel(any())).thenReturn(mock(ChatModel.class));
         when(configService.decrypt(any(UserLlmConfig.class)))
-                .thenReturn(new DecryptedLlmConfig(LlmProvider.OLLAMA, "qwen3.8:27b", "http://localhost:11434", null, false));
+                .thenReturn(new DecryptedLlmConfig(LlmProviderDto.OLLAMA, "qwen3.8:27b", "http://localhost:11434", null, false));
         when(platformDefaultChatClientProvider.getIfAvailable()).thenReturn(platformDefaultChatClient);
         underTest = new UserChatClientFactory(
                 configService, platformDefaultChatClientProvider, toolCallbackProvider, List.of(ollamaFactory));
@@ -122,7 +122,7 @@ class UserChatClientFactoryTest {
         }
         UserLlmConfig config = new UserLlmConfig();
         config.setUser(user);
-        config.setProvider(LlmProvider.OLLAMA);
+        config.setProvider(LlmProviderDto.OLLAMA);
         config.setModel("qwen3.8:27b");
         config.setBaseUrl("http://localhost:11434");
         config.setEnabled(true);

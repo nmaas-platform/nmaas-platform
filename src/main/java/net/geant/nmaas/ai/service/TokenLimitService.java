@@ -1,17 +1,16 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
-import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.mcp.exception.TokenLimitExceeded;
-import net.geant.nmaas.mcp.model.UserTokenUsage;
-import net.geant.nmaas.mcp.repository.UserTokenUsageRepository;
+import net.geant.nmaas.ai.exception.TokenLimitExceeded;
+import net.geant.nmaas.ai.model.UserTokenUsage;
+import net.geant.nmaas.ai.repository.UserTokenUsageRepository;
 import net.geant.nmaas.portal.persistence.entity.User;
 import net.geant.nmaas.portal.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+
 @Service
-@Slf4j
 public class TokenLimitService {
 
     private static final long DAILY_LIMIT = 8_000_000;

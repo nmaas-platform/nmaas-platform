@@ -1,12 +1,11 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
 import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.mcp.model.ChatReply;
+import net.geant.nmaas.ai.model.ChatReply;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.stereotype.Service;
-
 
 @Service
 @Slf4j

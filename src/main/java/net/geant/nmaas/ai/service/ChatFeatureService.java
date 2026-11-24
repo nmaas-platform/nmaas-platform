@@ -1,7 +1,7 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
 import lombok.RequiredArgsConstructor;
-import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.ai.exception.ChatFeatureDisabledException;
 import net.geant.nmaas.portal.service.ConfigurationManager;
 import org.springframework.stereotype.Service;
 

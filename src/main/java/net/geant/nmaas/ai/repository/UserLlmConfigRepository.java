@@ -1,6 +1,6 @@
-package net.geant.nmaas.mcp.repository;
+package net.geant.nmaas.ai.repository;
 
-import net.geant.nmaas.mcp.model.UserLlmConfig;
+import net.geant.nmaas.ai.model.UserLlmConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

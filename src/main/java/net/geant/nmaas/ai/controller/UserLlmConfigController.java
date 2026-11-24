@@ -1,15 +1,15 @@
-package net.geant.nmaas.mcp.controller;
+package net.geant.nmaas.ai.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
-import net.geant.nmaas.api.dto.mcp.ProviderDescriptor;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigInput;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigStatus;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigView;
-import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
-import net.geant.nmaas.mcp.service.ChatFeatureService;
-import net.geant.nmaas.mcp.service.UserLlmConfigService;
+import net.geant.nmaas.ai.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.ai.service.ChatFeatureService;
+import net.geant.nmaas.ai.service.UserLlmConfigService;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
+import net.geant.nmaas.api.dto.ai.ProviderDescriptorDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigInputDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigStatusDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigViewDto;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResultDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -41,13 +41,13 @@ public class UserLlmConfigController {
     }
 
     @GetMapping
-    public UserLlmConfigStatus getStatus() {
+    public UserLlmConfigStatusDto getStatus() {
         chatFeatureService.assertChatEnabled();
         return configService.getStatus(currentUsername());
     }
 
     @PutMapping
-    public UserLlmConfigView save(@RequestBody UserLlmConfigInput input) {
+    public UserLlmConfigViewDto save(@RequestBody UserLlmConfigInputDto input) {
         chatFeatureService.assertChatEnabled();
         return configService.save(currentUsername(), input);
     }
@@ -65,16 +65,16 @@ public class UserLlmConfigController {
      * in the request, the previously stored key is reused.
      */
     @PostMapping("/test")
-    public ConnectionTestResult test(@RequestBody UserLlmConfigInput input) {
+    public ConnectionTestResultDto test(@RequestBody UserLlmConfigInputDto input) {
         chatFeatureService.assertChatEnabled();
         return configService.testConnection(currentUsername(), input);
     }
 
     @GetMapping("/providers")
-    public List<ProviderDescriptor> providers() {
+    public List<ProviderDescriptorDto> providers() {
         chatFeatureService.assertChatEnabled();
-        return Arrays.stream(LlmProvider.values())
-                .map(ProviderDescriptor::from)
+        return Arrays.stream(LlmProviderDto.values())
+                .map(ProviderDescriptorDto::from)
                 .toList();
     }
 

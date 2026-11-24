@@ -386,6 +386,11 @@
       "HEADER": "No instances yet",
       "CONTENT": "Choose an application and deploy your first instance.\n Your instances will appear here once created.",
       "BUTTON": "Browse applications"
+    },
+    "NO_SEARCH_RESULTS": {
+      "HEADER": "Brak wyników wyszukiwania",
+      "CONTENT": "Żadne wystąpienia nie pasują do wprowadzonej frazy.\nSpróbuj zmienić lub wyczyścić wyszukiwanie.",
+      "BUTTON": "Wyczyść wyszukiwanie"
     }
   },
   "BUNDLES": {
@@ -477,7 +482,13 @@
     "DEPLOYMENT_PREFIX" : "Prefix instancji",
     "CLUSTER_HEALTH_CHECK" : "Cron sprawdzania połączenia klastrów",
     "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji",
-    "CHAT_ENABLED": "Enable AI chat assistant"
+    "CHAT_ENABLED": "Enable AI chat assistant",
+    "PAGE_CONTENT_TAB": "Treść strony",
+    "LANDING_PAGE_CONTENT": "Treść strony docelowej (HTML)",
+    "LANDING_PAGE_CONTENT_HINT": "Pozostaw puste, aby użyć domyślnej treści strony docelowej.",
+    "ABOUT_PAGE_CONTENT": "Treść danych kontaktowych strony About (HTML)",
+    "ABOUT_PAGE_CONTENT_HINT": "Pozostaw puste, aby użyć domyślnej treści danych kontaktowych.",
+    "SHOW_CHANGELOG": "Wyświetlaj changelog"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Szczegóły domeny",
@@ -1610,5 +1621,4 @@
       "REQUEST_FAILED": "Żądanie nie powiodło się. Spróbuj ponownie."
     }
   }
-
 }

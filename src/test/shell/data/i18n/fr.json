@@ -387,6 +387,11 @@
       "HEADER": "No instances yet",
       "CONTENT": "Choose an application and deploy your first instance.\n Your instances will appear here once created.",
       "BUTTON": "Browse applications"
+    },
+    "NO_SEARCH_RESULTS": {
+      "HEADER": "Aucun résultat de recherche",
+      "CONTENT": "Aucune instance ne correspond à votre recherche.\nEssayez de modifier ou d'effacer la recherche.",
+      "BUTTON": "Effacer la recherche"
     }
   },
   "BUNDLES": {
@@ -478,7 +483,13 @@
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Limite de longueur du nom de l'instance d'application",
-    "CHAT_ENABLED": "Activer l'assistant de chat IA"
+    "CHAT_ENABLED": "Activer l'assistant de chat IA",
+    "PAGE_CONTENT_TAB": "Contenu de la page",
+    "LANDING_PAGE_CONTENT": "Contenu de la page d'accueil (HTML)",
+    "LANDING_PAGE_CONTENT_HINT": "Laisser vide pour utiliser le contenu par défaut de la page d'accueil.",
+    "ABOUT_PAGE_CONTENT": "Contenu des coordonnées de la page À propos (HTML)",
+    "ABOUT_PAGE_CONTENT_HINT": "Laisser vide pour utiliser le contenu par défaut des coordonnées.",
+    "SHOW_CHANGELOG": "Afficher le changelog"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Détails de l'organisation",

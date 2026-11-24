@@ -385,6 +385,11 @@
       "HEADER": "No instances yet",
       "CONTENT": "Choose an application and deploy your first instance.\n Your instances will appear here once created.",
       "BUTTON": "Browse applications"
+    },
+    "NO_SEARCH_RESULTS": {
+      "HEADER": "Keine Suchergebnisse",
+      "CONTENT": "Keine Instanzen entsprechen Ihrer Suchanfrage.\nVersuchen Sie, den Suchbegriff zu ändern oder zu löschen.",
+      "BUTTON": "Suche löschen"
     }
   },
   "BUNDLES": {
@@ -476,7 +481,13 @@
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen",
-    "CHAT_ENABLED": "KI-Chat-Assistent aktivieren"
+    "CHAT_ENABLED": "KI-Chat-Assistent aktivieren",
+    "PAGE_CONTENT_TAB": "Seiteninhalt",
+    "LANDING_PAGE_CONTENT": "Inhalt der Landingpage (HTML)",
+    "LANDING_PAGE_CONTENT_HINT": "Leer lassen, um den Standardinhalt der Landingpage zu verwenden.",
+    "ABOUT_PAGE_CONTENT": "Inhalt der Kontaktdaten der Info-Seite (HTML)",
+    "ABOUT_PAGE_CONTENT_HINT": "Leer lassen, um den Standardinhalt der Kontaktdaten zu verwenden.",
+    "SHOW_CHANGELOG": "Changelog anzeigen"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain Details",

@@ -1,6 +1,6 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
-import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.ai.exception.ChatFeatureDisabledException;
 import net.geant.nmaas.portal.service.ConfigurationManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

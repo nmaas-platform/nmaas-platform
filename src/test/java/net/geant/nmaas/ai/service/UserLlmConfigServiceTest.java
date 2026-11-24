@@ -1,13 +1,13 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
 
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigInput;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigView;
-import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
-import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
-import net.geant.nmaas.mcp.model.UserLlmConfig;
-import net.geant.nmaas.mcp.repository.UserLlmConfigRepository;
+import net.geant.nmaas.ai.llm.DecryptedLlmConfig;
+import net.geant.nmaas.ai.llm.ProviderChatModelFactory;
+import net.geant.nmaas.ai.model.UserLlmConfig;
+import net.geant.nmaas.ai.repository.UserLlmConfigRepository;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigInputDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigViewDto;
 import net.geant.nmaas.portal.api.security.EncryptionService;
 import net.geant.nmaas.portal.persistence.entity.User;
 import net.geant.nmaas.portal.service.UserService;
@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -49,8 +48,8 @@ class UserLlmConfigServiceTest {
 
     @BeforeEach
     void setup() {
-        when(ollamaFactory.provider()).thenReturn(LlmProvider.OLLAMA);
-        when(openAiFactory.provider()).thenReturn(LlmProvider.OPENAI);
+        when(ollamaFactory.provider()).thenReturn(LlmProviderDto.OLLAMA);
+        when(openAiFactory.provider()).thenReturn(LlmProviderDto.OPENAI);
         when(userService.findByUsername("testuser")).thenReturn(Optional.of(user));
         underTest = new UserLlmConfigService(
                 repository,
@@ -68,8 +67,8 @@ class UserLlmConfigServiceTest {
         when(repository.findByUserId(any())).thenReturn(Optional.empty());
         when(repository.save(any(UserLlmConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserLlmConfigView view = underTest.save("testuser",
-                new UserLlmConfigInput("OLLAMA", "qwen3.8:27b", "http://localhost:11434", "secret-api-key", true, false));
+        UserLlmConfigViewDto view = underTest.save("testuser",
+                new UserLlmConfigInputDto("OLLAMA", "qwen3.8:27b", "http://localhost:11434", "secret-api-key", true, false));
 
         ArgumentCaptor<UserLlmConfig> captor = ArgumentCaptor.forClass(UserLlmConfig.class);
         verify(repository).save(captor.capture());
@@ -77,7 +76,7 @@ class UserLlmConfigServiceTest {
 
         assertNotEquals("secret-api-key", saved.getApiKey());
         assertTrue(saved.getApiKey().length() > 50); // IV + ciphertext, base64
-        assertEquals(LlmProvider.OLLAMA, saved.getProvider());
+        assertEquals(LlmProviderDto.OLLAMA, saved.getProvider());
         assertEquals("qwen3.8:27b", saved.getModel());
         assertEquals("http://localhost:11434", saved.getBaseUrl());
         assertTrue(saved.isEnabled());
@@ -93,7 +92,7 @@ class UserLlmConfigServiceTest {
         String originalEncryptedKey = encrypt("original-key");
         UserLlmConfig existing = new UserLlmConfig();
         existing.setUser(user);
-        existing.setProvider(LlmProvider.OPENAI);
+        existing.setProvider(LlmProviderDto.OPENAI);
         existing.setModel("gpt-4o");
         existing.setBaseUrl("https://api.openai.com/v1");
         existing.setApiKey(originalEncryptedKey);
@@ -102,7 +101,7 @@ class UserLlmConfigServiceTest {
         when(repository.save(any(UserLlmConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
         underTest.save("testuser",
-                new UserLlmConfigInput("OPENAI", "gpt-4o-mini", null, "", true, false));
+                new UserLlmConfigInputDto("OPENAI", "gpt-4o-mini", null, "", true, false));
 
         ArgumentCaptor<UserLlmConfig> captor = ArgumentCaptor.forClass(UserLlmConfig.class);
         verify(repository).save(captor.capture());
@@ -113,26 +112,26 @@ class UserLlmConfigServiceTest {
     @Test
     void saveShouldRejectUnknownProvider() {
         assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInput("ANTHROPIC", "claude", null, "key", true, false)));
+                underTest.save("testuser", new UserLlmConfigInputDto("ANTHROPIC", "claude", null, "key", true, false)));
         verify(repository, never()).save(any());
     }
 
     @Test
     void saveShouldRejectMissingModel() {
         assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInput("OLLAMA", " ", "http://localhost:11434", null, true, false)));
+                underTest.save("testuser", new UserLlmConfigInputDto("OLLAMA", " ", "http://localhost:11434", null, true, false)));
     }
 
     @Test
     void saveShouldRejectMissingBaseUrlForOllama() {
         assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInput("OLLAMA", "llama3", null, null, true, false)));
+                underTest.save("testuser", new UserLlmConfigInputDto("OLLAMA", "llama3", null, null, true, false)));
     }
 
     @Test
     void saveShouldRejectInvalidBaseUrlScheme() {
         assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInput("OLLAMA", "llama3", "ftp://localhost:11434", null, true, false)));
+                underTest.save("testuser", new UserLlmConfigInputDto("OLLAMA", "llama3", "ftp://localhost:11434", null, true, false)));
     }
 
     @Test
@@ -140,8 +139,8 @@ class UserLlmConfigServiceTest {
         when(repository.findByUserId(any())).thenReturn(Optional.empty());
         when(repository.save(any(UserLlmConfig.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        UserLlmConfigView view = underTest.save("testuser",
-                new UserLlmConfigInput("OLLAMA", "llama3", "https://self-signed.example.com", null, true, true));
+        UserLlmConfigViewDto view = underTest.save("testuser",
+                new UserLlmConfigInputDto("OLLAMA", "llama3", "https://self-signed.example.com", null, true, true));
 
         ArgumentCaptor<UserLlmConfig> captor = ArgumentCaptor.forClass(UserLlmConfig.class);
         verify(repository).save(captor.capture());
@@ -168,14 +167,14 @@ class UserLlmConfigServiceTest {
     void decryptShouldReturnPlainValues() {
         UserLlmConfig config = new UserLlmConfig();
         config.setUser(user);
-        config.setProvider(LlmProvider.OPENAI);
+        config.setProvider(LlmProviderDto.OPENAI);
         config.setModel("gpt-4o");
         config.setBaseUrl("https://api.openai.com/v1");
         config.setApiKey(encrypt("my-key"));
 
         DecryptedLlmConfig decrypted = underTest.decrypt(config);
 
-        assertEquals(LlmProvider.OPENAI, decrypted.provider());
+        assertEquals(LlmProviderDto.OPENAI, decrypted.provider());
         assertEquals("gpt-4o", decrypted.model());
         assertEquals("my-key", decrypted.apiKey());
     }

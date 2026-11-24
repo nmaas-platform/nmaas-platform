@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.exception;
+package net.geant.nmaas.ai.exception;
 
 /**
  * Thrown when the chat feature is switched off platform-wide

@@ -50,7 +50,7 @@ class ConfigurationTest {
 
         ConfigurationDto configurationDto = mm.map(configuration, ConfigurationDto.class);
         assertEquals(2, configurationDto.getAppInstanceFailureEmailList().size());
-        assertEquals(10L, configurationDto.getDefaultDomainForSsoUsers());
+        assertEquals(10L, configurationDto.getDefaultDomainForExternalUsers());
 
         Configuration conf2 = mm.map(configurationDto, Configuration.class);
         assertEquals(2, conf2.getAppInstanceFailureEmailList().size());

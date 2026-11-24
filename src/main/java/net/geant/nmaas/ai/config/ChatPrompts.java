@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.config;
+package net.geant.nmaas.ai.config;
 
 /**
  * Single source of the assistant system prompt, shared by the
