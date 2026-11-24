@@ -1,3 +1,3 @@
-package net.geant.nmaas.mcp.model;
+package net.geant.nmaas.ai.model;
 
 public record ChatReply(String text, long totalTokens) {}

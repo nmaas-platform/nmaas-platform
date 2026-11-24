@@ -1,8 +1,8 @@
 package net.geant.nmaas.portal.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import net.geant.nmaas.nmservice.deployment.bulks.BulkDeploymentJob;
 import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
+import net.geant.nmaas.nmservice.deployment.bulks.BulkDeploymentJob;
 import net.geant.nmaas.portal.exceptions.ConfigurationNotFoundException;
 import net.geant.nmaas.portal.exceptions.OnlyOneConfigurationSupportedException;
 import net.geant.nmaas.portal.persistence.entity.Configuration;
@@ -42,8 +42,8 @@ public class ConfigurationManagerImpl implements ConfigurationManager {
             throw new OnlyOneConfigurationSupportedException("Configuration already exists. It can be either removed or updated");
         }
         Configuration configuration = modelMapper.map(configurationDto, Configuration.class);
-        if (configurationDto.getDefaultDomainForSsoUsers() != null) {
-            configuration.setDefaultDomainForSsoUsers(domainRepository.getReferenceById(configurationDto.getDefaultDomainForSsoUsers()));
+        if (configurationDto.getDefaultDomainForExternalUsers() != null) {
+            configuration.setDefaultDomainForSsoUsers(domainRepository.getReferenceById(configurationDto.getDefaultDomainForExternalUsers()));
         }
         repository.save(configuration);
         return configuration.getId();
@@ -67,8 +67,8 @@ public class ConfigurationManagerImpl implements ConfigurationManager {
             scheduleManager.createJob(bulkDeploymentJob, BulkDeploymentScheduleInit.BULK_DEPLOYMENT_JOB, updatedConfiguration.getBulkDeploymentJobCron());
         }
         Configuration configurationToSave = modelMapper.map(updatedConfiguration, Configuration.class);
-        if (updatedConfiguration.getDefaultDomainForSsoUsers() != null) {
-            configurationToSave.setDefaultDomainForSsoUsers(domainRepository.getReferenceById(updatedConfiguration.getDefaultDomainForSsoUsers()));
+        if (updatedConfiguration.getDefaultDomainForExternalUsers() != null) {
+            configurationToSave.setDefaultDomainForSsoUsers(domainRepository.getReferenceById(updatedConfiguration.getDefaultDomainForExternalUsers()));
         }
         repository.save(configurationToSave);
     }

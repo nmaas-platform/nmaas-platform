@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.ws.rs.core.HttpHeaders;
 import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.api.dto.users.UserDto;
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
 import net.geant.nmaas.portal.api.exceptions.AuthenticationException;
 import net.geant.nmaas.portal.api.exceptions.SignupException;
 import net.geant.nmaas.portal.api.security.JWTTokenService;
@@ -217,7 +216,7 @@ class OIDCAuthControllerTest {
 
         ConfigurationDto config = mock(ConfigurationDto.class);
         when(config.isMaintenance()).thenReturn(false);
-        when(config.getDefaultDomainForSsoUsers()).thenReturn(null);
+        when(config.getDefaultDomainForExternalUsers()).thenReturn(null);
         when(configurationManager.getConfiguration()).thenReturn(config);
 
         when(jwtTokenService.getToken(any())).thenReturn("jwt-token");

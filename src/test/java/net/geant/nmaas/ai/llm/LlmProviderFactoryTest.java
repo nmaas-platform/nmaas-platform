@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.llm;
+package net.geant.nmaas.ai.llm;
 
 import org.junit.jupiter.api.Test;
 

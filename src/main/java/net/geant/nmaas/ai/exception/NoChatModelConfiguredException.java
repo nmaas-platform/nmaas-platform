@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.exception;
+package net.geant.nmaas.ai.exception;
 
 /**
  * Thrown when a chat request cannot be served because the user has no

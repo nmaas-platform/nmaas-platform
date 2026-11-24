@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.config;
+package net.geant.nmaas.ai.config;
 
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.beans.factory.annotation.Value;

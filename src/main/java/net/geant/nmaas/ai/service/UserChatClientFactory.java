@@ -1,12 +1,12 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
 import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
-import net.geant.nmaas.mcp.config.ChatPrompts;
-import net.geant.nmaas.mcp.exception.NoChatModelConfiguredException;
-import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
-import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
-import net.geant.nmaas.mcp.model.UserLlmConfig;
+import net.geant.nmaas.ai.config.ChatPrompts;
+import net.geant.nmaas.ai.exception.NoChatModelConfiguredException;
+import net.geant.nmaas.ai.llm.DecryptedLlmConfig;
+import net.geant.nmaas.ai.llm.ProviderChatModelFactory;
+import net.geant.nmaas.ai.model.UserLlmConfig;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -34,7 +34,7 @@ public class UserChatClientFactory {
     private final UserLlmConfigService configService;
     private final ObjectProvider<ChatClient> platformDefaultChatClient;
     private final ToolCallbackProvider toolCallbackProvider;
-    private final Map<LlmProvider, ProviderChatModelFactory> providerFactories;
+    private final Map<LlmProviderDto, ProviderChatModelFactory> providerFactories;
     private final ConcurrentHashMap<Long, CachedChatClient> cache = new ConcurrentHashMap<>();
 
     public UserChatClientFactory(UserLlmConfigService configService,

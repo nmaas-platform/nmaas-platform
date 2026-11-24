@@ -1,7 +1,7 @@
-package net.geant.nmaas.mcp.llm;
+package net.geant.nmaas.ai.llm;
 
-import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResultDto;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
@@ -39,8 +39,8 @@ public class OpenAiProviderFactory implements ProviderChatModelFactory {
     };
 
     @Override
-    public LlmProvider provider() {
-        return LlmProvider.OPENAI;
+    public LlmProviderDto provider() {
+        return LlmProviderDto.OPENAI;
     }
 
     @Override
@@ -68,7 +68,7 @@ public class OpenAiProviderFactory implements ProviderChatModelFactory {
 
     @Override
     @SuppressWarnings("unchecked")
-    public ConnectionTestResult testConnection(DecryptedLlmConfig config) {
+    public ConnectionTestResultDto testConnection(DecryptedLlmConfig config) {
         String baseUrl = normalizeBaseUrl(StringUtils.hasText(config.baseUrl())
                 ? config.baseUrl()
                 : DEFAULT_BASE_URL);
@@ -92,9 +92,9 @@ public class OpenAiProviderFactory implements ProviderChatModelFactory {
                     .filter(StringUtils::hasText)
                     .sorted()
                     .toList();
-            return ConnectionTestResult.success(models);
+            return ConnectionTestResultDto.success(models);
         } catch (Exception e) {
-            return ConnectionTestResult.failure(OllamaProviderFactory.describeError(e));
+            return ConnectionTestResultDto.failure(OllamaProviderFactory.describeError(e));
         }
     }
 

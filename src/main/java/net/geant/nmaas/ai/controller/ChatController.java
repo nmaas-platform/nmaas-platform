@@ -1,12 +1,12 @@
-package net.geant.nmaas.mcp.controller;
+package net.geant.nmaas.ai.controller;
 
-import net.geant.nmaas.mcp.exception.ChatFeatureDisabledException;
-import net.geant.nmaas.mcp.exception.NoChatModelConfiguredException;
-import net.geant.nmaas.mcp.exception.TokenLimitExceeded;
-import net.geant.nmaas.mcp.service.ChatFeatureService;
-import net.geant.nmaas.mcp.service.ChatService;
-import net.geant.nmaas.mcp.service.TokenLimitService;
-import net.geant.nmaas.mcp.service.UserLlmConfigService;
+import net.geant.nmaas.ai.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.ai.exception.NoChatModelConfiguredException;
+import net.geant.nmaas.ai.exception.TokenLimitExceeded;
+import net.geant.nmaas.ai.service.ChatFeatureService;
+import net.geant.nmaas.ai.service.ChatService;
+import net.geant.nmaas.ai.service.TokenLimitService;
+import net.geant.nmaas.ai.service.UserLlmConfigService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;

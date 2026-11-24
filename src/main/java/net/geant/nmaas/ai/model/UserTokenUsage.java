@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.model;
+package net.geant.nmaas.ai.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.config;
+package net.geant.nmaas.ai.config;
 
 import io.modelcontextprotocol.client.transport.customizer.McpSyncHttpClientRequestCustomizer;
 import org.springframework.ai.tool.ToolCallbackProvider;

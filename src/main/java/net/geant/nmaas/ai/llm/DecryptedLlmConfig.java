@@ -1,19 +1,19 @@
-package net.geant.nmaas.mcp.llm;
+package net.geant.nmaas.ai.llm;
 
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
 
 /**
  * Decrypted, ready-to-use view of a user's LLM configuration.
  * Secrets are only present in this in-memory representation.
  */
 public record DecryptedLlmConfig(
-        LlmProvider provider,
+        LlmProviderDto provider,
         String model,
         String baseUrl,
         String apiKey,
         boolean skipTlsVerification) {
 
     public DecryptedLlmConfig {
-        provider = provider == null ? LlmProvider.OPENAI : provider;
+        provider = provider == null ? LlmProviderDto.OPENAI : provider;
     }
 }

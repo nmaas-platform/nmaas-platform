@@ -5,13 +5,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.api.dto.users.UserDto;
 import net.geant.nmaas.notifications.MailAttributes;
 import net.geant.nmaas.notifications.NotificationEvent;
 import net.geant.nmaas.notifications.templates.MailType;
-import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.api.exceptions.AuthenticationException;
-import net.geant.nmaas.portal.api.exceptions.ExternalUserCanNotBeLinked;
 import net.geant.nmaas.portal.api.exceptions.ExternalUserMatchException;
 import net.geant.nmaas.portal.api.exceptions.SignupException;
 import net.geant.nmaas.portal.api.security.JWTTokenService;
@@ -297,9 +296,9 @@ public class OIDCAuthController {
      */
     private void assignRoleInDefaultDomainIfRequired(User user) {
         ConfigurationDto configuration = configurationManager.getConfiguration();
-        if (configuration != null && configuration.getDefaultDomainForSsoUsers() != null
+        if (configuration != null && configuration.getDefaultDomainForExternalUsers() != null
                 && (user.getRoles() == null || user.getRoles().size() < 2)) {
-            Long defaultDomanId = configuration.getDefaultDomainForSsoUsers();
+            Long defaultDomanId = configuration.getDefaultDomainForExternalUsers();
             domains.addMemberRole(defaultDomanId, user.getId(), Role.ROLE_USER);
             Domain global = domainService.getGlobalDomain().get();
             if (user.getDefaultDomain() == null && !Objects.equals(defaultDomanId, global.getId())) {

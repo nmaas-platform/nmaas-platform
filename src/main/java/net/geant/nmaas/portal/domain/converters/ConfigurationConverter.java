@@ -26,7 +26,7 @@ public class ConfigurationConverter extends AbstractConverter<Configuration, Con
                 .bulkDeploymentTimeThreshold(source.getBulkDeploymentTimeThreshold())
                 .deploymentPrefix(source.getDeploymentPrefix())
                 .healthCheckJobCron(source.getHealthCheckJobCron())
-                .defaultDomainForSsoUsers(convertDomain(source.getDefaultDomainForSsoUsers()))
+                .defaultDomainForExternalUsers(convertDomain(source.getDefaultDomainForSsoUsers()))
                 .appInstanceNameLengthLimit(source.getAppInstanceNameLengthLimit())
                 .landingPageContent(source.getLandingPageContent())
                 .aboutPageContent(source.getAboutPageContent())

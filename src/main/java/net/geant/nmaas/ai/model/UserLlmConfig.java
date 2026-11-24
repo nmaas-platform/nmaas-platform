@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.model;
+package net.geant.nmaas.ai.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,7 +16,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
 import net.geant.nmaas.portal.persistence.entity.User;
 
 import java.time.LocalDateTime;
@@ -46,7 +46,7 @@ public class UserLlmConfig {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
-    private LlmProvider provider;
+    private LlmProviderDto provider;
 
     @Column(name = "model_name", nullable = false)
     private String model;
@@ -74,4 +74,5 @@ public class UserLlmConfig {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
 }

@@ -1,16 +1,16 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
 import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.api.dto.mcp.ConnectionTestResult;
-import net.geant.nmaas.api.dto.mcp.LlmProvider;
-import net.geant.nmaas.api.dto.mcp.PlatformModelInfo;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigInput;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigStatus;
-import net.geant.nmaas.api.dto.mcp.UserLlmConfigView;
-import net.geant.nmaas.mcp.llm.DecryptedLlmConfig;
-import net.geant.nmaas.mcp.llm.ProviderChatModelFactory;
-import net.geant.nmaas.mcp.model.UserLlmConfig;
-import net.geant.nmaas.mcp.repository.UserLlmConfigRepository;
+import net.geant.nmaas.ai.llm.DecryptedLlmConfig;
+import net.geant.nmaas.ai.llm.ProviderChatModelFactory;
+import net.geant.nmaas.ai.model.UserLlmConfig;
+import net.geant.nmaas.ai.repository.UserLlmConfigRepository;
+import net.geant.nmaas.api.dto.ai.LlmProviderDto;
+import net.geant.nmaas.api.dto.ai.PlatformModelInfoDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigInputDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigStatusDto;
+import net.geant.nmaas.api.dto.ai.UserLlmConfigViewDto;
+import net.geant.nmaas.api.dto.mcp.ConnectionTestResultDto;
 import net.geant.nmaas.portal.api.security.EncryptionService;
 import net.geant.nmaas.portal.persistence.entity.User;
 import net.geant.nmaas.portal.service.UserService;
@@ -38,7 +38,7 @@ public class UserLlmConfigService {
     private final UserLlmConfigRepository repository;
     private final UserService userService;
     private final EncryptionService encryptionService;
-    private final Map<LlmProvider, ProviderChatModelFactory> providerFactories;
+    private final Map<LlmProviderDto, ProviderChatModelFactory> providerFactories;
     private final ApplicationEventPublisher eventPublisher;
 
     private final String platformChatModel;
@@ -64,10 +64,10 @@ public class UserLlmConfigService {
         this.platformOpenAiModel = platformOpenAiModel;
     }
 
-    public UserLlmConfigStatus getStatus(String username) {
+    public UserLlmConfigStatusDto getStatus(String username) {
         User user = user(username);
         Optional<UserLlmConfig> config = repository.findByUserId(user.getId());
-        return new UserLlmConfigStatus(
+        return new UserLlmConfigStatusDto(
                 config.filter(UserLlmConfig::isEnabled).isPresent(),
                 config.map(this::toView).orElse(null),
                 platformModelInfo());
@@ -78,12 +78,12 @@ public class UserLlmConfigService {
      * platform model is disabled (BYO-only mode without the 'ollama'/'openai'
      * profile).
      */
-    private PlatformModelInfo platformModelInfo() {
+    private PlatformModelInfoDto platformModelInfo() {
         if ("ollama".equals(platformChatModel)) {
-            return new PlatformModelInfo(LlmProvider.OLLAMA.name(), platformOllamaModel);
+            return new PlatformModelInfoDto(LlmProviderDto.OLLAMA.name(), platformOllamaModel);
         }
         if ("openai".equals(platformChatModel)) {
-            return new PlatformModelInfo(LlmProvider.OPENAI.name(), platformOpenAiModel);
+            return new PlatformModelInfoDto(LlmProviderDto.OPENAI.name(), platformOpenAiModel);
         }
         return null;
     }
@@ -102,8 +102,8 @@ public class UserLlmConfigService {
     }
 
     @Transactional
-    public UserLlmConfigView save(String username, UserLlmConfigInput input) {
-        LlmProvider provider = parseProvider(input.provider());
+    public UserLlmConfigViewDto save(String username, UserLlmConfigInputDto input) {
+        LlmProviderDto provider = parseProvider(input.provider());
         validate(provider, input);
 
         User user = user(username);
@@ -128,7 +128,7 @@ public class UserLlmConfigService {
         }
         // blank apiKey on update keeps the previously stored key
 
-        UserLlmConfigView view = toView(repository.save(config));
+        UserLlmConfigViewDto view = toView(repository.save(config));
         eventPublisher.publishEvent(new UserLlmConfigChangedEvent(user.getId()));
         return view;
     }
@@ -140,8 +140,8 @@ public class UserLlmConfigService {
         eventPublisher.publishEvent(new UserLlmConfigChangedEvent(user.getId()));
     }
 
-    public ConnectionTestResult testConnection(String username, UserLlmConfigInput input) {
-        LlmProvider provider = parseProvider(input.provider());
+    public ConnectionTestResultDto testConnection(String username, UserLlmConfigInputDto input) {
+        LlmProviderDto provider = parseProvider(input.provider());
         validate(provider, input);
 
         String apiKey = StringUtils.hasText(input.apiKey())
@@ -188,8 +188,8 @@ public class UserLlmConfigService {
         }
     }
 
-    private UserLlmConfigView toView(UserLlmConfig config) {
-        return new UserLlmConfigView(
+    private UserLlmConfigViewDto toView(UserLlmConfig config) {
+        return new UserLlmConfigViewDto(
                 config.getProvider().name(),
                 config.getModel(),
                 config.getBaseUrl(),
@@ -218,19 +218,19 @@ public class UserLlmConfigService {
         }
     }
 
-    private LlmProvider parseProvider(String provider) {
+    private LlmProviderDto parseProvider(String provider) {
         if (!StringUtils.hasText(provider)) {
             throw new IllegalArgumentException("Provider must not be empty");
         }
-        return Arrays.stream(LlmProvider.values())
+        return Arrays.stream(LlmProviderDto.values())
                 .filter(p -> p.name().equalsIgnoreCase(provider.trim()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Unsupported provider: " + provider + " (supported: "
-                                + Arrays.toString(LlmProvider.values()) + ")"));
+                                + Arrays.toString(LlmProviderDto.values()) + ")"));
     }
 
-    private void validate(LlmProvider provider, UserLlmConfigInput input) {
+    private void validate(LlmProviderDto provider, UserLlmConfigInputDto input) {
         if (input == null || !StringUtils.hasText(input.model())) {
             throw new IllegalArgumentException("Model must not be empty");
         }

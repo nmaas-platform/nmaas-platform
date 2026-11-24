@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.exception;
+package net.geant.nmaas.ai.exception;
 
 public class TokenLimitExceeded extends Throwable {
     public TokenLimitExceeded(String s) {

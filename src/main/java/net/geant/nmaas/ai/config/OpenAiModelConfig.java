@@ -1,7 +1,7 @@
-package net.geant.nmaas.mcp.config;
+package net.geant.nmaas.ai.config;
 
-import net.geant.nmaas.mcp.llm.LlmHttp;
-import net.geant.nmaas.mcp.llm.OpenAiProviderFactory;
+import net.geant.nmaas.ai.llm.LlmHttp;
+import net.geant.nmaas.ai.llm.OpenAiProviderFactory;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomizer;

@@ -1,4 +1,4 @@
-package net.geant.nmaas.mcp.service;
+package net.geant.nmaas.ai.service;
 
 /**
  * Published whenever a user's LLM configuration is created, updated or deleted.
