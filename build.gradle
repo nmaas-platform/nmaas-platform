@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'idea'
     id 'jacoco'
-    id 'org.springframework.boot' version '4.1.2'
+    id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'com.gorylenko.gradle-git-properties' version '4.0.1'
     id 'org.sonarqube' version '7.6.0.18749'
@@ -10,6 +10,7 @@ plugins {
 
 repositories {
     mavenCentral()
+    mavenLocal()
     maven {
        url = uri("https://artifactory.software.geant.org/artifactory/nmaas-release-local")
     }
@@ -85,21 +86,25 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-impl:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 
-    implementation('org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0')
+    implementation('org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1')
+
+    // Jackson 2 modules no longer provided transitively by springdoc >= 3.2.1
+    implementation('com.fasterxml.jackson.dataformat:jackson-dataformat-yaml')
+    implementation('com.fasterxml.jackson.datatype:jackson-datatype-jsr310')
 
     implementation('org.modelmapper:modelmapper:3.2.8')
     implementation('org.modelmapper.extensions:modelmapper-spring:3.2.8')
     implementation('org.apache.commons:commons-lang3:3.22.0')
 
     // nmaas DTO classes
-    implementation('net.geant.nmaas:nmaas-platform-dto:0.3.2')
+    implementation('net.geant.nmaas:nmaas-platform-dto:0.3.7')
 
     // Database
     runtimeOnly('com.h2database:h2')
     runtimeOnly('org.postgresql:postgresql')
 
     // Database audit trail
-    implementation 'org.hibernate.orm:hibernate-envers:7.4.16.Final'
+    implementation 'org.hibernate.orm:hibernate-envers:7.4.17.Final'
 
     // Database migrations
     implementation("org.springframework.boot:spring-boot-starter-flyway")
@@ -111,7 +116,7 @@ dependencies {
     implementation('com.vdurmont:semver4j:3.1.0')
 
     // nmaas statistics extracted from the database
-    implementation('io.micrometer:micrometer-registry-prometheus:1.17.2')
+    implementation('io.micrometer:micrometer-registry-prometheus:1.18.0')
 
     // Kubernetes API client
     implementation('io.fabric8:kubernetes-client:8.0.0')
