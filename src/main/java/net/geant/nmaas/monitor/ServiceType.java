@@ -35,6 +35,39 @@ public enum ServiceType {
         public MonitorEntryDto getDefaultMonitorEntry() {
             return new MonitorEntryDto(this, 5L, TimeFormat.MIN);
         }
+    },
+    MCP {
+        @Override
+        public String getName() {
+            return "MCP";
+        }
+
+        @Override
+        public MonitorEntryDto getDefaultMonitorEntry() {
+            return new MonitorEntryDto(this, 1L, TimeFormat.H);
+        }
+    },
+    OLLAMA {
+        @Override
+        public String getName() {
+            return "OLLAMA";
+        }
+
+        @Override
+        public MonitorEntryDto getDefaultMonitorEntry() {
+            return new MonitorEntryDto(this, 1L, TimeFormat.H);
+        }
+    },
+    OPENAI {
+        @Override
+        public String getName() {
+            return "OPENAI";
+        }
+
+        @Override
+        public MonitorEntryDto getDefaultMonitorEntry() {
+            return new MonitorEntryDto(this, 1L, TimeFormat.H);
+        }
     };
 
     public abstract String getName();

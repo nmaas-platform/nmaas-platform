@@ -85,6 +85,10 @@ with `SECURITY_PBKDF2_SECRET`.
 | `OPENAI_MODEL` | Model name of the platform model | `gpt-4o-mini` |
 | `OPENAI_SKIP_TLS_VERIFICATION` | Skip TLS certificate verification (endpoints with self-signed certificates) | `false` |
 
+> **Note:** the selected platform model endpoint (Ollama or OpenAI-compatible) is also
+> included in the internal platform monitoring (with e-mail notifications on failures);
+> with `SPRING_AI_MODEL_CHAT=none` no model endpoint is monitored.
+
 ### Tools (MCP server)
 
 | Variable | Description | Default |
@@ -94,7 +98,9 @@ with `SECURITY_PBKDF2_SECRET`.
 
 > **Note:** the MCP client connects eagerly at startup — when `MCP_CLIENT_ENABLED=true`,
 > the MCP server must already be running and reachable, otherwise the platform fails to start.
-> Usage of the platform-provided model is additionally subject to a daily token limit per user.
+> Usage of the platform-operated model is additionally subject to a daily token limit per user.
+> When enabled, the MCP server is also included in the internal platform monitoring
+> (with e-mail notifications on failures); when disabled, it is not monitored.
 
 ### Common setups
 
