@@ -105,6 +105,14 @@ public class Configuration {
     @Column(name = "chat_enabled", nullable = false)
     private boolean chatEnabled = false;
 
+    @Builder.Default
+    @Column(name = "enable_custom_landing_page", nullable = false)
+    private boolean enableCustomLandingPage = false;
+
+    @Builder.Default
+    @Column(name = "enable_custom_about_page", nullable = false)
+    private boolean enableCustomAboutPage = false;
+
     public Configuration(
             boolean maintenance,
             boolean ssoLoginAllowed,
