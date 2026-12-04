@@ -193,6 +193,8 @@ at runtime from the admin panel (except `PORTAL_CHAT_ENABLED`, documented in the
 | `PORTAL_TEST_INSTANCE_FLAG` | Mark the deployment as a test instance | `false` |
 | `PORTAL_SEND_FAILURE_NOTIF_FLAG` | Send e-mail notifications when an application instance fails | `false` |
 | `PORTAL_DOMAIN_REGISTRATION_SELECTOR` | Show the domain registration selector during sign-up | `true` |
+| `PORTAL_ENABLE_CUSTOM_LANDING_PAGE` | Enable the custom landing page (content configured through `PORTAL_LANDING_PAGE_CONTENT`) | `false` |
+| `PORTAL_ENABLE_CUSTOM_ABOUT_PAGE` | Enable the custom about page (content configured through `PORTAL_ABOUT_PAGE_CONTENT`) | `false` |
 
 ---
 

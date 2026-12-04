@@ -32,6 +32,8 @@ public class PortalConfigInit implements InitializingBean {
     private final String aboutPageContent;
     private final boolean showChangelog;
     private final boolean chatEnabled;
+    private final boolean enableCustomLandingPage;
+    private final boolean enableCustomAboutPage;
 
     private final ConfigurationManager configurationManager;
 
@@ -51,6 +53,8 @@ public class PortalConfigInit implements InitializingBean {
                             @Value("${portal.config.aboutPageContent}") String aboutPageContent,
                             @Value("${portal.config.showChangelogSelector}") boolean showChangelog,
                             @Value("${portal.config.chatEnabled:false}") boolean chatEnabled,
+                            @Value("${portal.config.enableCustomLandingPage:false}") boolean enableCustomLandingPage,
+                            @Value("${portal.config.enableCustomAboutPage:false}") boolean enableCustomAboutPage,
                             ConfigurationManager configurationManager,
                             ApplicationService applicationService) {
         this.maintenance = maintenance;
@@ -68,6 +72,8 @@ public class PortalConfigInit implements InitializingBean {
         this.aboutPageContent = aboutPageContent;
         this.showChangelog = showChangelog;
         this.chatEnabled = chatEnabled;
+        this.enableCustomLandingPage = enableCustomLandingPage;
+        this.enableCustomAboutPage = enableCustomAboutPage;
         this.configurationManager = configurationManager;
     }
 
@@ -92,6 +98,8 @@ public class PortalConfigInit implements InitializingBean {
                 .landingPageContent(this.landingPageContent)
                 .showChangelog(this.showChangelog)
                 .chatEnabled(this.chatEnabled)
+                .enableCustomLandingPage(this.enableCustomLandingPage)
+                .enableCustomAboutPage(this.enableCustomAboutPage)
                 .build();
         try {
             log.debug("[Init] Initializing portal configuration");
