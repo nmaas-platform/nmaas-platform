@@ -565,7 +565,7 @@
     "EMAIL": "Email",
     "CHANGE_PASSWORD_BUTTON": "Ändere Passwort",
     "ID": "Id in db",
-    "VIEW_BUTTON": "Anzeigen",
+    "VIEW_BUTTON": "Abbrechen",
     "SUBMIT_BUTTON": "Sende",
     "EDIT_BUTTON": "Bearbeiten",
     "REMOVE_BUTTON": "Löschen",
@@ -1586,6 +1586,16 @@
       "CUSTOM": "Modell: {{model}} (eigenes)",
       "USAGE": "Anfragen heute: {{total}}",
       "USAGE_LIMITED": "Anfragen heute: {{total}} / {{limit}}"
+    },
+    "NO_MODEL": {
+      "HEADER": "Noch kein KI-Modell",
+      "CONTENT": "Diese nmaas-Instanz stellt kein integriertes KI-Modell bereit.\nHinterlegen Sie den Zugang zu Ihrem eigenen Modell in den Profileinstellungen, um den Assistenten zu nutzen.",
+      "BUTTON": "Zu den Profileinstellungen"
+    },
+    "HISTORY": {
+      "CLEAR": "Verlauf löschen",
+      "CONFIRM_HEADER": "Chatverlauf löschen",
+      "CONFIRM_MESSAGE": "Damit wird der gesamte Konversationsverlauf mit dem Assistenten dauerhaft gelöscht."
     },
     "SETTINGS": {
       "TITLE": "KI-Modelleinstellungen",

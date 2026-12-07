@@ -567,7 +567,7 @@
     "EMAIL": "courriel",
     "CHANGE_PASSWORD_BUTTON": "Changer de mot de passe",
     "ID": "Id dans la base de donnée",
-    "VIEW_BUTTON": "Voir",
+    "VIEW_BUTTON": "Annuler",
     "SUBMIT_BUTTON": "Soumettre",
     "EDIT_BUTTON": "Modifier",
     "REMOVE_BUTTON": "Supprimer",
@@ -1590,6 +1590,16 @@
       "CUSTOM": "Modèle : {{model}} (personnel)",
       "USAGE": "Requêtes aujourd'hui : {{total}}",
       "USAGE_LIMITED": "Requêtes aujourd'hui : {{total}} / {{limit}}"
+    },
+    "NO_MODEL": {
+      "HEADER": "Pas encore de modèle d'IA",
+      "CONTENT": "Cette instance nmaas ne fournit pas de modèle d'IA intégré.\nConfigurez l'accès à votre propre modèle dans les paramètres du profil pour utiliser l'assistant.",
+      "BUTTON": "Aller aux paramètres du profil"
+    },
+    "HISTORY": {
+      "CLEAR": "Effacer l'historique",
+      "CONFIRM_HEADER": "Effacer l'historique de conversation",
+      "CONFIRM_MESSAGE": "Cela supprimera définitivement tout l'historique de votre conversation avec l'assistant."
     },
     "SETTINGS": {
       "TITLE": "Paramètres du modèle d'IA",

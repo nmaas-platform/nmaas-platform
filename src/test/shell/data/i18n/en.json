@@ -566,7 +566,7 @@
     "EMAIL": "Email",
     "CHANGE_PASSWORD_BUTTON": "Change password",
     "ID": "Id in db",
-    "VIEW_BUTTON": "View",
+    "VIEW_BUTTON": "Cancel",
     "SUBMIT_BUTTON": "Submit",
     "EDIT_BUTTON": "Edit",
     "REMOVE_BUTTON": "Remove",
@@ -1582,6 +1582,54 @@
       "WEBHOOK": "Webhook data update failed",
       "NEW_VARIABLE": "Failed to add new variable",
       "FILE": "The file is too large. The maximum allowed size is 2 MB."
+    }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Model: {{model}} (platform)",
+      "CUSTOM": "Model: {{model}} (custom)",
+      "USAGE": "Requests today: {{total}}",
+      "USAGE_LIMITED": "Requests today: {{total}} / {{limit}}"
+    },
+    "NO_MODEL": {
+      "HEADER": "No AI model yet",
+      "CONTENT": "This nmaas instance does not provide a built-in AI model.\nProvide access to your own model in the profile settings to start using the assistant.",
+      "BUTTON": "Go to profile settings"
+    },
+    "HISTORY": {
+      "CLEAR": "Clear history",
+      "CONFIRM_HEADER": "Clear chat history",
+      "CONFIRM_MESSAGE": "This will permanently delete your entire conversation history with the assistant."
+    },
+    "SETTINGS": {
+      "TITLE": "AI model settings",
+      "BUTTON": "AI model settings",
+      "PROVIDER": "Provider",
+      "PROVIDER_PLACEHOLDER": "Select a provider",
+      "MODEL_PLACEHOLDER": "Select or enter a model name",
+      "MODEL_HINT": "The list of available models loads automatically once the Base URL is entered (or via \"Test connection\")",
+      "MODELS_LOADING": "Fetching available models…",
+      "API_KEY_PLACEHOLDER": "API key",
+      "API_KEY_KEEP_HINT": "Leave empty to keep the saved key",
+      "SKIP_TLS_WARNING": "Disables TLS certificate verification — use only for trusted endpoints with self-signed certificates",
+      "ENABLED": "Use this model in chat",
+      "BASE_URL_DEFAULT_HINT": "An empty field will use the default value: {{url}}",
+      "CURRENT_PLATFORM": "You are currently using the platform model: {{model}}",
+      "CURRENT_CUSTOM": "You are currently using your own model: {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Your custom model {{model}} is configured but disabled — the platform model is being used",
+      "TEST": "Test connection",
+      "TEST_SUCCESS": "Connection established",
+      "SAVE": "Save",
+      "DELETE": "Delete configuration",
+      "DELETE_CONFIRM_HEADER": "Delete AI model configuration",
+      "DELETE_CONFIRM_MESSAGE": "Are you sure you want to delete your custom AI model configuration? The chat will fall back to the platform model.",
+      "SAVED": "AI model configuration saved",
+      "DELETED": "AI model configuration deleted — the platform model is in use again",
+      "MISSING_PROVIDER": "Select a provider first",
+      "MISSING_MODEL": "Model name is required",
+      "MISSING_BASE_URL": "Base URL is required for this provider",
+      "MISSING_API_KEY": "API key is required for this provider",
+      "REQUEST_FAILED": "Request failed. Please try again."
     }
   }
 }

@@ -566,7 +566,7 @@
     "EMAIL": "Email",
     "CHANGE_PASSWORD_BUTTON": "Zmień hasło",
     "ID": "Id w bazie danych",
-    "VIEW_BUTTON": "Pokaż",
+    "VIEW_BUTTON": "Anuluj",
     "SUBMIT_BUTTON": "Prześlij",
     "EDIT_BUTTON": "Edytuj",
     "REMOVE_BUTTON": "Usuń",
@@ -1589,6 +1589,16 @@
       "CUSTOM": "Model: {{model}} (własny)",
       "USAGE": "Zapytania dzisiaj: {{total}}",
       "USAGE_LIMITED": "Zapytania dzisiaj: {{total}} / {{limit}}"
+    },
+    "NO_MODEL": {
+      "HEADER": "Brak modelu AI",
+      "CONTENT": "Ta instancja nmaas nie udostępnia wbudowanego modelu AI.\nPodaj dostęp do własnego modelu w ustawieniach profilu, aby korzystać z asystenta.",
+      "BUTTON": "Przejdź do ustawień profilu"
+    },
+    "HISTORY": {
+      "CLEAR": "Wyczyść historię",
+      "CONFIRM_HEADER": "Wyczyszczenie historii czatu",
+      "CONFIRM_MESSAGE": "Spowoduje to trwałe usunięcie całej historii rozmowy z asystentem."
     },
     "SETTINGS": {
       "TITLE": "Ustawienia modelu AI",
