@@ -31,7 +31,9 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.eq;
@@ -378,5 +380,85 @@ class NotificationManagerTest {
         return new ArrayList<>() {{
             add(user0);
         }};
+    }
+
+    @Test
+    void shouldNotifyOnlyCreatorOnWebhookExecutionFailed() {
+        // Arrange
+        User creator = new User("webhook-creator", true);
+        creator.setEmail("creator@example.com");
+        creator.setSelectedLanguage("en");
+        
+        when(userService.findByUsername("webhook-creator")).thenReturn(Optional.of(creator));
+        
+        MailAttributes mailAttributes = new MailAttributes();
+        mailAttributes.setMailType(MailType.WEBHOOK_EXECUTION_FAILED);
+        HashMap<String, Object> attributes = new HashMap<>();
+        attributes.put("creatorUsername", "webhook-creator");
+        attributes.put("webhookName", "test-webhook");
+        attributes.put("webhookEventType", "APPLICATION_DEPLOYMENT");
+        attributes.put("targetUrl", "http://example.com/webhook");
+        attributes.put("errorMessage", "Connection refused");
+        mailAttributes.setOtherAttributes(attributes);
+        
+        // Act - use reflection to call private getAllAddressees method
+        try {
+            java.lang.reflect.Method method = NotificationManager.class.getDeclaredMethod("getAllAddressees", MailAttributes.class);
+            method.setAccessible(true);
+            method.invoke(notificationManager, mailAttributes);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        
+        // Assert
+        assertNotNull(mailAttributes.getAddresses());
+        assertEquals(1, mailAttributes.getAddresses().size());
+        assertEquals("webhook-creator", mailAttributes.getAddresses().get(0).getUsername());
+    }
+
+    @Test
+    void shouldHandleMissingCreatorUsernameGracefully() {
+        // Arrange
+        MailAttributes mailAttributes = new MailAttributes();
+        mailAttributes.setMailType(MailType.WEBHOOK_EXECUTION_FAILED);
+        HashMap<String, Object> attributes = new HashMap<>();
+        // No creatorUsername set
+        mailAttributes.setOtherAttributes(attributes);
+        
+        // Act - use reflection to call private getAllAddressees method
+        try {
+            java.lang.reflect.Method method = NotificationManager.class.getDeclaredMethod("getAllAddressees", MailAttributes.class);
+            method.setAccessible(true);
+            method.invoke(notificationManager, mailAttributes);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        
+        // Assert - addresses should remain empty or null
+        assertTrue(mailAttributes.getAddresses() == null || mailAttributes.getAddresses().isEmpty());
+    }
+
+    @Test
+    void shouldHandleCreatorNotFoundGracefully() {
+        // Arrange
+        when(userService.findByUsername("nonexistent-user")).thenReturn(Optional.empty());
+        
+        MailAttributes mailAttributes = new MailAttributes();
+        mailAttributes.setMailType(MailType.WEBHOOK_EXECUTION_FAILED);
+        HashMap<String, Object> attributes = new HashMap<>();
+        attributes.put("creatorUsername", "nonexistent-user");
+        mailAttributes.setOtherAttributes(attributes);
+        
+        // Act - use reflection to call private getAllAddressees method
+        try {
+            java.lang.reflect.Method method = NotificationManager.class.getDeclaredMethod("getAllAddressees", MailAttributes.class);
+            method.setAccessible(true);
+            method.invoke(notificationManager, mailAttributes);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        
+        // Assert - addresses should remain empty or null
+        assertTrue(mailAttributes.getAddresses() == null || mailAttributes.getAddresses().isEmpty());
     }
 }

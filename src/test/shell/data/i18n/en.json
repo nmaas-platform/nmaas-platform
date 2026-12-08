@@ -1549,6 +1549,8 @@
     "SAVE": "Save",
     "REMOVE": "Remove",
     "AUTH_REQUIRED": "Auth required",
+    "NOTIFY_ON_FAILURE": "Notify me on webhook failures",
+    "CREATOR": "Creator",
     "HISTORY": {
       "DETAILS_TITLE": "Webhook execution",
       "TITLE": "Webhooks history",

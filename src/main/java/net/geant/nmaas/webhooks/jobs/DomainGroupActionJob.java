@@ -15,6 +15,7 @@ import org.quartz.JobDataMap;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -25,8 +26,8 @@ import java.security.GeneralSecurityException;
 public class DomainGroupActionJob extends WebhookJob {
 
     @Autowired
-    public DomainGroupActionJob(RestClient restClient, WebhookEventService webhookEventService, ModelMapper modelMapper, WebhookHistoryService webhookHistoryService, AutoWebhookTemplateService templateService) {
-        super(restClient, webhookEventService, modelMapper, webhookHistoryService, templateService);
+    public DomainGroupActionJob(RestClient restClient, WebhookEventService webhookEventService, ModelMapper modelMapper, WebhookHistoryService webhookHistoryService, AutoWebhookTemplateService templateService, ApplicationEventPublisher eventPublisher) {
+        super(restClient, webhookEventService, modelMapper, webhookHistoryService, templateService, eventPublisher);
     }
 
     @Override

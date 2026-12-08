@@ -53,8 +53,16 @@ class WebhookEventServiceTest {
 
     @Test
     void shouldPerformCrudWebhookEventActions() throws GeneralSecurityException {
-        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, "xxxxyyyy", "Authorization", null, null);
-        webhookEvent = new WebhookEvent(2L, "webhook2", "https://example.com/webhook2", WebhookEventType.DOMAIN_ACTION, "sjxV/ytRIoHjXy+CtXMzD4T+bntbqzQX25eztXbJ9r4gIZXT", "Authorization", null, null);
+        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION);
+        webhookEventDto.setTokenValue("xxxxyyyy");
+        webhookEventDto.setAuthorizationHeader("Authorization");
+        webhookEvent = new WebhookEvent();
+        webhookEvent.setId(2L);
+        webhookEvent.setName("webhook2");
+        webhookEvent.setTargetUrl("https://example.com/webhook2");
+        webhookEvent.setEventType(WebhookEventType.DOMAIN_ACTION);
+        webhookEvent.setTokenValue("sjxV/ytRIoHjXy+CtXMzD4T+bntbqzQX25eztXbJ9r4gIZXT");
+        webhookEvent.setAuthorizationHeader("Authorization");
         when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
         when(encryptionService.encrypt(anyString())).thenAnswer(i -> "sjxV/ytRIoHjXy+CtXMzD4T+bntbqzQX25eztXbJ9r4gIZXT");
         when(encryptionService.decrypt(anyString())).thenAnswer(i -> "xxxxyyyy");
@@ -82,7 +90,8 @@ class WebhookEventServiceTest {
 
     @Test
     void failedDueToFalseTemplate() {
-        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null, "{\"domain\": \"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_NAME, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
+        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION);
+        webhookEventDto.setTemplate("{\"domain\": \"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_NAME, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
         assertThrows(IllegalArgumentException.class, () -> {
             webhookEventService.create(webhookEventDto);
         });
@@ -90,14 +99,15 @@ class WebhookEventServiceTest {
 
     @Test
     void failedDueToFalseVariable() {
-        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null, "{\"domain\": {\"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_DESCR, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
+        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION);
+        webhookEventDto.setTemplate("{\"domain\": {\"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_DESCR, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
         assertThrows(IllegalArgumentException.class, () -> {
             webhookEventService.create(webhookEventDto);
         });
     }
 
     @Test
-    void shouldGetAllWebhookEvents() {        when(webhookEventRepository.findAll()).thenReturn(Collections.singletonList(webhookEvent));
+    void shouldGetAllWebhookEvents() {        when(webhookEventRepository.findAll()).thenReturn(Collections.singletonList(webhookEvent));
 
         List<WebhookEventDto> webhooks = webhookEventService.getAllWebhooks();
 
@@ -111,7 +121,7 @@ class WebhookEventServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenWebhookNotFound() {        when(webhookEventRepository.findById(999L)).thenReturn(Optional.empty());
+    void shouldThrowExceptionWhenWebhookNotFound() {        when(webhookEventRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class, () -> {
             webhookEventService.getById(999L);
@@ -186,5 +196,108 @@ class WebhookEventServiceTest {
             assertTrue(Stream.of("$USER", "$DOMAIN_ID", "$DOMAIN_NAME", "$DOMAIN_CODENAME", "$DOMAIN_ACTIVE", "$DOMAIN_DELETED", "$ROLE", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(variable), () -> "Missing variable " + variable + " for " + eventType);
             assertTrue(template.contains(variable), () -> "Variable " + variable + " is missing from the template of " + eventType);
         });
+    }
+
+    @Test
+    void shouldSetNotifyOnFailureToTrue() throws GeneralSecurityException {
+        webhookEventDto = new WebhookEventDto(3L, "webhook3", "https://example.com/webhook3", WebhookEventTypeDto.APPLICATION_DEPLOYMENT);
+        webhookEventDto.setNotifyOnFailure(true);
+        
+        // Use ArgumentCaptor to verify what was passed to save()
+        org.mockito.ArgumentCaptor<WebhookEvent> captor = org.mockito.ArgumentCaptor.forClass(WebhookEvent.class);
+        when(webhookEventRepository.save(captor.capture())).thenReturn(webhookEvent);
+        
+        webhookEventService.create(webhookEventDto);
+        
+        WebhookEvent saved = captor.getValue();
+        assertNotNull(saved);
+        assertTrue(saved.getNotifyOnFailure());
+    }
+
+    @Test
+    void shouldSetNotifyOnFailureToFalse() throws GeneralSecurityException {
+        webhookEventDto = new WebhookEventDto(4L, "webhook4", "https://example.com/webhook4", WebhookEventTypeDto.APPLICATION_DEPLOYMENT);
+        webhookEventDto.setNotifyOnFailure(false);
+        
+        // Use ArgumentCaptor to verify what was passed to save()
+        org.mockito.ArgumentCaptor<WebhookEvent> captor = org.mockito.ArgumentCaptor.forClass(WebhookEvent.class);
+        when(webhookEventRepository.save(captor.capture())).thenReturn(webhookEvent);
+        
+        webhookEventService.create(webhookEventDto);
+        
+        WebhookEvent saved = captor.getValue();
+        assertNotNull(saved);
+        assertFalse(saved.getNotifyOnFailure());
+    }
+
+    @Test
+    void shouldDefaultNotifyOnFailureToFalse() throws GeneralSecurityException {
+        webhookEventDto = new WebhookEventDto(5L, "webhook5", "https://example.com/webhook5", WebhookEventTypeDto.APPLICATION_DEPLOYMENT);
+        webhookEventDto.setNotifyOnFailure(null);
+        
+        // Use ArgumentCaptor to verify what was passed to save()
+        org.mockito.ArgumentCaptor<WebhookEvent> captor = org.mockito.ArgumentCaptor.forClass(WebhookEvent.class);
+        when(webhookEventRepository.save(captor.capture())).thenReturn(webhookEvent);
+        
+        webhookEventService.create(webhookEventDto);
+        
+        WebhookEvent saved = captor.getValue();
+        assertNotNull(saved);
+        assertFalse(saved.getNotifyOnFailure());
+    }
+
+    @Test
+    void shouldPersistCreatorFromDtoOnCreate() throws GeneralSecurityException {
+        net.geant.nmaas.portal.persistence.entity.User creator = new net.geant.nmaas.portal.persistence.entity.User("creator", true);
+        when(userService.findByUsername("creator")).thenReturn(Optional.of(creator));
+
+        webhookEventDto = new WebhookEventDto(6L, "webhook6", "https://example.com/webhook6", WebhookEventTypeDto.APPLICATION_DEPLOYMENT);
+        net.geant.nmaas.api.dto.users.UserInfoDto creatorDto = new net.geant.nmaas.api.dto.users.UserInfoDto();
+        creatorDto.setUsername("creator");
+        webhookEventDto.setCreatedBy(creatorDto);
+
+        org.mockito.ArgumentCaptor<WebhookEvent> captor = org.mockito.ArgumentCaptor.forClass(WebhookEvent.class);
+        when(webhookEventRepository.save(captor.capture())).thenReturn(webhookEvent);
+
+        webhookEventService.create(webhookEventDto);
+
+        WebhookEvent saved = captor.getValue();
+        assertNotNull(saved);
+        assertEquals(creator, saved.getCreator());
+    }
+
+    @Test
+    void shouldNotOverwriteCreatorOnUpdate() throws GeneralSecurityException {
+        net.geant.nmaas.portal.persistence.entity.User originalCreator = new net.geant.nmaas.portal.persistence.entity.User("original", true);
+        webhookEvent = new WebhookEvent(7L, "webhook7", "https://example.com/webhook7", WebhookEventType.APPLICATION_DEPLOYMENT);
+        webhookEvent.setCreator(originalCreator);
+        when(webhookEventRepository.findById(7L)).thenReturn(Optional.of(webhookEvent));
+        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
+
+        webhookEventDto = new WebhookEventDto(7L, "webhook7", "https://example.com/webhook7", WebhookEventTypeDto.APPLICATION_DEPLOYMENT);
+        net.geant.nmaas.api.dto.users.UserInfoDto otherUserDto = new net.geant.nmaas.api.dto.users.UserInfoDto();
+        otherUserDto.setUsername("someone-else");
+        webhookEventDto.setCreatedBy(otherUserDto);
+
+        webhookEventService.update(webhookEventDto);
+
+        assertEquals(originalCreator, webhookEvent.getCreator());
+    }
+
+    @Test
+    void shouldMapCreatorToCreatedByInReturnedDto() throws GeneralSecurityException {
+        net.geant.nmaas.portal.persistence.entity.User creator = new net.geant.nmaas.portal.persistence.entity.User("creator", true);
+        creator.setFirstname("Jane");
+        creator.setLastname("Doe");
+        webhookEvent = new WebhookEvent(8L, "webhook8", "https://example.com/webhook8", WebhookEventType.APPLICATION_DEPLOYMENT);
+        webhookEvent.setCreator(creator);
+        when(webhookEventRepository.findById(8L)).thenReturn(Optional.of(webhookEvent));
+
+        WebhookEventDto dto = webhookEventService.getById(8L);
+
+        assertNotNull(dto.getCreatedBy());
+        assertEquals("creator", dto.getCreatedBy().getUsername());
+        assertEquals("Jane", dto.getCreatedBy().getFirstname());
+        assertEquals("Doe", dto.getCreatedBy().getLastname());
     }
 }

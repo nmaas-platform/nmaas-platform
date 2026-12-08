@@ -1,6 +1,7 @@
 package net.geant.nmaas.portal.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import net.geant.nmaas.api.dto.users.UserInfoDto;
 import net.geant.nmaas.api.dto.webhooks.WebhookEventDto;
 import net.geant.nmaas.portal.api.exceptions.MissingElementException;
 import net.geant.nmaas.portal.api.security.EncryptionService;
@@ -34,6 +35,7 @@ public class WebhookEventService {
     private final UserService userService;
     private final AutoWebhookTemplateService templateService;
 
+    @Transactional
     public WebhookEvent create(WebhookEventDto webhookEventDto) throws GeneralSecurityException {
         WebhookEvent webhookEvent = new WebhookEvent();
         templateService.validateTemplate(webhookEventDto.getTemplate(), WebhookEventType.from(webhookEventDto.getEventType()));
@@ -41,6 +43,7 @@ public class WebhookEventService {
         return webhookRepository.save(webhookEvent);
     }
 
+    @Transactional
     public WebhookEventDto update(WebhookEventDto webhookEventDto) throws GeneralSecurityException {
         WebhookEvent webhookEvent = webhookRepository.findById(webhookEventDto.getId())
                 .orElseThrow(() -> new MissingElementException(WEBHOOK_EVENT_NOT_FOUND));
@@ -50,6 +53,7 @@ public class WebhookEventService {
         return getWebhookEventDto(webhookEvent);
     }
 
+    @Transactional
     public WebhookEventDto update(Long domainId, WebhookEventDto webhookEventDto) throws GeneralSecurityException {
         WebhookEvent webhookEvent = webhookRepository.findByIdAndDomain_Id(webhookEventDto.getId(), domainId)
                 .orElseThrow(() -> new MissingElementException(WEBHOOK_EVENT_NOT_FOUND));
@@ -76,6 +80,15 @@ public class WebhookEventService {
         webhookEvent.setAuthorizationHeader(webhookEventDto.getAuthorizationHeader());
         webhookEvent.setDomain(webhookEventDto.getDomain() != null ? new Domain(webhookEventDto.getDomain().getId()) : null);
         webhookEvent.setTemplate(webhookEventDto.getTemplate());
+        webhookEvent.setNotifyOnFailure(webhookEventDto.getNotifyOnFailure() != null ? webhookEventDto.getNotifyOnFailure() : false);
+        // Creator is assigned once and never overwritten: on create from the creating user, on update only
+        // if the webhook has no creator yet (legacy webhooks) — the editing user becomes the owner.
+        if (webhookEvent.getCreator() == null
+                && webhookEventDto.getCreatedBy() != null
+                && webhookEventDto.getCreatedBy().getUsername() != null) {
+            userService.findByUsername(webhookEventDto.getCreatedBy().getUsername())
+                    .ifPresent(webhookEvent::setCreator);
+        }
     }
 
     public void remove(Long id) {
@@ -173,6 +186,8 @@ public class WebhookEventService {
     private WebhookEventDto getWebhookEventDto(WebhookEvent event) throws GeneralSecurityException {
         WebhookEventDto dto = modelMapper.map(event, WebhookEventDto.class);
         dto.setTokenValue(event.getTokenValue() == null ? null : encryptionService.decrypt(event.getTokenValue()));
+        // ModelMapper cannot map 'creator' (entity) to 'createdBy' (dto) by name — map it explicitly
+        dto.setCreatedBy(event.getCreator() == null ? null : modelMapper.map(event.getCreator(), UserInfoDto.class));
         return dto;
     }
 

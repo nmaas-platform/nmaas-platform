@@ -22,6 +22,7 @@ import org.quartz.JobDataMap;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -47,6 +48,7 @@ class AppDeploymentJobTest {
     private final KubernetesRepositoryManager kubernetesRepositoryManager = mock(KubernetesRepositoryManager.class);
     private final WebhookHistoryRepository webhookHistoryRepository = mock(WebhookHistoryRepository.class);
     private final AutoWebhookTemplateService templateService = new AutoWebhookTemplateService();
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private final ModelMapper mapper = new ModelMapper();
     private final JsonMapper jsonMapper = new JsonMapper();
@@ -67,15 +69,15 @@ class AppDeploymentJobTest {
         when(jobDetail.getJobDataMap()).thenReturn(dataMap);
         JobExecutionContext jobExecutionContext = mock(JobExecutionContext.class);
         when(jobExecutionContext.getJobDetail()).thenReturn(jobDetail);
-        when(webhookEventService.getById(10L)).thenReturn(
-                new WebhookEventDto(10L, "webhook-name", "https://example.webhook-url.pl", WebhookEventTypeDto.APPLICATION_DEPLOYMENT, null, null, null,
-                        "{\"deployment\": $APPDEPLOYMENT_DEPLOYMENTID, \"event\": $WEBHOOKEVENTTYPE}"));
+        WebhookEventDto webhookDto = new WebhookEventDto(10L, "webhook-name", "https://example.webhook-url.pl", WebhookEventTypeDto.APPLICATION_DEPLOYMENT);
+        webhookDto.setTemplate("{\"deployment\": $APPDEPLOYMENT_DEPLOYMENTID, \"event\": $WEBHOOKEVENTTYPE}");
+        when(webhookEventService.getById(10L)).thenReturn(webhookDto);
         when(appDeploymentRepositoryManager.load(Identifier.newInstance("id"))).thenReturn(
                 new AppDeployment());
         when(kubernetesRepositoryManager.loadService(Identifier.newInstance("id"))).thenReturn(
                 new KubernetesNmServiceInfo());
 
-        AppDeploymentJob job = new AppDeploymentJob(restClient, webhookEventService, mapper, appDeploymentRepositoryManager, kubernetesRepositoryManager, webhookHistoryService, templateService);
+        AppDeploymentJob job = new AppDeploymentJob(restClient, webhookEventService, mapper, appDeploymentRepositoryManager, kubernetesRepositoryManager, webhookHistoryService, templateService, eventPublisher);
         assertThrows(JobExecutionException.class, () -> job.execute(jobExecutionContext));
 
         ArgumentCaptor<WebhookHistory> webhookHistoryCaptor = ArgumentCaptor.forClass(WebhookHistory.class);

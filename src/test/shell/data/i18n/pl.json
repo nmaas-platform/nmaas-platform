@@ -1548,6 +1548,8 @@
     "SAVE" : "Save",
     "REMOVE" : "Remove",
     "AUTH_REQUIRED": "Wymagane uwierzytelnienie",
+    "NOTIFY_ON_FAILURE": "Powiadom mnie o błędach webhooka",
+    "CREATOR": "Twórca",
     "HISTORY": {
       "DETAILS_TITLE": "Wywołanie webhooka",
       "TITLE": "Historia webhooków",

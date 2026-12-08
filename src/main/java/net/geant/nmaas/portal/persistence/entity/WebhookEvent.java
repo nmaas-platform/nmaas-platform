@@ -53,6 +53,13 @@ public class WebhookEvent {
     @Column
     private String template;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creator_id", referencedColumnName = "id")
+    private User creator;
+
+    @Column(name = "notify_on_failure")
+    private Boolean notifyOnFailure;
+
     public WebhookEvent(Long id, String name, String targetUrl, WebhookEventType eventType) {
         this.id = id;
         this.name = name;

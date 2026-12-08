@@ -22,6 +22,7 @@ import org.quartz.JobDataMap;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -48,6 +49,7 @@ class UserDomainAssignmentJobTest {
     private final UserService userService = mock(UserService.class);
     private final WebhookHistoryRepository webhookHistoryRepository = mock(WebhookHistoryRepository.class);
     private final AutoWebhookTemplateService templateService = new AutoWebhookTemplateService();
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private final ModelMapper mapper = new ModelMapper();
     private final JsonMapper jsonMapper = new JsonMapper();
@@ -71,14 +73,14 @@ class UserDomainAssignmentJobTest {
         when(jobDetail.getJobDataMap()).thenReturn(dataMap);
         JobExecutionContext jobExecutionContext = mock(JobExecutionContext.class);
         when(jobExecutionContext.getJobDetail()).thenReturn(jobDetail);
-        when(webhookEventService.getById(10L)).thenReturn(
-                new WebhookEventDto(10L, "webhook-name", "https://example.webhook-url.pl", WebhookEventTypeDto.USER_ASSIGNMENT, null, null, null,
-                        "{\"user\": $USER_USERNAME, \"role\": $ROLE, \"event\": $WEBHOOKEVENTTYPE}"));
+        WebhookEventDto webhookDto = new WebhookEventDto(10L, "webhook-name", "https://example.webhook-url.pl", WebhookEventTypeDto.USER_ASSIGNMENT);
+        webhookDto.setTemplate("{\"user\": $USER_USERNAME, \"role\": $ROLE, \"event\": $WEBHOOKEVENTTYPE}");
+        when(webhookEventService.getById(10L)).thenReturn(webhookDto);
         when(domainService.findDomain(1L)).thenReturn(Optional.of(new Domain("name", "codename")));
         when(userService.findById(8L)).thenReturn(Optional.of(new User("name", true)));
 
         UserDomainAssignmentJob job =
-                new UserDomainAssignmentJob(restClient, webhookEventService, mapper, webhookHistoryService, domainService, userService, templateService);
+                new UserDomainAssignmentJob(restClient, webhookEventService, mapper, webhookHistoryService, domainService, userService, templateService, eventPublisher);
         assertThrows(JobExecutionException.class, () -> job.execute(jobExecutionContext));
         verify(webhookEventService).getById(10L);
         ArgumentCaptor<WebhookHistory> webhookHistoryCaptor = ArgumentCaptor.forClass(WebhookHistory.class);
