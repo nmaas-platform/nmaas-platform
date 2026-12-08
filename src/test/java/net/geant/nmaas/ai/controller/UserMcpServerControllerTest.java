@@ -6,7 +6,7 @@ import net.geant.nmaas.ai.service.ChatFeatureService;
 import net.geant.nmaas.ai.service.UserMcpServerService;
 import net.geant.nmaas.api.dto.ai.UserMcpServerInputDto;
 import net.geant.nmaas.api.dto.ai.UserMcpServerTestResultDto;
-import net.geant.nmaas.api.dto.ai.UserMcpServerViewDto;
+import net.geant.nmaas.api.dto.ai.UserMcpServerDto;
 import net.geant.nmaas.api.dto.ai.UserMcpServersStatusDto;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,9 +63,9 @@ class UserMcpServerControllerTest {
     void shouldCreateServer() {
         UserMcpServerInputDto input = new UserMcpServerInputDto(null, "srv", null, "http://localhost/mcp", null, false, false);
         when(serverService.create(eq("testuser"), any())).thenReturn(
-                new UserMcpServerViewDto(1L, "srv", null, "http://localhost/mcp", false, null, false, false, null));
+                new UserMcpServerDto(1L, "srv", null, "http://localhost/mcp", false, null, false, false, null));
 
-        UserMcpServerViewDto view = underTest.create(input);
+        UserMcpServerDto view = underTest.create(input);
 
         assertEquals(1L, view.id());
         assertEquals("srv", view.name());
@@ -76,9 +76,9 @@ class UserMcpServerControllerTest {
     void shouldUpdateServer() {
         UserMcpServerInputDto input = new UserMcpServerInputDto(1L, "srv", null, "http://localhost/mcp", null, true, false);
         when(serverService.update(eq("testuser"), eq(1L), any())).thenReturn(
-                new UserMcpServerViewDto(1L, "srv", null, "http://localhost/mcp", false, null, true, false, null));
+                new UserMcpServerDto(1L, "srv", null, "http://localhost/mcp", false, null, true, false, null));
 
-        UserMcpServerViewDto view = underTest.update(1L, input);
+        UserMcpServerDto view = underTest.update(1L, input);
 
         assertTrue(view.enabled());
         verify(serverService).update(eq("testuser"), eq(1L), any());

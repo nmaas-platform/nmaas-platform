@@ -8,7 +8,7 @@ import net.geant.nmaas.ai.model.UserMcpServer;
 import net.geant.nmaas.ai.repository.UserMcpServerRepository;
 import net.geant.nmaas.api.dto.ai.UserMcpServerInputDto;
 import net.geant.nmaas.api.dto.ai.UserMcpServerTestResultDto;
-import net.geant.nmaas.api.dto.ai.UserMcpServerViewDto;
+import net.geant.nmaas.api.dto.ai.UserMcpServerDto;
 import net.geant.nmaas.api.dto.ai.UserMcpServersStatusDto;
 import net.geant.nmaas.portal.api.security.EncryptionService;
 import net.geant.nmaas.portal.persistence.entity.User;
@@ -64,7 +64,7 @@ public class UserMcpServerService {
     }
 
     @Transactional
-    public UserMcpServerViewDto create(String username, UserMcpServerInputDto input) {
+    public UserMcpServerDto create(String username, UserMcpServerInputDto input) {
         validate(input);
         User user = user(username);
         assertNameAvailable(user.getId(), input.name(), null);
@@ -74,13 +74,13 @@ public class UserMcpServerService {
         UserMcpServer server = new UserMcpServer();
         server.setUser(user);
         applyInput(server, input);
-        UserMcpServerViewDto view = toView(repository.save(server));
+        UserMcpServerDto view = toView(repository.save(server));
         eventPublisher.publishEvent(new UserMcpServersChangedEvent(user.getId(), server.getId()));
         return view;
     }
 
     @Transactional
-    public UserMcpServerViewDto update(String username, Long id, UserMcpServerInputDto input) {
+    public UserMcpServerDto update(String username, Long id, UserMcpServerInputDto input) {
         validate(input);
         User user = user(username);
         UserMcpServer server = ownedServer(user.getId(), id);
@@ -89,7 +89,7 @@ public class UserMcpServerService {
             assertCanEnable(user.getId());
         }
         applyInput(server, input);
-        UserMcpServerViewDto view = toView(repository.save(server));
+        UserMcpServerDto view = toView(repository.save(server));
         eventPublisher.publishEvent(new UserMcpServersChangedEvent(user.getId(), server.getId()));
         return view;
     }
@@ -241,8 +241,8 @@ public class UserMcpServerService {
         }
     }
 
-    private UserMcpServerViewDto toView(UserMcpServer server) {
-        return new UserMcpServerViewDto(
+    private UserMcpServerDto toView(UserMcpServer server) {
+        return new UserMcpServerDto(
                 server.getId(),
                 server.getName(),
                 server.getDescription(),

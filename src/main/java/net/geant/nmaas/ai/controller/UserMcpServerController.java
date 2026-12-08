@@ -7,7 +7,7 @@ import net.geant.nmaas.ai.service.ChatFeatureService;
 import net.geant.nmaas.ai.service.UserMcpServerService;
 import net.geant.nmaas.api.dto.ai.UserMcpServerInputDto;
 import net.geant.nmaas.api.dto.ai.UserMcpServerTestResultDto;
-import net.geant.nmaas.api.dto.ai.UserMcpServerViewDto;
+import net.geant.nmaas.api.dto.ai.UserMcpServerDto;
 import net.geant.nmaas.api.dto.ai.UserMcpServersStatusDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,14 +44,14 @@ public class UserMcpServerController {
     }
 
     @PostMapping
-    public UserMcpServerViewDto create(@RequestBody UserMcpServerInputDto input) {
+    public UserMcpServerDto create(@RequestBody UserMcpServerInputDto input) {
         chatFeatureService.assertChatEnabled();
         chatFeatureService.assertUserMcpEnabled();
         return serverService.create(currentUsername(), input);
     }
 
     @PutMapping("/{id}")
-    public UserMcpServerViewDto update(@PathVariable Long id, @RequestBody UserMcpServerInputDto input) {
+    public UserMcpServerDto update(@PathVariable Long id, @RequestBody UserMcpServerInputDto input) {
         chatFeatureService.assertChatEnabled();
         chatFeatureService.assertUserMcpEnabled();
         return serverService.update(currentUsername(), id, input);
