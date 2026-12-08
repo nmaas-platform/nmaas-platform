@@ -480,7 +480,16 @@
     "BULK_DEPLOYMENT_THRESHOLD" : "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
-    "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen"
+    "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen",
+    "CHAT_ENABLED": "KI-Chat-Assistent aktivieren",
+    "CHAT_USER_MCP_ENABLED": "MCP-Server für den KI-Chat-Assistenten aktivieren",
+    "CHAT_USER_MCP_SERVERS_LIMIT": "Maximale Anzahl aktivierter MCP-Server pro Benutzer",
+    "PAGE_CONTENT_TAB": "Seiteninhalt",
+    "LANDING_PAGE_CONTENT": "Inhalt der Landingpage (HTML)",
+    "LANDING_PAGE_CONTENT_HINT": "Leer lassen, um den Standardinhalt der Landingpage zu verwenden.",
+    "ABOUT_PAGE_CONTENT": "Inhalt der Kontaktdaten der Info-Seite (HTML)",
+    "ABOUT_PAGE_CONTENT_HINT": "Leer lassen, um den Standardinhalt der Kontaktdaten zu verwenden.",
+    "SHOW_CHANGELOG": "Changelog anzeigen"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain Details",
@@ -558,7 +567,7 @@
     "EMAIL": "Email",
     "CHANGE_PASSWORD_BUTTON": "Ändere Passwort",
     "ID": "Id in db",
-    "VIEW_BUTTON": "Anzeigen",
+    "VIEW_BUTTON": "Abbrechen",
     "SUBMIT_BUTTON": "Sende",
     "EDIT_BUTTON": "Bearbeiten",
     "REMOVE_BUTTON": "Löschen",
@@ -1572,6 +1581,86 @@
       "WEBHOOK": "Das Webhook-Update ist fehlgeschlagen",
       "NEW_VARIABLE": "Das Hinzufügen einer neuen Variable ist fehlgeschlagen",
       "FILE": "Die Datei ist zu groß. Die maximal zulässige Größe beträgt 2 MB."
+    }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Modell: {{model}} (Plattform)",
+      "CUSTOM": "Modell: {{model}} (eigenes)",
+      "USAGE": "Anfragen heute: {{total}}",
+      "USAGE_LIMITED": "Anfragen heute: {{total}} / {{limit}}"
+    },
+    "NO_MODEL": {
+      "HEADER": "Noch kein KI-Modell",
+      "CONTENT": "Diese nmaas-Instanz stellt kein integriertes KI-Modell bereit.\nHinterlegen Sie den Zugang zu Ihrem eigenen Modell in den Profileinstellungen, um den Assistenten zu nutzen.",
+      "BUTTON": "Zu den Profileinstellungen"
+    },
+    "HISTORY": {
+      "CLEAR": "Verlauf löschen",
+      "CONFIRM_HEADER": "Chatverlauf löschen",
+      "CONFIRM_MESSAGE": "Damit wird der gesamte Konversationsverlauf mit dem Assistenten dauerhaft gelöscht."
+    },
+    "SETTINGS": {
+      "TITLE": "KI-Modelleinstellungen",
+      "BUTTON": "KI-Modelleinstellungen",
+      "PROVIDER": "Anbieter",
+      "PROVIDER_PLACEHOLDER": "Anbieter auswählen",
+      "MODEL_PLACEHOLDER": "Modell auswählen oder Name eingeben",
+      "MODEL_HINT": "Die Liste der verfügbaren Modelle wird nach der Eingabe der Base-URL automatisch geladen (oder über „Verbindung testen”)",
+      "MODELS_LOADING": "Verfügbare Modelle werden geladen…",
+      "API_KEY_PLACEHOLDER": "API-Schlüssel",
+      "API_KEY_KEEP_HINT": "Leer lassen, um den gespeicherten Schlüssel zu behalten",
+      "SKIP_TLS_WARNING": "Deaktiviert die TLS-Zertifikatsprüfung — nur für vertrauenswürdige Endpunkte mit selbstsignierten Zertifikaten verwenden",
+      "ENABLED": "Dieses Modell im Chat verwenden",
+      "BASE_URL_DEFAULT_HINT": "Leer lassen, um den Standard zu verwenden: {{url}}",
+      "CURRENT_PLATFORM": "Derzeit wird das Plattformmodell verwendet: {{model}}",
+      "CURRENT_CUSTOM": "Derzeit wird Ihr eigenes Modell verwendet: {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Ihr eigenes Modell {{model}} ist konfiguriert, aber deaktiviert — das Plattformmodell wird verwendet",
+      "TEST": "Verbindung testen",
+      "TEST_SUCCESS": "Verbindung erfolgreich",
+      "SAVE": "Speichern",
+      "DELETE": "Konfiguration löschen",
+      "DELETE_CONFIRM_HEADER": "KI-Modellkonfiguration löschen",
+      "DELETE_CONFIRM_MESSAGE": "Möchten Sie Ihre KI-Modellkonfiguration wirklich löschen? Der Chat wechselt zurück zum Plattformmodell.",
+      "SAVED": "KI-Modellkonfiguration gespeichert",
+      "DELETED": "KI-Modellkonfiguration gelöscht — das Plattformmodell wird wieder verwendet",
+      "MISSING_PROVIDER": "Wählen Sie zuerst einen Anbieter aus",
+      "MISSING_MODEL": "Modellname ist erforderlich",
+      "MISSING_BASE_URL": "Base-URL ist für diesen Anbieter erforderlich",
+      "MISSING_API_KEY": "API-Schlüssel ist für diesen Anbieter erforderlich",
+      "REQUEST_FAILED": "Anfrage fehlgeschlagen. Bitte versuchen Sie es erneut."
+    },
+    "MCP_SERVERS": {
+      "TITLE": "MCP-Server",
+      "LOADING": "MCP-Server werden geladen...",
+      "FEATURE_DISABLED": "MCP-Server sind derzeit vom Plattformadministrator deaktiviert",
+      "LIMIT": "{{enabled}} von {{limit}} Servern aktiviert",
+      "ADD": "Server hinzufügen",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "Mein MCP-Server",
+      "URL": "Server-URL",
+      "URL_HINT": "Vollständige Endpunkt-URL des MCP-Servers (Streamable HTTP), z.B. https://host:9001/mcp",
+      "TOKEN": "API-Token",
+      "TOKEN_PLACEHOLDER": "Token (leer lassen, falls nicht erforderlich)",
+      "TOKEN_KEEP_HINT": "Leer lassen, um den gespeicherten Token zu behalten",
+      "DESCRIPTION_FIELD": "Beschreibung",
+      "DESCRIPTION_PLACEHOLDER": "Optionale Beschreibung",
+      "SKIP_TLS": "TLS-Verifizierung überspringen",
+      "SKIP_TLS_WARNING": "Deaktiviert die TLS-Zertifikatsprüfung - nur für vertrauenswürdige Endpunkte mit selbstsignierten Zertifikaten verwenden",
+      "ENABLED": "Aktiviert",
+      "ACTIONS": "Aktionen",
+      "TEST": "Testen",
+      "DELETE": "Löschen",
+      "EMPTY": "Keine MCP-Server konfiguriert",
+      "TOOLS": "Tools",
+      "SAVED": "MCP-Server gespeichert",
+      "DELETED": "MCP-Server gelöscht",
+      "CONFIRM_HEADER": "MCP-Server löschen",
+      "CONFIRM_MESSAGE": "Möchten Sie den Server \"{{name}}\" wirklich löschen?",
+      "VALIDATION_NAME_REQUIRED": "Der Name darf nicht leer sein",
+      "VALIDATION_URL_REQUIRED": "Die Server-URL darf nicht leer sein",
+      "REQUEST_FAILED": "Anfrage fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "LIMIT_EXCEEDED": "Zu viele aktivierte MCP-Server. Deaktivieren Sie einige Server im Abschnitt MCP-Server Ihres Profils, um den Assistenten zu verwenden."
     }
   }
 }

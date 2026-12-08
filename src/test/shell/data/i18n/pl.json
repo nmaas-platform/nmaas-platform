@@ -481,7 +481,16 @@
     "BULK_DEPLOYMENT_THRESHOLD" : "Limit czasu dla uruchamiania aplikacji ( w sekundach)",
     "DEPLOYMENT_PREFIX" : "Prefix instancji",
     "CLUSTER_HEALTH_CHECK" : "Cron sprawdzania połączenia klastrów",
-    "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji"
+    "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji",
+    "CHAT_ENABLED": "Enable AI chat assistant",
+    "CHAT_USER_MCP_ENABLED": "Włącz serwery MCP dla asystenta AI",
+    "CHAT_USER_MCP_SERVERS_LIMIT": "Maksymalna liczba włączonych serwerów MCP na użytkownika",
+    "PAGE_CONTENT_TAB": "Treść strony",
+    "LANDING_PAGE_CONTENT": "Treść strony docelowej (HTML)",
+    "LANDING_PAGE_CONTENT_HINT": "Pozostaw puste, aby użyć domyślnej treści strony docelowej.",
+    "ABOUT_PAGE_CONTENT": "Treść danych kontaktowych strony About (HTML)",
+    "ABOUT_PAGE_CONTENT_HINT": "Pozostaw puste, aby użyć domyślnej treści danych kontaktowych.",
+    "SHOW_CHANGELOG": "Wyświetlaj changelog"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Szczegóły domeny",
@@ -559,7 +568,7 @@
     "EMAIL": "Email",
     "CHANGE_PASSWORD_BUTTON": "Zmień hasło",
     "ID": "Id w bazie danych",
-    "VIEW_BUTTON": "Pokaż",
+    "VIEW_BUTTON": "Anuluj",
     "SUBMIT_BUTTON": "Prześlij",
     "EDIT_BUTTON": "Edytuj",
     "REMOVE_BUTTON": "Usuń",
@@ -1575,6 +1584,86 @@
       "WEBHOOK": "Aktualizacja danych webhooka nie powiodła się",
       "NEW_VARIABLE": "Nie udało się dodać nowej zmiennej",
       "FILE": "Plik jest za duży. Maksymalny dozwolony rozmiar to 2 MB."
+    }
+  },
+  "CHAT": {
+    "MODEL": {
+      "PLATFORM": "Model: {{model}} (platformowy)",
+      "CUSTOM": "Model: {{model}} (własny)",
+      "USAGE": "Zapytania dzisiaj: {{total}}",
+      "USAGE_LIMITED": "Zapytania dzisiaj: {{total}} / {{limit}}"
+    },
+    "NO_MODEL": {
+      "HEADER": "Brak modelu AI",
+      "CONTENT": "Ta instancja nmaas nie udostępnia wbudowanego modelu AI.\nPodaj dostęp do własnego modelu w ustawieniach profilu, aby korzystać z asystenta.",
+      "BUTTON": "Przejdź do ustawień profilu"
+    },
+    "HISTORY": {
+      "CLEAR": "Wyczyść historię",
+      "CONFIRM_HEADER": "Wyczyszczenie historii czatu",
+      "CONFIRM_MESSAGE": "Spowoduje to trwałe usunięcie całej historii rozmowy z asystentem."
+    },
+    "SETTINGS": {
+      "TITLE": "Ustawienia modelu AI",
+      "BUTTON": "Ustawienia modelu AI",
+      "PROVIDER": "Dostawca",
+      "PROVIDER_PLACEHOLDER": "Wybierz dostawcę",
+      "MODEL_PLACEHOLDER": "Wybierz lub wpisz nazwę modelu",
+      "MODEL_HINT": "Lista dostępnych modeli wczytuje się automatycznie po wpisaniu adresu Base URL (lub przez „Testuj połączenie”)",
+      "MODELS_LOADING": "Pobieranie dostępnych modeli…",
+      "API_KEY_PLACEHOLDER": "Klucz API",
+      "API_KEY_KEEP_HINT": "Pozostaw puste, aby zachować zapisany klucz",
+      "SKIP_TLS_WARNING": "Wyłącza weryfikację certyfikatu TLS — używaj tylko dla zaufanych endpointów z certyfikatami self-signed",
+      "ENABLED": "Używaj tego modelu w czacie",
+      "BASE_URL_DEFAULT_HINT": "Puste pole użyje wartości domyślnej: {{url}}",
+      "CURRENT_PLATFORM": "Obecnie używasz modelu platformowego: {{model}}",
+      "CURRENT_CUSTOM": "Obecnie używasz własnego modelu: {{model}}",
+      "CURRENT_CUSTOM_DISABLED": "Własny model {{model}} jest skonfigurowany, ale wyłączony — używany jest model platformowy",
+      "TEST": "Testuj połączenie",
+      "TEST_SUCCESS": "Połączenie nawiązane",
+      "SAVE": "Zapisz",
+      "DELETE": "Usuń konfigurację",
+      "DELETE_CONFIRM_HEADER": "Usunięcie konfiguracji modelu AI",
+      "DELETE_CONFIRM_MESSAGE": "Czy na pewno chcesz usunąć konfigurację własnego modelu AI? Czat wróci do modelu platformowego.",
+      "SAVED": "Konfiguracja modelu AI zapisana",
+      "DELETED": "Konfiguracja modelu AI usunięta — używany jest ponownie model platformowy",
+      "MISSING_PROVIDER": "Najpierw wybierz dostawcę",
+      "MISSING_MODEL": "Nazwa modelu jest wymagana",
+      "MISSING_BASE_URL": "Adres Base URL jest wymagany dla tego dostawcy",
+      "MISSING_API_KEY": "Klucz API jest wymagany dla tego dostawcy",
+      "REQUEST_FAILED": "Żądanie nie powiodło się. Spróbuj ponownie."
+    },
+    "MCP_SERVERS": {
+      "TITLE": "Serwery MCP",
+      "LOADING": "Ładowanie serwerów MCP...",
+      "FEATURE_DISABLED": "Serwery MCP są obecnie wyłączone przez administratora platformy",
+      "LIMIT": "Włączonych serwerów: {{enabled}} z {{limit}}",
+      "ADD": "Dodaj serwer",
+      "NAME": "Nazwa",
+      "NAME_PLACEHOLDER": "Mój serwer MCP",
+      "URL": "Adres URL serwera",
+      "URL_HINT": "Pełny adres URL endpointu serwera MCP (streamable HTTP), np. https://host:9001/mcp",
+      "TOKEN": "Token API",
+      "TOKEN_PLACEHOLDER": "Token (pozostaw puste, jeśli nie jest wymagany)",
+      "TOKEN_KEEP_HINT": "Pozostaw puste, aby zachować zapisany token",
+      "DESCRIPTION_FIELD": "Opis",
+      "DESCRIPTION_PLACEHOLDER": "Opis opcjonalny",
+      "SKIP_TLS": "Pomiń weryfikację TLS",
+      "SKIP_TLS_WARNING": "Wyłącza weryfikację certyfikatów TLS - używaj tylko dla zaufanych endpointów z certyfikatami self-signed",
+      "ENABLED": "Włączony",
+      "ACTIONS": "Akcje",
+      "TEST": "Testuj",
+      "DELETE": "Usuń",
+      "EMPTY": "Brak skonfigurowanych serwerów MCP",
+      "TOOLS": "Narzędzia",
+      "SAVED": "Serwer MCP zapisany",
+      "DELETED": "Serwer MCP usunięty",
+      "CONFIRM_HEADER": "Usuń serwer MCP",
+      "CONFIRM_MESSAGE": "Czy na pewno chcesz usunąć serwer \"{{name}}\"?",
+      "VALIDATION_NAME_REQUIRED": "Nazwa nie może być pusta",
+      "VALIDATION_URL_REQUIRED": "Adres URL serwera nie może być pusty",
+      "REQUEST_FAILED": "Żądanie nie powiodło się. Spróbuj ponownie.",
+      "LIMIT_EXCEEDED": "Zbyt wiele włączonych serwerów MCP. Wyłącz część serwerów w sekcji Serwery MCP w swoim profilu, aby korzystać z asystenta."
     }
   }
 }
