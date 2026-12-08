@@ -304,7 +304,7 @@ class NotificationManagerTest {
 
         when(userService.findByEmail(adminUsers.getFirst().getEmail())).thenReturn(adminUsers.getFirst());
         when(userService.findByEmail(external)).thenThrow(new IllegalArgumentException("test message"));
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, true, true, "en", true, true, emails, true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, true, true, "en", true, true, emails, true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
 
         notificationManager.prepareAndSendMail(ma);
 

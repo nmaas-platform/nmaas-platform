@@ -73,7 +73,7 @@ public class ConfigurationControllerTest extends BaseControllerTestSetup {
     @Test
     void shouldAddNewConfiguration() throws Exception {
         repository.deleteAll();
-        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, true, true);
+        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, true, true, true, 5);
         mvc.perform(post(URL_PREFIX)
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer " + getValidTokenForUser(user))
@@ -91,7 +91,7 @@ public class ConfigurationControllerTest extends BaseControllerTestSetup {
     @Test
     void shouldUpdateConfiguration() throws Exception {
         Long id = repository.findAll().getFirst().getId();
-        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, false, false);
+        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, false, false, true, 5);
         configuration.setId(id);
         mvc.perform(put(URL_PREFIX + "/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -110,7 +110,7 @@ public class ConfigurationControllerTest extends BaseControllerTestSetup {
     void shouldUpdateConfigurationWithDefaultSsoUserDomain() throws Exception {
         Domain domain = domainRepository.save(new Domain("name", "codename"));
         Long id = repository.findAll().getFirst().getId();
-        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, false, false);
+        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, false, false, true, 5);
         configuration.setId(id);
         configuration.setDefaultDomainForExternalUsers(domain.getId());
         mvc.perform(put(URL_PREFIX + "/{id}", id)

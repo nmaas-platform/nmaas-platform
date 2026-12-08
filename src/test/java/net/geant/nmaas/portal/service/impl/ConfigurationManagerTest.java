@@ -63,7 +63,7 @@ class ConfigurationManagerTest {
                 .build();
         this.internationalization = new I18nDto("pl", true, "{\"test\":\"test\"}");
         this.configurationDto = new ConfigurationDto(1L, false, false, "pl",
-                false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false);
+                false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5);
         this.modelMapper.addConverter(new ConfigurationConverter());
     }
 

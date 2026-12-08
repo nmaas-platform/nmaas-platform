@@ -9,6 +9,7 @@ import net.geant.nmaas.ai.service.ChatHistoryService;
 import net.geant.nmaas.ai.service.ChatService;
 import net.geant.nmaas.ai.service.TokenLimitService;
 import net.geant.nmaas.ai.service.UserLlmConfigService;
+import net.geant.nmaas.ai.service.UserMcpServerService;
 import net.geant.nmaas.portal.persistence.entity.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,9 +40,10 @@ class ChatControllerTest {
     private final UserLlmConfigService userLlmConfigService = mock(UserLlmConfigService.class);
     private final ChatFeatureService chatFeatureService = mock(ChatFeatureService.class);
     private final ChatHistoryService chatHistoryService = mock(ChatHistoryService.class);
+    private final UserMcpServerService userMcpServerService = mock(UserMcpServerService.class);
 
     private final ChatController underTest = new ChatController(
-            chatService, tokenLimitService, userLlmConfigService, chatFeatureService, chatHistoryService);
+            chatService, tokenLimitService, userLlmConfigService, chatFeatureService, chatHistoryService, userMcpServerService);
 
     @BeforeEach
     void setup() {
@@ -120,6 +122,34 @@ class ChatControllerTest {
 
         assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
         verify(chatHistoryService).clearHistory("testuser");
+    }
+
+    @Test
+    void shouldCheckMcpServersLimitBeforeChat() throws TokenLimitExceeded {
+        when(userLlmConfigService.hasEnabledConfig("testuser")).thenReturn(true);
+        when(chatHistoryService.getConversationContext("testuser")).thenReturn(List.of());
+        when(chatService.reply(org.mockito.ArgumentMatchers.eq("testuser"),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyList()))
+                .thenReturn(new ChatReply("ok", 5));
+        when(tokenLimitService.recordUsage("testuser", 5)).thenReturn(5L);
+
+        underTest.chat(new ChatController.ChatRequest("question"));
+
+        verify(userMcpServerService).assertEnabledWithinLimit("testuser");
+    }
+
+    @Test
+    void shouldReturnConflictWhenMcpServersLimitExceeded() {
+        org.mockito.Mockito.doThrow(new net.geant.nmaas.ai.exception.McpServersLimitExceededException("too many"))
+                .when(userMcpServerService).assertEnabledWithinLimit("testuser");
+
+        ResponseEntity<ChatController.ErrorResponse> response =
+                underTest.handleMcpServersLimit(new net.geant.nmaas.ai.exception.McpServersLimitExceededException(
+                        "Too many enabled MCP servers: 6 active, the current limit is 5."));
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("Too many enabled MCP servers: 6 active, the current limit is 5.", response.getBody().message());
     }
 
 }

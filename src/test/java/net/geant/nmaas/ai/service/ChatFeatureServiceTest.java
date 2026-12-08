@@ -1,6 +1,7 @@
 package net.geant.nmaas.ai.service;
 
 import net.geant.nmaas.ai.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.ai.exception.UserMcpFeatureDisabledException;
 import net.geant.nmaas.portal.service.ConfigurationManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,5 +34,19 @@ class ChatFeatureServiceTest {
         when(configurationManager.isChatEnabled()).thenReturn(false);
 
         assertThrows(ChatFeatureDisabledException.class, () -> chatFeatureService.assertChatEnabled());
+    }
+
+    @Test
+    void shouldPassWhenUserMcpEnabled() {
+        when(configurationManager.isUserMcpEnabled()).thenReturn(true);
+
+        assertDoesNotThrow(() -> chatFeatureService.assertUserMcpEnabled());
+    }
+
+    @Test
+    void shouldThrowWhenUserMcpDisabled() {
+        when(configurationManager.isUserMcpEnabled()).thenReturn(false);
+
+        assertThrows(UserMcpFeatureDisabledException.class, () -> chatFeatureService.assertUserMcpEnabled());
     }
 }
