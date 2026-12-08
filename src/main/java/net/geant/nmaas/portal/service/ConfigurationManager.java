@@ -12,4 +12,8 @@ public interface ConfigurationManager {
 
     boolean isChatEnabled();
 
+    boolean isUserMcpEnabled();
+
+    int getUserMcpServersLimit();
+
 }

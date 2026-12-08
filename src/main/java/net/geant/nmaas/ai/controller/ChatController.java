@@ -1,6 +1,7 @@
 package net.geant.nmaas.ai.controller;
 
 import net.geant.nmaas.ai.exception.ChatFeatureDisabledException;
+import net.geant.nmaas.ai.exception.McpServersLimitExceededException;
 import net.geant.nmaas.ai.exception.NoChatModelConfiguredException;
 import net.geant.nmaas.ai.exception.TokenLimitExceeded;
 import net.geant.nmaas.ai.service.ChatFeatureService;
@@ -8,6 +9,7 @@ import net.geant.nmaas.ai.service.ChatHistoryService;
 import net.geant.nmaas.ai.service.ChatService;
 import net.geant.nmaas.ai.service.TokenLimitService;
 import net.geant.nmaas.ai.service.UserLlmConfigService;
+import net.geant.nmaas.ai.service.UserMcpServerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -31,17 +33,20 @@ public class ChatController {
     private final UserLlmConfigService userLlmConfigService;
     private final ChatFeatureService chatFeatureService;
     private final ChatHistoryService chatHistoryService;
+    private final UserMcpServerService userMcpServerService;
 
     public ChatController(ChatService chatService,
                           TokenLimitService tokenLimitService,
                           UserLlmConfigService userLlmConfigService,
                           ChatFeatureService chatFeatureService,
-                          ChatHistoryService chatHistoryService) {
+                          ChatHistoryService chatHistoryService,
+                          UserMcpServerService userMcpServerService) {
         this.chatService = chatService;
         this.tokenLimitService = tokenLimitService;
         this.userLlmConfigService = userLlmConfigService;
         this.chatFeatureService = chatFeatureService;
         this.chatHistoryService = chatHistoryService;
+        this.userMcpServerService = userMcpServerService;
     }
 
     @PostMapping
@@ -55,6 +60,10 @@ public class ChatController {
         if (!usingOwnModel) {
             tokenLimitService.checkLimit(username);
         }
+
+        // the number of enabled MCP servers must stay within the current
+        // platform-wide limit (an administrator may have lowered it)
+        userMcpServerService.assertEnabledWithinLimit(username);
 
         // context first (without the new message), then persist the user message
         // so it survives a failed model call, and finally the assistant reply
@@ -100,6 +109,12 @@ public class ChatController {
     @ExceptionHandler(TokenLimitExceeded.class)
     public ResponseEntity<ErrorResponse> handleTokenLimit(TokenLimitExceeded ex) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(McpServersLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMcpServersLimit(McpServersLimitExceededException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
