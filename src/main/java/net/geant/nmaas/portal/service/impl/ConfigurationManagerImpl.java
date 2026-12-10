@@ -24,6 +24,8 @@ import java.util.Optional;
 @Component
 public class ConfigurationManagerImpl implements ConfigurationManager {
 
+    private static final int DEFAULT_USER_MCP_SERVERS_LIMIT = 5;
+
     private final ConfigurationRepository repository;
     private final InternationalizationSimpleRepository internationalizationRepository;
     private final ScheduleManager scheduleManager;
@@ -42,6 +44,9 @@ public class ConfigurationManagerImpl implements ConfigurationManager {
             throw new OnlyOneConfigurationSupportedException("Configuration already exists. It can be either removed or updated");
         }
         Configuration configuration = modelMapper.map(configurationDto, Configuration.class);
+        if (configurationDto.getChatUserMcpServersLimit() == null) {
+            configuration.setChatUserMcpServersLimit(DEFAULT_USER_MCP_SERVERS_LIMIT);
+        }
         if (configurationDto.getDefaultDomainForExternalUsers() != null) {
             configuration.setDefaultDomainForSsoUsers(domainRepository.getReferenceById(configurationDto.getDefaultDomainForExternalUsers()));
         }
@@ -70,6 +75,10 @@ public class ConfigurationManagerImpl implements ConfigurationManager {
         if (updatedConfiguration.getDefaultDomainForExternalUsers() != null) {
             configurationToSave.setDefaultDomainForSsoUsers(domainRepository.getReferenceById(updatedConfiguration.getDefaultDomainForExternalUsers()));
         }
+        // clients that do not know the newer settings keep the stored values
+        if (updatedConfiguration.getChatUserMcpServersLimit() == null) {
+            configurationToSave.setChatUserMcpServersLimit(configurationToUpdate.getChatUserMcpServersLimit());
+        }
         repository.save(configurationToSave);
     }
 
@@ -79,6 +88,26 @@ public class ConfigurationManagerImpl implements ConfigurationManager {
             return false;
         }
         return repository.findAll().getFirst().isChatEnabled();
+    }
+
+    @Override
+    public boolean isUserMcpEnabled() {
+        if (repository.count() != 1) {
+            return false;
+        }
+        return repository.findAll().getFirst().isChatUserMcpEnabled();
+    }
+
+    @Override
+    public int getUserMcpServersLimit() {
+        if (repository.count() != 1) {
+            return DEFAULT_USER_MCP_SERVERS_LIMIT;
+        }
+        Integer limit = repository.findAll().getFirst().getChatUserMcpServersLimit();
+        if (limit == null) {
+            return DEFAULT_USER_MCP_SERVERS_LIMIT;
+        }
+        return Math.max(0, limit);
     }
 
     private Configuration loadSingleConfiguration() {

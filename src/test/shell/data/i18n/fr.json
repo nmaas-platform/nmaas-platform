@@ -484,6 +484,8 @@
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Limite de longueur du nom de l'instance d'application",
     "CHAT_ENABLED": "Activer l'assistant de chat IA",
+    "CHAT_USER_MCP_ENABLED": "Activer les serveurs MCP pour l'assistant de chat IA",
+    "CHAT_USER_MCP_SERVERS_LIMIT": "Nombre maximal de serveurs MCP activés par utilisateur",
     "PAGE_CONTENT_TAB": "Contenu de la page",
     "LANDING_PAGE_CONTENT": "Contenu de la page d'accueil (HTML)",
     "LANDING_PAGE_CONTENT_HINT": "Laisser vide pour utiliser le contenu par défaut de la page d'accueil.",
@@ -567,7 +569,7 @@
     "EMAIL": "courriel",
     "CHANGE_PASSWORD_BUTTON": "Changer de mot de passe",
     "ID": "Id dans la base de donnée",
-    "VIEW_BUTTON": "Voir",
+    "VIEW_BUTTON": "Annuler",
     "SUBMIT_BUTTON": "Soumettre",
     "EDIT_BUTTON": "Modifier",
     "REMOVE_BUTTON": "Supprimer",
@@ -1494,6 +1496,7 @@
     "SUPPORTED_VARIABLES" : "Supported variables",
     "TOKEN" : "Token value",
     "AUTH" : "Authorization header",
+    "DOMAIN_REQUIRED": "In one domain only",
     "DOMAIN": "Domain",
     "DOMAIN_ACTION" : "Domain action",
     "DOMAIN_GROUP_ACTION" : "Domain group action",
@@ -1591,6 +1594,16 @@
       "USAGE": "Requêtes aujourd'hui : {{total}}",
       "USAGE_LIMITED": "Requêtes aujourd'hui : {{total}} / {{limit}}"
     },
+    "NO_MODEL": {
+      "HEADER": "Pas encore de modèle d'IA",
+      "CONTENT": "Cette instance nmaas ne fournit pas de modèle d'IA intégré.\nConfigurez l'accès à votre propre modèle dans les paramètres du profil pour utiliser l'assistant.",
+      "BUTTON": "Aller aux paramètres du profil"
+    },
+    "HISTORY": {
+      "CLEAR": "Effacer l'historique",
+      "CONFIRM_HEADER": "Effacer l'historique de conversation",
+      "CONFIRM_MESSAGE": "Cela supprimera définitivement tout l'historique de votre conversation avec l'assistant."
+    },
     "SETTINGS": {
       "TITLE": "Paramètres du modèle d'IA",
       "BUTTON": "Paramètres du modèle d'IA",
@@ -1620,6 +1633,38 @@
       "MISSING_BASE_URL": "L'URL de base est requise pour ce fournisseur",
       "MISSING_API_KEY": "La clé API est requise pour ce fournisseur",
       "REQUEST_FAILED": "La requête a échoué. Veuillez réessayer."
+    },
+    "MCP_SERVERS": {
+      "TITLE": "Serveurs MCP",
+      "LOADING": "Chargement des serveurs MCP...",
+      "FEATURE_DISABLED": "Les serveurs MCP sont actuellement désactivés par l'administrateur de la plateforme",
+      "LIMIT": "{{enabled}} sur {{limit}} serveurs activés",
+      "ADD": "Ajouter un serveur",
+      "NAME": "Nom",
+      "NAME_PLACEHOLDER": "Mon serveur MCP",
+      "URL": "URL du serveur",
+      "URL_HINT": "URL complète du point de terminaison du serveur MCP (HTTP streamable), p. ex. https://host:9001/mcp",
+      "TOKEN": "Jeton API",
+      "TOKEN_PLACEHOLDER": "Jeton (laisser vide si non requis)",
+      "TOKEN_KEEP_HINT": "Laisser vide pour conserver le jeton enregistré",
+      "DESCRIPTION_FIELD": "Description",
+      "DESCRIPTION_PLACEHOLDER": "Description facultative",
+      "SKIP_TLS": "Ignorer la vérification TLS",
+      "SKIP_TLS_WARNING": "Désactive la vérification des certificats TLS - à utiliser uniquement pour les points de terminaison approuvés avec des certificats auto-signés",
+      "ENABLED": "Activé",
+      "ACTIONS": "Actions",
+      "TEST": "Tester",
+      "DELETE": "Supprimer",
+      "EMPTY": "Aucun serveur MCP configuré",
+      "TOOLS": "Outils",
+      "SAVED": "Serveur MCP enregistré",
+      "DELETED": "Serveur MCP supprimé",
+      "CONFIRM_HEADER": "Supprimer le serveur MCP",
+      "CONFIRM_MESSAGE": "Voulez-vous vraiment supprimer le serveur \"{{name}}\" ?",
+      "VALIDATION_NAME_REQUIRED": "Le nom ne doit pas être vide",
+      "VALIDATION_URL_REQUIRED": "L'URL du serveur ne doit pas être vide",
+      "REQUEST_FAILED": "La requête a échoué. Veuillez réessayer.",
+      "LIMIT_EXCEEDED": "Trop de serveurs MCP activés. Désactivez des serveurs dans la section Serveurs MCP de votre profil pour utiliser l'assistant."
     }
   }
 }

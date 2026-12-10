@@ -276,7 +276,7 @@ class UserServiceImplTest {
         when(userRepository.existsByUsername(anyString())).thenReturn(false);
         Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
         Domain domain = new Domain("GLOBAL", "GLOBAL");
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
         User user = userService.register(registration, domain, null);
         verify(userRepository, times(1)).save(any());
         assertEquals(1, user.getRoles().size());
@@ -287,7 +287,7 @@ class UserServiceImplTest {
     @Test
     void shouldRegisterUserWithGlobalGuestRoleAndRoleInDomain() {
         when(userRepository.existsByUsername(anyString())).thenReturn(false);
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
         Registration registration = new Registration("test", "testpass", "test@test.com", "name", "surname", 1L, true, true);
         Domain globalDomain = new Domain("GLOBAL", "GLOBAL");
         Domain domain = new Domain("Non Global", "NONGLO");
@@ -353,10 +353,9 @@ class UserServiceImplTest {
 
     @Test
     void deleteShouldFailDueToEmptyUserId() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            User user = new User("test", true);
-            userService.delete(user);
-        });
+        User user = new User("test", true);
+        assertThrows(IllegalArgumentException.class, () ->
+                userService.delete(user));
     }
 
     @Test
@@ -431,7 +430,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSOEnable() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -447,7 +446,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisable() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -463,7 +462,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisableGlobally() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -479,7 +478,7 @@ class UserServiceImplTest {
 
     @Test
     void registerBulkTestSSODisableGloballyMailOff() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "en", false, false, new ArrayList<>(), true, false, false, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
 
         CsvDomain csvUser = new CsvDomain();
         csvUser.setAdminUserName("test");
@@ -601,6 +600,26 @@ class UserServiceImplTest {
         assertEquals(1, resultNoSearch.getTotalElements());
         assertEquals(1, resultSearch.getTotalElements());
         assertEquals(Role.ROLE_USER, userService.getUserRoleInDomain(202L, 55L).orElseThrow());
+    }
+
+    @Test
+    void removeNotAcceptedRoleByUsernameShouldRemoveRoleAndSaveUser() {
+        Domain global = new Domain("GLOBAL", "GLOBAL");
+        User user = new User("testUser", true, "pass", global, Role.ROLE_USER, true, true);
+        user.setNewRoles(Set.of(new UserRole(user, global, Role.ROLE_NOT_ACCEPTED)));
+        when(userRepository.findByUsername("testUser")).thenReturn(Optional.of(user));
+
+        userService.removeNotAcceptedRoleByUsername("testUser");
+
+        assertTrue(user.getRoles().stream().noneMatch(userRole -> userRole.getRole() == Role.ROLE_NOT_ACCEPTED));
+        verify(userRepository).saveAndFlush(user);
+    }
+
+    @Test
+    void removeNotAcceptedRoleByUsernameShouldThrowWhenUserNotFound() {
+        when(userRepository.findByUsername("missing")).thenReturn(Optional.empty());
+
+        assertThrows(UsernameNotFoundException.class, () -> userService.removeNotAcceptedRoleByUsername("missing"));
     }
 
 }

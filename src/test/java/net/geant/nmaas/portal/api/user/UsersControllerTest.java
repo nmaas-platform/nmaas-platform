@@ -438,10 +438,9 @@ class UsersControllerTest {
 
     @Test
     void shouldNotConvertIncorrectStringWhenRemovingUserRole() {
-        assertThrows(MissingElementException.class, () -> {
-            String userRole = "ROLE_WRONG";
-            usersController.removeUserRole(DOMAIN.getId(), userList.getFirst().getId(), userRole, principal);
-        });
+        String userRole = "ROLE_WRONG";
+        assertThrows(MissingElementException.class, () ->
+                usersController.removeUserRole(DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
     }
 
     @Test
@@ -499,6 +498,15 @@ class UsersControllerTest {
         Pageable input = PageRequest.of(0, 10);
         Pageable output = UsersController.withNullsFirstLoginDateSort(input);
         assertEquals(input, output);
+    }
+
+    @Test
+    void shouldAcceptTermsAndRemoveNotAcceptedRole() {
+        usersController.setAcceptance("tester");
+
+        verify(userService).setTermsOfUseAcceptedFlagByUsername("tester", true);
+        verify(userService).setPrivacyPolicyAcceptedFlagByUsername("tester", true);
+        verify(userService).removeNotAcceptedRoleByUsername("tester");
     }
 
 }
