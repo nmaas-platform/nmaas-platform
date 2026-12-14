@@ -479,6 +479,7 @@
     "BULK_DEPLOYMENT_QUEUE_REFRESH" : "Bulk deployment queue refresh (seconds)",
     "BULK_DEPLOYMENT_THRESHOLD" : "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX" : "Deployment prefix",
+    "DEPLOYMENT_PREFIX_INVALID_FORMAT" : "Der Bereitstellungspräfix darf nicht mit einer Ziffer beginnen.",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen",
     "CHAT_ENABLED": "KI-Chat-Assistent aktivieren",
