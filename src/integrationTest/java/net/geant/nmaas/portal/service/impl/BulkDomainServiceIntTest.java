@@ -7,7 +7,7 @@ import net.geant.nmaas.api.dto.users.UserInfoDto;
 import net.geant.nmaas.kubernetes.DummyKubernetesApiClientServiceConfig;
 import net.geant.nmaas.nmservice.deployment.limits.ResourcesLimitUsageService;
 import net.geant.nmaas.portal.api.bulk.CsvDomain;
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.persistence.entity.BulkDeployment;
 import net.geant.nmaas.portal.persistence.entity.BulkType;
 import net.geant.nmaas.portal.persistence.entity.Configuration;

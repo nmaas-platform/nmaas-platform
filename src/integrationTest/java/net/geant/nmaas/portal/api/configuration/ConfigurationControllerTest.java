@@ -1,8 +1,8 @@
 package net.geant.nmaas.portal.api.configuration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import net.geant.nmaas.api.dto.portal.api.ConfigurationDto;
 import net.geant.nmaas.portal.api.BaseControllerTestSetup;
-import net.geant.nmaas.portal.api.configuration.model.ConfigurationDto;
 import net.geant.nmaas.portal.api.i18n.api.I18nDto;
 import net.geant.nmaas.portal.persistence.entity.Domain;
 import net.geant.nmaas.portal.persistence.entity.User;
@@ -65,13 +65,15 @@ public class ConfigurationControllerTest extends BaseControllerTestSetup {
         config.setSsoLoginAllowed(false);
         config.setMaintenance(false);
         config.setDefaultLanguage("en");
+        config.setEnableCustomLandingPage(false);
+        config.setEnableCustomAboutPage(false);
         this.configManager.updateConfiguration(config.getId(), config);
     }
 
     @Test
     void shouldAddNewConfiguration() throws Exception {
         repository.deleteAll();
-        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10);
+        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, true, true, true, 5);
         mvc.perform(post(URL_PREFIX)
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer " + getValidTokenForUser(user))
@@ -82,12 +84,14 @@ public class ConfigurationControllerTest extends BaseControllerTestSetup {
                         .header("Authorization", "Bearer " + getValidTokenForUser(user)))
                 .andReturn();
         assertThat(mvcResult.getResponse().getContentAsString(), containsString("\"maintenance\":true"));
+        assertThat(mvcResult.getResponse().getContentAsString(), containsString("\"enableCustomLandingPage\":true"));
+        assertThat(mvcResult.getResponse().getContentAsString(), containsString("\"enableCustomAboutPage\":true"));
     }
 
     @Test
     void shouldUpdateConfiguration() throws Exception {
         Long id = repository.findAll().getFirst().getId();
-        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10);
+        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, false, false, true, 5);
         configuration.setId(id);
         mvc.perform(put(URL_PREFIX + "/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -106,9 +110,9 @@ public class ConfigurationControllerTest extends BaseControllerTestSetup {
     void shouldUpdateConfigurationWithDefaultSsoUserDomain() throws Exception {
         Domain domain = domainRepository.save(new Domain("name", "codename"));
         Long id = repository.findAll().getFirst().getId();
-        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10);
+        ConfigurationDto configuration = new ConfigurationDto(null, true, false, "en", false, false, new ArrayList<>(), true, true, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, true, false, false, false, true, 5);
         configuration.setId(id);
-        configuration.setDefaultDomainForSsoUsers(domain.getId());
+        configuration.setDefaultDomainForExternalUsers(domain.getId());
         mvc.perform(put(URL_PREFIX + "/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Authorization", "Bearer " + getValidTokenForUser(user))

@@ -91,6 +91,36 @@ public class Configuration {
     @Column(name = "app_instance_name_length_limit", nullable = false)
     private Integer appInstanceNameLengthLimit;
 
+    @Column(name = "landing_page_content", columnDefinition = "text")
+    private String landingPageContent;
+
+    @Column(name = "about_page_content", columnDefinition = "text")
+    private String aboutPageContent;
+
+    @Builder.Default
+    @Column(name = "show_changelog", nullable = false)
+    private boolean showChangelog = true;
+
+    @Builder.Default
+    @Column(name = "chat_enabled", nullable = false)
+    private boolean chatEnabled = false;
+
+    @Builder.Default
+    @Column(name = "chat_user_mcp_enabled", nullable = false)
+    private boolean chatUserMcpEnabled = true;
+
+    @Builder.Default
+    @Column(name = "chat_user_mcp_servers_limit", nullable = false)
+    private Integer chatUserMcpServersLimit = 5;
+
+    @Builder.Default
+    @Column(name = "enable_custom_landing_page", nullable = false)
+    private boolean enableCustomLandingPage = false;
+
+    @Builder.Default
+    @Column(name = "enable_custom_about_page", nullable = false)
+    private boolean enableCustomAboutPage = false;
+
     public Configuration(
             boolean maintenance,
             boolean ssoLoginAllowed,
