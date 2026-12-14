@@ -480,6 +480,7 @@
     "BULK_DEPLOYMENT_QUEUE_REFRESH" : "Odświeżanie statystyk kolejki (w sekundach)",
     "BULK_DEPLOYMENT_THRESHOLD" : "Limit czasu dla uruchamiania aplikacji ( w sekundach)",
     "DEPLOYMENT_PREFIX" : "Prefix instancji",
+    "DEPLOYMENT_PREFIX_INVALID_FORMAT" : "Prefix instancji nie może zaczynać się od cyfry.",
     "CLUSTER_HEALTH_CHECK" : "Cron sprawdzania połączenia klastrów",
     "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji"
   },
