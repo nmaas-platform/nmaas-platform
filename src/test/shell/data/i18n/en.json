@@ -480,6 +480,7 @@
     "BULK_DEPLOYMENT_QUEUE_REFRESH": "Bulk deployment queue refresh (seconds)",
     "BULK_DEPLOYMENT_THRESHOLD": "Bulk deployment time threshold (seconds)",
     "DEPLOYMENT_PREFIX": "Deployment prefix",
+    "DEPLOYMENT_PREFIX_INVALID_FORMAT": "Deployment prefix must not start with a digit.",
     "CLUSTER_HEALTH_CHECK": "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Application instance name length limit"
   },
