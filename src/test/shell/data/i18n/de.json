@@ -489,7 +489,9 @@
     "LANDING_PAGE_CONTENT_HINT": "Leer lassen, um den Standardinhalt der Landingpage zu verwenden.",
     "ABOUT_PAGE_CONTENT": "Inhalt der Kontaktdaten der Info-Seite (HTML)",
     "ABOUT_PAGE_CONTENT_HINT": "Leer lassen, um den Standardinhalt der Kontaktdaten zu verwenden.",
-    "SHOW_CHANGELOG": "Changelog anzeigen"
+    "SHOW_CHANGELOG": "Changelog anzeigen",
+    "ENABLE_CUSTOM_LANDING_PAGE": "Benutzerdefinierten Landingpage-Inhalt verwenden",
+    "ENABLE_CUSTOM_ABOUT_PAGE": "Benutzerdefinierten Inhalt der Info-Seite verwenden"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain Details",

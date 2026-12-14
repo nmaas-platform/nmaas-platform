@@ -491,7 +491,9 @@
     "LANDING_PAGE_CONTENT_HINT": "Laisser vide pour utiliser le contenu par défaut de la page d'accueil.",
     "ABOUT_PAGE_CONTENT": "Contenu des coordonnées de la page À propos (HTML)",
     "ABOUT_PAGE_CONTENT_HINT": "Laisser vide pour utiliser le contenu par défaut des coordonnées.",
-    "SHOW_CHANGELOG": "Afficher le changelog"
+    "SHOW_CHANGELOG": "Afficher le changelog",
+    "ENABLE_CUSTOM_LANDING_PAGE": "Utiliser le contenu personnalisé de la page d'accueil",
+    "ENABLE_CUSTOM_ABOUT_PAGE": "Utiliser le contenu personnalisé de la page À propos"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Détails de l'organisation",
