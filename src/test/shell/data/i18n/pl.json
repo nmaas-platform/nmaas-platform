@@ -488,7 +488,9 @@
     "LANDING_PAGE_CONTENT_HINT": "Pozostaw puste, aby użyć domyślnej treści strony docelowej.",
     "ABOUT_PAGE_CONTENT": "Treść danych kontaktowych strony About (HTML)",
     "ABOUT_PAGE_CONTENT_HINT": "Pozostaw puste, aby użyć domyślnej treści danych kontaktowych.",
-    "SHOW_CHANGELOG": "Wyświetlaj changelog"
+    "SHOW_CHANGELOG": "Wyświetlaj changelog",
+    "ENABLE_CUSTOM_LANDING_PAGE": "Użyj własnej treści strony docelowej",
+    "ENABLE_CUSTOM_ABOUT_PAGE": "Użyj własnej treści strony About"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Szczegóły domeny",

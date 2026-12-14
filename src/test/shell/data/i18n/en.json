@@ -488,7 +488,9 @@
     "LANDING_PAGE_CONTENT_HINT": "Leave empty to use the default landing page content.",
     "ABOUT_PAGE_CONTENT": "About page contact details content (HTML)",
     "ABOUT_PAGE_CONTENT_HINT": "Leave empty to use the default contact details content.",
-    "SHOW_CHANGELOG": "Show changelog"
+    "SHOW_CHANGELOG": "Show changelog",
+    "ENABLE_CUSTOM_LANDING_PAGE": "Use custom landing page content",
+    "ENABLE_CUSTOM_ABOUT_PAGE": "Use custom About page content"
   },
   "DOMAIN_DETAILS": {
     "TITLE": "Domain details",
