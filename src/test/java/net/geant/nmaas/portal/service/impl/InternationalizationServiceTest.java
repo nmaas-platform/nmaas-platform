@@ -89,7 +89,7 @@ class InternationalizationServiceTest {
 
     @Test
     void shouldChangeLanguageState() {
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "fr", false, false, new ArrayList<>(), false, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "fr", false, false, new ArrayList<>(), false, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
         I18nDto internationalization = new I18nDto("pl", false, "{\"test\":\"content\"}");
         when(repository.findByLanguageOrderByIdDesc(language.getLanguage())).thenReturn(Optional.of(internationalization.getAsInternationalizationSimple()));
 
@@ -110,7 +110,7 @@ class InternationalizationServiceTest {
     void shouldThrowAnExceptionWhenDisablingDefaultLanguage() {
         I18nDto internationalization = new I18nDto("pl", false, "{\"test\":\"content\"}");
         when(repository.findByLanguageOrderByIdDesc(language.getLanguage())).thenReturn(Optional.of(internationalization.getAsInternationalizationSimple()));
-        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "pl", false, false, new ArrayList<>(), false, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false));
+        when(configurationManager.getConfiguration()).thenReturn(new ConfigurationDto(1L, false, false, "pl", false, false, new ArrayList<>(), false, false, true, "0 */1 * * * ?", 2, 60, 10, "", "0 */1 * * * ?", null, 10, null, null, false, false, false, false, true, 5));
         assertThrows(IllegalStateException.class, () ->
             internationalizationService.changeLanguageState(language)
         );

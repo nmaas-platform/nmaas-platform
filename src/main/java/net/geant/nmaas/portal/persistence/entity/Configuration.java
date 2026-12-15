@@ -106,6 +106,14 @@ public class Configuration {
     private boolean chatEnabled = false;
 
     @Builder.Default
+    @Column(name = "chat_user_mcp_enabled", nullable = false)
+    private boolean chatUserMcpEnabled = true;
+
+    @Builder.Default
+    @Column(name = "chat_user_mcp_servers_limit", nullable = false)
+    private Integer chatUserMcpServersLimit = 5;
+
+    @Builder.Default
     @Column(name = "enable_custom_landing_page", nullable = false)
     private boolean enableCustomLandingPage = false;
 

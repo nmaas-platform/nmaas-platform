@@ -138,37 +138,23 @@ public class BulkController {
     }
 
     @GetMapping("/domains")
-    @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN')")
-    public ResponseEntity<List<BulkDeploymentBaseDto>> getDomainDeploymentRecords(@RequestParam(value = "deleted", defaultValue = "false") Boolean deleted) {
-        return ResponseEntity.ok(mapToDtoList(filter(deleted, bulkDeploymentRepository.findByType(BulkType.DOMAIN))));
-    }
-
-    @GetMapping("/domains/group")
-    @PreAuthorize("hasRole('ROLE_GROUP_MANAGER')")
-    public ResponseEntity<List<BulkDeploymentBaseDto>> getDomainDeploymentRecordsRestrictedToOwner(Principal principal) {
+    @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_GROUP_MANAGER')")
+    public ResponseEntity<List<BulkDeploymentBaseDto>> getDomainDeploymentRecords(@RequestParam(value = "deleted", defaultValue = "false") Boolean deleted,
+                                                                                  Principal principal) {
         User user = this.userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new MissingElementException("Missing user " + principal.getName()));
-
-        return ResponseEntity.ok(mapToDtoList(filter(false, bulkDeploymentRepository.findByType(BulkType.DOMAIN))).stream()
-                .filter(bulk -> bulk.getCreator().getId().equals(user.getId()))
-                .toList());
+        return ResponseEntity.ok(mapToDtoList(
+                filter(bulkDeploymentRepository.findByType(BulkType.DOMAIN), deleted, user)));
     }
 
     @GetMapping("/apps")
-    @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN')")
-    public ResponseEntity<List<BulkDeploymentBaseDto>> getAppDeploymentRecords(@RequestParam(value = "deleted", defaultValue = "false") Boolean deleted) {
-        return ResponseEntity.ok(mapToDtoList(filter(deleted, bulkDeploymentRepository.findByType(BulkType.APPLICATION))));
-    }
-
-    @GetMapping("/apps/group")
-    @PreAuthorize("hasRole('ROLE_GROUP_MANAGER')")
-    public ResponseEntity<List<BulkDeploymentBaseDto>> getAppDeploymentRecordsRestrictedToOwner(Principal principal) {
+    @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_GROUP_MANAGER')")
+    public ResponseEntity<List<BulkDeploymentBaseDto>> getAppDeploymentRecords(@RequestParam(value = "deleted", defaultValue = "false") Boolean deleted,
+                                                                               Principal principal) {
         User user = this.userService.findByUsername(principal.getName())
                 .orElseThrow(() -> new MissingElementException("Missing user " + principal.getName()));
-
-        return ResponseEntity.ok(mapToDtoList(filter(false, bulkDeploymentRepository.findByType(BulkType.APPLICATION))).stream()
-                .filter(bulk -> bulk.getCreator().getId().equals(user.getId()))
-                .toList());
+        return ResponseEntity.ok(mapToDtoList(
+                filter(bulkDeploymentRepository.findByType(BulkType.APPLICATION), deleted, user)));
     }
 
     @DeleteMapping("/{id}")
@@ -259,12 +245,18 @@ public class BulkController {
         return modelMapper.map(user, UserInfoDto.class);
     }
 
-    private List<BulkDeployment> filter(Boolean showDeleted, List<BulkDeployment> deployments) {
-        if (showDeleted) {
-            return deployments;
-        } else {
-            return deployments.stream().filter(d -> !d.getDeleted()).toList();
-        }
+    /**
+     * Filters bulk deployment records for the requesting user. System administrators
+     * can see all records (including soft-removed ones when requested); group managers
+     * are restricted to their own, non-removed records.
+     */
+    private List<BulkDeployment> filter(List<BulkDeployment> deployments, Boolean showDeleted, User user) {
+        boolean isSystemAdmin = user.getRoles().stream()
+                .anyMatch(role -> Role.ROLE_SYSTEM_ADMIN.equals(role.getRole()));
+        return deployments.stream()
+                .filter(d -> isSystemAdmin || d.getCreator().getId().equals(user.getId()))
+                .filter(d -> isSystemAdmin && Boolean.TRUE.equals(showDeleted) || !d.getDeleted())
+                .toList();
     }
 
 }

@@ -4,6 +4,9 @@ import net.geant.nmaas.api.dto.bulks.BulkDeploymentBaseDto;
 import net.geant.nmaas.portal.api.exceptions.MissingElementException;
 import net.geant.nmaas.portal.persistence.entity.BulkDeployment;
 import net.geant.nmaas.portal.persistence.entity.BulkType;
+import net.geant.nmaas.portal.persistence.entity.Domain;
+import net.geant.nmaas.portal.persistence.entity.Role;
+import net.geant.nmaas.portal.persistence.entity.UserRole;
 import net.geant.nmaas.portal.persistence.entity.User;
 import net.geant.nmaas.portal.persistence.repositories.BulkDeploymentRepository;
 import net.geant.nmaas.portal.service.BulkApplicationService;
@@ -99,39 +102,80 @@ class BulkControllerTest {
     @Test
     void shouldGetDomainBulksAsGroupManager() {
         when(principalMock.getName()).thenReturn("user");
+        User user = setUpMockUser("user", 10L);
+        user.setRoles(List.of(new UserRole(user, new Domain(1L, "GLOBAL", "GLOBAL"), Role.ROLE_GROUP_MANAGER)));
         BulkDeployment entity = new BulkDeployment();
         entity.setType(BulkType.DOMAIN);
-        entity.setCreator(setUpMockUser("user", 10L));
+        entity.setCreator(user);
         entity.setDeleted(false);
-        when(bulkDeploymentRepository.findByType(BulkType.DOMAIN)).thenReturn(List.of(entity));
+        BulkDeployment other = new BulkDeployment();
+        other.setType(BulkType.DOMAIN);
+        other.setCreator(setUpMockUser("user2", 20L));
+        other.setDeleted(false);
+        when(bulkDeploymentRepository.findByType(BulkType.DOMAIN)).thenReturn(List.of(entity, other));
 
-        assertEquals(1, Objects.requireNonNull(bulkController.getDomainDeploymentRecordsRestrictedToOwner(principalMock).getBody()).size());
+        assertEquals(1, Objects.requireNonNull(bulkController.getDomainDeploymentRecords(false, principalMock).getBody()).size());
     }
 
     @Test
     void shouldGetAppBulksAsGroupManager() {
         when(principalMock.getName()).thenReturn("user");
-        User user = new User("user");
-        user.setId(10L);
-        User user2 = new User("user2");
-        user2.setId(20L);
+        User user = setUpMockUser("user", 10L);
+        user.setRoles(List.of(new UserRole(user, new Domain(1L, "GLOBAL", "GLOBAL"), Role.ROLE_GROUP_MANAGER)));
+        User user2 = setUpMockUser("user2", 20L);
         when(userService.findByUsername("user")).thenReturn(Optional.of(user));
         when(userService.findByUsername("user2")).thenReturn(Optional.of(user2));
         when(userService.findById(10L)).thenReturn(Optional.of(user));
         when(userService.findById(20L)).thenReturn(Optional.of(user2));
         List<BulkDeployment> bulks = new ArrayList<>();
         BulkDeployment base1 = new BulkDeployment();
-        base1.setType(BulkType.DOMAIN);
+        base1.setType(BulkType.APPLICATION);
         base1.setCreator(user);
-        bulks.add(base1);
         base1.setDeleted(false);
+        bulks.add(base1);
         BulkDeployment base2 = new BulkDeployment();
-        base2.setType(BulkType.DOMAIN);
+        base2.setType(BulkType.APPLICATION);
         base2.setCreator(user2);
         base2.setDeleted(false);
         bulks.add(base2);
         when(bulkDeploymentRepository.findByType(BulkType.APPLICATION)).thenReturn(bulks);
-        assertEquals(1, Objects.requireNonNull(bulkController.getAppDeploymentRecordsRestrictedToOwner(principalMock).getBody()).size());
+        assertEquals(1, Objects.requireNonNull(bulkController.getAppDeploymentRecords(false, principalMock).getBody()).size());
+    }
+
+    @Test
+    void shouldGetAllBulksAsSystemAdmin() {
+        when(principalMock.getName()).thenReturn("admin");
+        User admin = setUpMockUser("admin", 1L);
+        admin.setRoles(List.of(new UserRole(admin, new Domain(1L, "GLOBAL", "GLOBAL"), Role.ROLE_SYSTEM_ADMIN)));
+        User other = setUpMockUser("user2", 20L);
+        BulkDeployment own = new BulkDeployment();
+        own.setType(BulkType.APPLICATION);
+        own.setCreator(other);
+        own.setDeleted(false);
+        BulkDeployment removed = new BulkDeployment();
+        removed.setType(BulkType.APPLICATION);
+        removed.setCreator(other);
+        removed.setDeleted(true);
+        when(bulkDeploymentRepository.findByType(BulkType.APPLICATION)).thenReturn(List.of(own, removed));
+
+        // admin sees bulks of other users, including soft-removed ones when requested
+        assertEquals(2, Objects.requireNonNull(bulkController.getAppDeploymentRecords(true, principalMock).getBody()).size());
+        assertEquals(1, Objects.requireNonNull(bulkController.getAppDeploymentRecords(false, principalMock).getBody()).size());
+    }
+
+    @Test
+    void shouldHideDeletedBulksFromGroupManagerEvenWhenDeletedRequested() {
+        when(principalMock.getName()).thenReturn("user");
+        User user = setUpMockUser("user", 10L);
+        user.setRoles(List.of(new UserRole(user, new Domain(1L, "GLOBAL", "GLOBAL"), Role.ROLE_GROUP_MANAGER)));
+        BulkDeployment removedOwn = new BulkDeployment();
+        removedOwn.setType(BulkType.APPLICATION);
+        removedOwn.setCreator(user);
+        removedOwn.setDeleted(true);
+        when(bulkDeploymentRepository.findByType(BulkType.APPLICATION)).thenReturn(List.of(removedOwn));
+
+        // deleted records stay hidden for group managers regardless of the deleted flag
+        assertEquals(0, Objects.requireNonNull(bulkController.getAppDeploymentRecords(true, principalMock).getBody()).size());
     }
 
     @Test

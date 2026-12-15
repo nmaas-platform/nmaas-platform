@@ -18,7 +18,6 @@ import net.geant.nmaas.portal.exceptions.UndergoingMaintenanceException;
 import net.geant.nmaas.portal.persistence.entity.Domain;
 import net.geant.nmaas.portal.persistence.entity.Role;
 import net.geant.nmaas.portal.persistence.entity.User;
-import net.geant.nmaas.portal.persistence.entity.UserRole;
 import net.geant.nmaas.portal.service.ConfigurationManager;
 import net.geant.nmaas.portal.service.DomainService;
 import net.geant.nmaas.portal.service.ExternalUserMapperService;
@@ -47,7 +46,6 @@ import org.springframework.web.servlet.view.RedirectView;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import static java.lang.String.format;
 
@@ -209,8 +207,12 @@ public class OIDCAuthController {
         // evaluated before registration: afterwards the email always exists
         boolean isNewUser = !userService.existsByEmail(claims.email());
         User user = oidcUserService.registerNewUser(claims, oidcApprovals.username(), oidcApprovals.isAupApprove(), oidcApprovals.isPnApprove());
-        log.info("New user [{}] registered via OIDC", user.getUsername());
-        this.sendMail(userService.findAllUsersWithAdminRole().getFirst(), Map.of("newUser", user.getUsername()));
+        if (isNewUser) {
+            log.info("New user [{}] registered via OIDC", user.getUsername());
+            this.sendMail(userService.findAllUsersWithAdminRole().getFirst(), Map.of("newUser", user.getUsername()));
+        } else {
+            log.info("AUP and Privacy Notice accepted by existing user [{}] via OIDC", user.getUsername());
+        }
 
         if (configurationManager.getConfiguration().isMaintenance()
                 && user.getRoles().stream().noneMatch(value -> value.getRole().equals(Role.ROLE_SYSTEM_ADMIN))) {
@@ -378,10 +380,7 @@ public class OIDCAuthController {
      * through {@code POST /users/terms/{username}}. Mirrors the basic login flow.
      */
     void checkUserApprovals(User user) {
-        if (!user.isTermsOfUseAccepted() || !user.isPrivacyPolicyAccepted()) {
-            log.info("Check during login: Terms of Use or Privacy Policy were not accepted by user [{}]", user.getUsername());
-            user.setNewRoles(Set.of(new UserRole(user, domains.getGlobalDomain().orElseThrow(SignupException::new), Role.ROLE_NOT_ACCEPTED)));
-        }
+        UserApprovalsHelper.assignNotAcceptedRoleIfMissing(user, domains);
     }
 
     private void validateConditionAndLogMessage(boolean loginCondition, String errorMessage) {
