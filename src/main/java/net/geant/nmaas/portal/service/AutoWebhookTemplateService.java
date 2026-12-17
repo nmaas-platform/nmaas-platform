@@ -12,12 +12,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.geant.nmaas.api.dto.webhooks.DomainActionDto;
-import net.geant.nmaas.portal.api.webhooks.WebhookTemplateProcessingException;
-import net.geant.nmaas.portal.persistence.entity.WebhookEventType;
 import net.geant.nmaas.api.dto.webhooks.AppDeploymentWebhookDto;
+import net.geant.nmaas.api.dto.webhooks.DomainActionDto;
 import net.geant.nmaas.api.dto.webhooks.DomainGroupWebhookDto;
 import net.geant.nmaas.api.dto.webhooks.UserDomainAssignmentWebhookDto;
+import net.geant.nmaas.portal.api.webhooks.WebhookTemplateProcessingException;
+import net.geant.nmaas.portal.persistence.entity.WebhookEventType;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Field;
@@ -59,6 +59,7 @@ public class AutoWebhookTemplateService {
 
     /**
      * produce a JSON string based on template and payload
+     *
      * @param template
      * @param payload
      * @return
@@ -75,9 +76,9 @@ public class AutoWebhookTemplateService {
         String templateForParsing = template;
 
         Set<String> placeholders = extractPlaceholders(template);
-        for (String var : placeholders) {
+        for (String value : placeholders) {
             // Replace the variable name with a unique quoted marker string.
-            templateForParsing = templateForParsing.replace(var, "\"" + RAW_VAR_SENTINEL + var + "\"");
+            templateForParsing = templateForParsing.replace(value, "\"" + RAW_VAR_SENTINEL + value + "\"");
         }
         // 2. Parse the temporary JSON string into a mutable JsonNode tree.
         JsonNode rootNode = mapper.readTree(templateForParsing);
@@ -122,9 +123,9 @@ public class AutoWebhookTemplateService {
 
             // Check if the text starts with the placeholder and contains a variable name
             if (text.startsWith(RAW_VAR_SENTINEL) && text.length() > RAW_VAR_SENTINEL.length() + 1) {
-                String var = text.substring(RAW_VAR_SENTINEL.length());
-                if (context.containsKey(var)) {
-                    Object value = context.get(var);
+                String substring = text.substring(RAW_VAR_SENTINEL.length());
+                if (context.containsKey(substring)) {
+                    Object value = context.get(substring);
                     return mapper.valueToTree(value); // Type-safe replacement
                 } else {
                     return mapper.nullNode();
@@ -136,11 +137,12 @@ public class AutoWebhookTemplateService {
 
     /**
      * default JSON if not defined configured
+     *
      * @param payload
      * @return
      */
     private String getDefaultJson(Object payload) {
-        if (payload == null ) {
+        if (payload == null) {
             return "{}";
         }
 
@@ -161,6 +163,7 @@ public class AutoWebhookTemplateService {
 
     /**
      * get default template based on event type
+     *
      * @param eventType
      * @return
      */
@@ -223,7 +226,7 @@ public class AutoWebhookTemplateService {
             }
             return instance;
         } catch (Exception e) {
-            log.error("Problem creating dummy instance",e);
+            log.error("Problem creating dummy instance", e);
             throw new WebhookTemplateProcessingException(e);
         }
     }
@@ -262,7 +265,9 @@ public class AutoWebhookTemplateService {
             try {
                 Object nested = type.getDeclaredConstructor().newInstance();
                 for (Field f : type.getDeclaredFields()) {
-                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                        continue;
+                    }
                     f.setAccessible(true);
                     if (f.get(nested) == null) {
                         f.set(nested, createDummyValue(f.getType(), f.getGenericType()));
@@ -294,7 +299,7 @@ public class AutoWebhookTemplateService {
                 ArrayNode array = mapper.createArrayNode();
                 parent.set(field, array);
 
-                if (value.size() > 0 && value.get(0).isObject()) {
+                if (!value.isEmpty() && value.get(0).isObject()) {
                     ObjectNode item = mapper.createObjectNode();
                     array.add(item);
                     buildTemplateNode(value.get(0), fullPath + "[0]", item);
@@ -322,7 +327,7 @@ public class AutoWebhookTemplateService {
             flattenForContext(root, "", context);
             return context;
         } catch (Exception e) {
-            log.error("Cannot build webhook context",e);
+            log.error("Cannot build webhook context", e);
             throw new WebhookTemplateProcessingException("Cannot build webhook context", e);
         }
     }
@@ -334,12 +339,12 @@ public class AutoWebhookTemplateService {
             String var = "$" + fullPath.toUpperCase();
             JsonNode value = entry.getValue();
 
-            if (!value.isObject() && !(value.isArray() && value.size() > 0 && value.get(0).isObject())) {
+            if (!value.isObject() && !(value.isArray() && !value.isEmpty() && value.get(0).isObject())) {
                 context.put(var, mapper.convertValue(value, Object.class));
             }
 
             // Recursively flatten complex types (objects and arrays of objects)
-            if (value.isObject() || (value.isArray() && value.size() > 0 && value.get(0).isObject())) {
+            if (value.isObject() || (value.isArray() && !value.isEmpty() && value.get(0).isObject())) {
                 flattenForContext(value, fullPath, context);
             }
         });
@@ -350,7 +355,7 @@ public class AutoWebhookTemplateService {
      * 1. Checks if the template is valid JSON.
      * 2. Checks if all $variables are valid for the given event type.
      *
-     * @param template The user-provided template string
+     * @param template  The user-provided template string
      * @param eventType The type of webhook event
      * @throws IllegalArgumentException if validation check failed
      */

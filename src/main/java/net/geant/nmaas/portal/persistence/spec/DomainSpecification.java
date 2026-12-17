@@ -12,6 +12,9 @@ import java.util.List;
 
 public class DomainSpecification {
 
+    private DomainSpecification() {
+    }
+
     public static Specification<Domain> containsTextInAttributes(String searchText, String... attributes) {
         if (searchText == null || searchText.trim().isEmpty()) {
             return (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();

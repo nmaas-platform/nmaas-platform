@@ -19,7 +19,7 @@ class InternationalizationTest {
 
     private InternationalizationSimple internationalizationSimple;
 
-    private static final String content = "{\n" +
+    private static final String CONTENT = "{\n" +
             "  \"NAVBAR\": {\n" +
             "    \"MARKET\": \"Applications\",\n" +
             "    \"SUBSCRIPTIONS\": \"Subscriptions\",\n" +
@@ -42,7 +42,7 @@ class InternationalizationTest {
 
     @BeforeEach
     void setup() {
-        this.internationalization = new I18nDto("english", true, content);
+        this.internationalization = new I18nDto("english", true, CONTENT);
     }
 
     @Test

@@ -72,10 +72,6 @@ public class AppCommentsController extends AppBaseController {
         }
 
         Long parentId = comment.parentId();
-
-        // Workaround problem of mapping parentId -> id
-        // This should be fixed in modelmapper configuration
-        CommentRequest fixedCommentRequest = new CommentRequest(null, comment.comment());
         Comment persistentComment = modelMapper.map(comment, Comment.class);
         if (persistentComment.getId() != null) {
             throw new IllegalStateException("New comment cannot have id.");
@@ -94,8 +90,6 @@ public class AppCommentsController extends AppBaseController {
             persistentParentComment = getComment(parentId);
             // below condition is redundant, because `getComment` method throws exception
             // when parent comment does not exist
-            if (persistentParentComment == null)
-                throw new MissingElementException("Unable to add comment to non-existing one");
             if (!persistentParentComment.getApplication().getId().equals(appId))
                 throw new ProcessingException("Unable to add comment to different application");
             persistentComment.setParent(persistentParentComment);

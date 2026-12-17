@@ -1,7 +1,6 @@
 package net.geant.nmaas.webhooks;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import net.geant.nmaas.api.dto.domains.DomainBaseDto;
 import net.geant.nmaas.api.dto.domains.DomainGroupDto;
 import net.geant.nmaas.orchestration.Identifier;
@@ -34,8 +33,10 @@ import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class WebhooksEventListener {
+
+    private static final String ACTION = "action";
+    private static final String WEBHOOK_ID = "webhookId";
 
     private final WebhookEventRepository webhookEventRepository;
     private final AppDeploymentRepository appDeploymentRepository;
@@ -53,7 +54,7 @@ public class WebhooksEventListener {
                         scheduleManager.createOneTimeJob(
                                 DomainActionJob.class,
                                 "DomainCreate_" + id + "_" + domain.getId(),
-                                Map.of("webhookId", id, "domain", body, "action", "create")
+                                Map.of(WEBHOOK_ID, id, "domain", body, ACTION, "create")
                         )
                 );
     }
@@ -69,7 +70,7 @@ public class WebhooksEventListener {
                         scheduleManager.createOneTimeJob(
                                 DomainActionJob.class,
                                 "Domain" + action + "_" + id + "_" + domain.getId(),
-                                Map.of("webhookId", id, "domain", domain, "action", action)
+                                Map.of(WEBHOOK_ID, id, "domain", domain, ACTION, action)
                         )
                 );
     }
@@ -86,7 +87,7 @@ public class WebhooksEventListener {
                         scheduleManager.createOneTimeJob(
                                 DomainGroupActionJob.class,
                                 "DomainGroup_" + id + "_" + domainGroup.getId() + "_" + LocalDateTime.now(),
-                                Map.of("webhookId", id, "action", event.getAction(), "domainGroup", domainGroup)
+                                Map.of(WEBHOOK_ID, id, ACTION, event.getAction(), "domainGroup", domainGroup)
                         )
                 );
     }
@@ -99,7 +100,7 @@ public class WebhooksEventListener {
                         scheduleManager.createOneTimeJob(
                                 UserDomainAssignmentJob.class,
                                 "UserDomainAssignmentJobCreate_" + id + "_user" + event.getUserId() + "_domain" + event.getDomainId() + "_" + LocalDateTime.now(),
-                                Map.of("webhookId", id, "domainId", event.getDomainId(), "userId", event.getUserId(), "role", event.getRole(), "action", event.getAction())
+                                Map.of(WEBHOOK_ID, id, "domainId", event.getDomainId(), "userId", event.getUserId(), "role", event.getRole(), ACTION, event.getAction())
                         )
                 );
     }
@@ -115,7 +116,7 @@ public class WebhooksEventListener {
                         scheduleManager.createOneTimeJob(
                                 AppDeploymentJob.class,
                                 "AppDeploymentJob_" + id + "_" + event.getDeploymentId() + "_time" + LocalDateTime.now(),
-                                Map.of("webhookId", id, "deploymentId", event.getDeploymentId())
+                                Map.of(WEBHOOK_ID, id, "deploymentId", event.getDeploymentId())
                         )
                 );
     }
@@ -131,7 +132,7 @@ public class WebhooksEventListener {
                         scheduleManager.createOneTimeJob(
                                 AppRemovalJob.class,
                                 "AppRemovalJob_" + id + "_" + event.getDeploymentId() + "_time" + LocalDateTime.now(),
-                                Map.of("webhookId", id, "deploymentId", event.getDeploymentId())
+                                Map.of(WEBHOOK_ID, id, "deploymentId", event.getDeploymentId())
                         )
                 );
     }

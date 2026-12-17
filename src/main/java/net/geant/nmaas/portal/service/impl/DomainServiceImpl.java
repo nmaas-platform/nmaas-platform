@@ -575,11 +575,11 @@ public class DomainServiceImpl implements DomainService {
                 userToDelete.add(user.getId());
             }
         });
-        userToDelete.forEach(userId -> {
-            domainGroup.getDomains().forEach(domain ->
-                    this.removeMemberRole(domain.getId(), userId, Role.ROLE_GROUP_DOMAIN_ADMIN)
-            );
-        });
+        userToDelete.forEach(userId ->
+                domainGroup.getDomains().forEach(domain ->
+                        this.removeMemberRole(domain.getId(), userId, Role.ROLE_GROUP_DOMAIN_ADMIN)
+                )
+        );
     }
 
     @Override
@@ -601,11 +601,11 @@ public class DomainServiceImpl implements DomainService {
         List<UserInfoDto> toDeleteRole = new ArrayList<>(dto.getManagers());
         toDeleteRole.removeAll(newMembers);
 
-        toDeleteRole.forEach(user -> {
-            dto.getDomains().forEach(domain ->
-                    this.removeMemberRole(domain.getId(), user.getId(), Role.ROLE_GROUP_DOMAIN_ADMIN)
-            );
-        });
+        toDeleteRole.forEach(user ->
+                dto.getDomains().forEach(domain ->
+                        this.removeMemberRole(domain.getId(), user.getId(), Role.ROLE_GROUP_DOMAIN_ADMIN)
+                )
+        );
 
         dto.setManagers(newMembers);
         updateRolesInDomainGroupByUsers(dto);
@@ -616,47 +616,47 @@ public class DomainServiceImpl implements DomainService {
 
     @Override
     public void addAnnotation(KeyValueDto keyValue) {
-        if (this.domainAnnotationsRepository.existsByKey(keyValue.key())) {
+        if (domainAnnotationsRepository.existsByKey(keyValue.key())) {
             throw new ProcessingException(String.format("Domain annotation with key (%s) already exist", keyValue.key()));
         }
         DomainAnnotation annotationToSave = new DomainAnnotation();
         annotationToSave.setKey(keyValue.key());
         annotationToSave.setValue(keyValue.value());
-        this.domainAnnotationsRepository.save(annotationToSave);
+        domainAnnotationsRepository.save(annotationToSave);
     }
 
     @Override
     public boolean checkIfAnnotationExist(String key) {
-        return this.domainAnnotationsRepository.existsByKey(key);
+        return domainAnnotationsRepository.existsByKey(key);
     }
 
     @Override
     public void deleteAnnotation(Long id) {
-        Optional<DomainAnnotation> domainFromDb = this.domainAnnotationsRepository.findById(id);
-        domainFromDb.ifPresent(this.domainAnnotationsRepository::delete);
+        Optional<DomainAnnotation> domainFromDb = domainAnnotationsRepository.findById(id);
+        domainFromDb.ifPresent(domainAnnotationsRepository::delete);
     }
 
     @Override
     public List<DomainAnnotation> getAnnotations() {
-        return this.domainAnnotationsRepository.findAll();
+        return domainAnnotationsRepository.findAll();
     }
 
     @Override
     public void updateAnnotation(Long id, DomainAnnotationDto annotation) {
-        Optional<DomainAnnotation> domainFromDb = this.domainAnnotationsRepository.findById(id);
+        Optional<DomainAnnotation> domainFromDb = domainAnnotationsRepository.findById(id);
         if (domainFromDb.isPresent() && id.equals(annotation.getId())) {
             DomainAnnotation domainAnnotation = domainFromDb.get();
             domainAnnotation.setKey(annotation.getKey());
             domainAnnotation.setValue(annotation.getValue());
-            this.domainAnnotationsRepository.save(domainAnnotation);
+            domainAnnotationsRepository.save(domainAnnotation);
         }
     }
 
     @Override
     public void removeAppBaseFromAllDomains(ApplicationBase base) {
-        getDomains().forEach(domain -> {
-            removeFromDomain(base, domain);
-        });
+        getDomains().forEach(domain ->
+                removeFromDomain(base, domain)
+        );
         domainGroupService.deleteAppBaseFromAllAppState(base);
     }
 

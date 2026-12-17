@@ -11,6 +11,9 @@ import java.util.List;
 
 public class UserSpecification {
 
+    private UserSpecification() {
+    }
+
     public static Specification<User> findBySearchValue(String searchValue) {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
