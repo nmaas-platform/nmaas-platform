@@ -20,6 +20,7 @@ import net.geant.nmaas.portal.persistence.entity.Role;
 import net.geant.nmaas.portal.persistence.entity.User;
 import net.geant.nmaas.portal.service.ConfigurationManager;
 import net.geant.nmaas.portal.service.DomainService;
+import net.geant.nmaas.portal.service.ExternalUserMapperService;
 import net.geant.nmaas.portal.service.OidcIdTokenValidator;
 import net.geant.nmaas.portal.service.OidcUserClaims;
 import net.geant.nmaas.portal.service.OidcUserService;
@@ -120,6 +121,7 @@ public class OIDCAuthController {
     private final ModelMapper modelMapper;
     private final ApplicationEventPublisher eventPublisher;
     private final DomainService domainService;
+    private final ExternalUserMapperService externalUserMapperService;
 
 
     @Value("${portal.address}")
@@ -186,6 +188,12 @@ public class OIDCAuthController {
      * and the approval flags are accepted from the request payload. Registration
      * requires explicit acceptance of both the Acceptable Use Policy and the
      * Privacy Notice.</p>
+     *
+     * <p>When external user mappers are configured, their rules are evaluated
+     * against the validated token claims for first-time users and may grant
+     * roles in specific domains (taking precedence over the default domain
+     * fallback). When no mapper matches, the standard default domain
+     * assignment applies.</p>
      */
     @PostMapping("/api/${nmaas.api.version:v1}/oidc/approvals")
     public UserOidcToken oidcApprovalsSuccess(@RequestBody final OidcApprovals oidcApprovals, HttpServletRequest request) {
@@ -196,6 +204,7 @@ public class OIDCAuthController {
             throw new SignupException("Privacy policy was not accepted");
         }
         OidcUserClaims claims = oidcIdTokenValidator.validate(oidcApprovals.oidcToken());
+        // evaluated before registration: afterwards the email always exists
         boolean isNewUser = !userService.existsByEmail(claims.email());
         User user = oidcUserService.registerNewUser(claims, oidcApprovals.username(), oidcApprovals.isAupApprove(), oidcApprovals.isPnApprove());
         if (isNewUser) {
@@ -209,7 +218,16 @@ public class OIDCAuthController {
                 && user.getRoles().stream().noneMatch(value -> value.getRole().equals(Role.ROLE_SYSTEM_ADMIN))) {
             throw new UndergoingMaintenanceException("Application is undergoing maintenance right now");
         }
-        assignRoleInDefaultDomainIfRequired(user);
+        // external user mappers may grant roles in specific domains, but only
+        // for accounts created at this very first login; the default domain
+        // fallback runs when no mapper matched (or the user already existed)
+        boolean mappersApplied = false;
+        if (isNewUser) {
+            mappersApplied = externalUserMapperService.applyMatchingMappers(user, claims);
+        }
+        if (!mappersApplied) {
+            assignRoleInDefaultDomainIfRequired(user);
+        }
         registerSuccessfulLogin(request, user);
         return new UserOidcToken(
                 jwtTokenService.getToken(user),

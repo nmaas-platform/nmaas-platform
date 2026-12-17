@@ -109,7 +109,8 @@ public class OidcIdTokenValidatorImpl implements OidcIdTokenValidator {
                 email,
                 jwt.getClaimAsString(PREFERRED_USERNAME_CLAIM),
                 jwt.getClaimAsString(GIVEN_NAME_CLAIM),
-                jwt.getClaimAsString(FAMILY_NAME_CLAIM));
+                jwt.getClaimAsString(FAMILY_NAME_CLAIM),
+                jwt.getClaims());
     }
 
     private JwtDecoder buildJwtDecoder() {

@@ -171,6 +171,16 @@ public final class OidcStubIdentityProvider {
         return mint(sub, email, nonce, issuer(), List.of(CLIENT_ID), Date.from(Instant.now().plusSeconds(300)), signingKey);
     }
 
+    /**
+     * As {@link #mintValidIdToken(String, String, String)}, with additional
+     * claims embedded in the minted ID token - used to simulate providers
+     * that map extra information (groups, roles, affiliation, attributes)
+     * into the token.
+     */
+    public String mintValidIdToken(String sub, String email, String nonce, Map<String, Object> extraClaims) {
+        return mint(sub, email, nonce, issuer(), List.of(CLIENT_ID), Date.from(Instant.now().plusSeconds(300)), signingKey, extraClaims);
+    }
+
     public String mintExpiredIdToken(String sub, String email) {
         return mint(sub, email, null, issuer(), List.of(CLIENT_ID), Date.from(Instant.now().minusSeconds(3600)), signingKey);
     }
@@ -198,6 +208,17 @@ public final class OidcStubIdentityProvider {
                         List<String> audience,
                         Date expiration,
                         RSAKey key) {
+        return mint(sub, email, nonce, issuer, audience, expiration, key, null);
+    }
+
+    private String mint(String sub,
+                        String email,
+                        String nonce,
+                        String issuer,
+                        List<String> audience,
+                        Date expiration,
+                        RSAKey key,
+                        Map<String, Object> extraClaims) {
         try {
             JWTClaimsSet.Builder claims = new JWTClaimsSet.Builder()
                     .issuer(issuer)
@@ -211,6 +232,9 @@ public final class OidcStubIdentityProvider {
                     .claim("family_name", "Family");
             if (nonce != null) {
                 claims.claim("nonce", nonce);
+            }
+            if (extraClaims != null) {
+                extraClaims.forEach(claims::claim);
             }
             SignedJWT jwt = new SignedJWT(
                     new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),

@@ -14,6 +14,7 @@ import net.geant.nmaas.portal.persistence.entity.User;
 import net.geant.nmaas.portal.persistence.entity.UserRole;
 import net.geant.nmaas.portal.service.ConfigurationManager;
 import net.geant.nmaas.portal.service.DomainService;
+import net.geant.nmaas.portal.service.ExternalUserMapperService;
 import net.geant.nmaas.portal.service.OidcIdTokenValidator;
 import net.geant.nmaas.portal.service.OidcUserClaims;
 import net.geant.nmaas.portal.service.OidcUserService;
@@ -72,6 +73,8 @@ class OIDCAuthControllerTest {
     private UserLoginRegisterService loginRegisterService;
     @Mock
     private UserService userService;
+    @Mock
+    private ExternalUserMapperService externalUserMapperService;
     @Mock
     private PasswordEncoder passwordEncoder;
     @Mock
