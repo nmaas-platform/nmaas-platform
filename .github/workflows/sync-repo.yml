@@ -15,7 +15,8 @@ jobs:
   git-mirror:
     runs-on: ubuntu-latest
     steps:
-      - uses: korvoj/git-mirror-action@v1.2.0
+      # korvoj/git-mirror-action v1.2.0
+      - uses: korvoj/git-mirror-action@41ca156d573f5b2aa5f1f9ea5cb345eefc888391
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         with:
