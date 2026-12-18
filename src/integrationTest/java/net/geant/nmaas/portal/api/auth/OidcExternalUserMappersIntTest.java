@@ -142,16 +142,20 @@ class OidcExternalUserMappersIntTest extends AbstractOidcFlowIntTest {
 
         String idToken = STUB_IDP.mintValidIdToken("mapper-existing-sub", "mapper-existing@example.com");
 
-        // the approvals endpoint serves first-time registrations only: an already
-        // existing account is rejected with 409, so mappers can never touch the
-        // manually managed roles of existing accounts
+        // the approvals endpoint also serves existing accounts accepting pending
+        // AUP and Privacy Notice approvals, but external user mappers are evaluated
+        // for accounts created at their first login only, so they can never touch
+        // the manually managed roles of existing accounts
         mvc.perform(post(APPROVALS_URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 new OidcApprovals(idToken, "mapper-existing", true, true))))
-                .andExpect(status().isConflict());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
 
         User existing = userRepository.findByEmail("mapper-existing@example.com").orElseThrow();
+        assertTrue(existing.isTermsOfUseAccepted(), "the existing account must keep the accepted terms of use");
+        assertTrue(existing.isPrivacyPolicyAccepted(), "the existing account must keep the accepted privacy notice");
         assertTrue(rolesInDomain(existing, customerDomain).isEmpty(),
                 "manually managed roles of existing accounts must never be touched by mappers");
     }
