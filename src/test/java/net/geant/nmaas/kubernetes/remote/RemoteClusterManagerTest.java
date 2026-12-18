@@ -161,21 +161,21 @@ class RemoteClusterManagerTest {
 
     @Test
     void getAllClustersBase_returnsBaseClusterViews() {
-        KCluster cluster1 = KCluster.builder()
+        KCluster baseCluster1 = KCluster.builder()
                 .id(1L)
                 .name("Cluster1")
                 .codename("cluster-1")
                 .state(KClusterState.UP)
                 .description("Description")
                 .build();
-        KCluster cluster2 = KCluster.builder()
+        KCluster baseCluster2 = KCluster.builder()
                 .id(2L)
                 .name("Cluster2")
                 .codename("cluster-2")
                 .state(KClusterState.DOWN)
                 .description("Description")
                 .build();
-        when(kClusterRepository.findAll()).thenReturn(List.of(cluster1, cluster2));
+        when(kClusterRepository.findAll()).thenReturn(List.of(baseCluster1, baseCluster2));
 
         List<RemoteKClusterBaseDto> result = remoteClusterManager.getAllClustersBase();
 

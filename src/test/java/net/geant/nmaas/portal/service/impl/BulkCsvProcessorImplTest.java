@@ -23,7 +23,7 @@ class BulkCsvProcessorImplTest {
         MockMultipartFile multipartFile = new MockMultipartFile("appSpec", "appSpec.csv", "text/csv", CSV_CONTENT.getBytes());
         assertThat(processor.isCSVFormat(multipartFile)).isTrue();
         List<CsvApplication> parsed = processor.processApplicationSpecs(multipartFile);
-        assertThat(parsed.size()).isEqualTo(2);
+        assertThat(parsed).hasSize(2);
         assertThat(parsed).extracting("domainName").containsExactly("Customer 1", "Customer 3");
         assertThat(parsed).extracting("applicationInstanceName").containsExactly("jsh50", "jsh51");
         assertThat(parsed).extracting("applicationVersion").containsExactly("14.5.1", "14.5.1");

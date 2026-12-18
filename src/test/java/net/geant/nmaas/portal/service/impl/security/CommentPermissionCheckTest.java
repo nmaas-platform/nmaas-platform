@@ -3,7 +3,6 @@ package net.geant.nmaas.portal.service.impl.security;
 import net.geant.nmaas.portal.persistence.entity.UsersHelper;
 import net.geant.nmaas.portal.persistence.repositories.CommentRepository;
 import net.geant.nmaas.portal.service.AclService.Permissions;
-import net.geant.nmaas.portal.service.DomainService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +22,6 @@ class CommentPermissionCheckTest {
     private CommentPermissionCheck cpch;
 
     private final CommentRepository comments = mock(CommentRepository.class);
-
-    private final DomainService domains = mock(DomainService.class);
 
     @BeforeEach
     void setUp() {

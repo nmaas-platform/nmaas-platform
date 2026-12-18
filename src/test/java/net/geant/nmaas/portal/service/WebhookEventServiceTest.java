@@ -149,7 +149,7 @@ class WebhookEventServiceTest {
         });
     }
 
-    @Disabled
+    @Disabled("DOMAIN_ACTION webhook variables are not yet finalized; enable once the variable set is stable")
     @Test
     void variablesAndDefaultTemplateForDomainAction() {
         WebhookEventType eventType = WebhookEventType.DOMAIN_ACTION;
@@ -180,7 +180,7 @@ class WebhookEventServiceTest {
         });
     }
 
-    @Disabled
+    @Disabled("Test body still asserts USER_ASSIGNMENT variables (test was renamed); rewrite for APPLICATION_DEPLOYMENT before enabling")
     @Test
     void variablesAndDefaultTemplateForApplicationDeployment() {
         WebhookEventType eventType = WebhookEventType.USER_ASSIGNMENT;

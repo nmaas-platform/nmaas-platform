@@ -361,7 +361,7 @@ class UsersControllerTest {
 
     @Test
     void shouldGetUserDomainRoles() {
-        Set<Role> roles = usersController.getUserRoles(DOMAIN.getId(), userList.getFirst().getId());
+        usersController.getUserRoles(DOMAIN.getId(), userList.getFirst().getId());
         verify(domainService, times(1)).getMemberRoles(DOMAIN.getId(), userList.getFirst().getId());
     }
 

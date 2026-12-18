@@ -316,11 +316,11 @@ class ApplicationServiceImplTest {
     @Test
     void findLatestActiveVersionShouldOrderBySemverNotCreationDate() {
         // 2.10.0 created before 2.9.0, so creation-date ordering would pick the wrong one
-        Application v2_9 = activeApplication("grafana", "2.9.0");
-        v2_9.setCreationDate(java.time.LocalDateTime.now().minusDays(1));
-        Application v2_10 = activeApplication("grafana", "2.10.0");
-        v2_10.setCreationDate(java.time.LocalDateTime.now().minusDays(2));
-        when(applicationRepository.findByName("grafana")).thenReturn(List.of(v2_9, v2_10));
+        Application v29 = activeApplication("grafana", "2.9.0");
+        v29.setCreationDate(java.time.LocalDateTime.now().minusDays(1));
+        Application v210 = activeApplication("grafana", "2.10.0");
+        v210.setCreationDate(java.time.LocalDateTime.now().minusDays(2));
+        when(applicationRepository.findByName("grafana")).thenReturn(List.of(v29, v210));
 
         Optional<Application> result = applicationService.findApplicationLatestActiveVersion("grafana");
 

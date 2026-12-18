@@ -134,12 +134,12 @@ class RegistrationControllerTest {
     }
 
     private Registration createRegistration() {
-        Registration registration = new Registration("test");
-        registration.setPassword("secret");
-        registration.setEmail("test@test.com");
-        registration.setTermsOfUseAccepted(true);
-        registration.setPrivacyPolicyAccepted(true);
-        return registration;
+        Registration newRegistration = new Registration("test");
+        newRegistration.setPassword("secret");
+        newRegistration.setEmail("test@test.com");
+        newRegistration.setTermsOfUseAccepted(true);
+        newRegistration.setPrivacyPolicyAccepted(true);
+        return newRegistration;
     }
 
 }

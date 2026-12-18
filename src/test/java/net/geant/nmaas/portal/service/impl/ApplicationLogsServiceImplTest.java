@@ -57,7 +57,7 @@ class ApplicationLogsServiceImplTest {
         when(appDeploymentMonitor.appComponents(DEPLOYMENT_ID)).thenReturn(
                 List.of(new AppComponentDetails("p1", "pd1", List.of(CONTAINER_NAME)), new AppComponentDetails("p2", "pd2", null)));
         List<PodInfo> podNames = applicationLogsService.getPodNames(APP_INSTANCE_ID);
-        assertThat(podNames.size()).isEqualTo(2);
+        assertThat(podNames).hasSize(2);
         assertThat(podNames).extracting(PodInfo::getName).containsAll(List.of("p1", "p2"));
     }
 

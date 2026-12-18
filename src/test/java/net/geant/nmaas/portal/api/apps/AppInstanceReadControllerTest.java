@@ -307,7 +307,7 @@ class AppInstanceReadControllerTest {
         assertEquals(owner.getUsername(), appInstanceBase.getOwner().getUsername());
     }
 
-    @Disabled
+    @Disabled("Depends on full app instance mapping with deployment and configuration specs; enable after the mapping is completed")
     @Test
     void shouldGetAppInstance() {
         application.setAppDeploymentSpec(new AppDeploymentSpec());

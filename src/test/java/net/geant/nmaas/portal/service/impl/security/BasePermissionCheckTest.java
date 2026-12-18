@@ -26,7 +26,7 @@ class BasePermissionCheckTest {
 	Set<Permissions> emptyPerms = null;
 	
 	@BeforeEach
-	void setUp() throws Exception {
+	void setUp() {
 		perms = new HashSet<Permissions>();
 		perms.addAll(Arrays.asList(new Permissions[] { Permissions.CREATE, Permissions.OWNER }));
 		perms = Collections.unmodifiableSet(perms);
@@ -41,7 +41,7 @@ class BasePermissionCheckTest {
 
 			@Override
 			protected void setupMatrix() {
-
+				// no permission matrix needed; this test stub returns a fixed permission set from evaluatePermissions
 			}
 
 			@Override
@@ -53,7 +53,7 @@ class BasePermissionCheckTest {
 	}
 
 	@AfterEach
-	void tearDown() throws Exception {
+	void tearDown() {
 		bpch = null;
 	}
 
