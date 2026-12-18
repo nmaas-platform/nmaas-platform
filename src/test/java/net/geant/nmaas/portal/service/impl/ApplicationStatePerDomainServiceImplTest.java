@@ -67,7 +67,7 @@ class ApplicationStatePerDomainServiceImplTest {
         }});
         when(domainGroupRepository.findAll()).thenReturn(List.of(group));
 
-        List<Domain> result = appState.updateAllDomainsWithNewApplicationBase(app1);
+        appState.updateAllDomainsWithNewApplicationBase(app1);
 
         verify(domains, times(1)).findAll();
         verify(domains, times(1)).saveAll(any());
