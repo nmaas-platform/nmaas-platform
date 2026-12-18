@@ -520,6 +520,7 @@
     "DEPLOYMENT_PREFIX_INVALID_FORMAT": "Deployment prefix must not start with a digit.",
     "CLUSTER_HEALTH_CHECK": "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Application instance name length limit",
+    "CHAT_TAB": "Chat AI",
     "CHAT_ENABLED": "Enable AI chat assistant",
     "CHAT_USER_MCP_ENABLED": "Enable MCP servers for AI chat assistant",
     "CHAT_USER_MCP_SERVERS_LIMIT": "Maximum number of enabled MCP servers per user",
