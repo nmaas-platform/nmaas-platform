@@ -231,27 +231,26 @@ class AppScreenshotsControllerTest {
 
     @Test
     void shouldThrowExceptionWhenScreenshotToDeleteNotFound() {
-        MissingElementException me = assertThrows(MissingElementException.class, () -> {
-            this.appScreenshotsController.deleteScreenshot(app.getId(), 12L);
-        });
+        Long appId = app.getId();
+        MissingElementException me = assertThrows(MissingElementException.class, () ->
+                this.appScreenshotsController.deleteScreenshot(appId, 12L));
 
         assertTrue(me.getMessage().contains("12"));
-        assertTrue(me.getMessage().contains(String.valueOf(app.getId())));
+        assertTrue(me.getMessage().contains(String.valueOf(appId)));
     }
 
     @Test
     void shouldThrowExceptionWhenScreenshotNotFound() {
-        MissingElementException me = assertThrows(MissingElementException.class, () -> {
-            this.appScreenshotsController.getScreenshot(app.getId(), 12L);
-        });
+        Long appId = app.getId();
+        MissingElementException me = assertThrows(MissingElementException.class, () ->
+                this.appScreenshotsController.getScreenshot(appId, 12L));
 
         assertTrue(me.getMessage().contains("12"));
-        assertTrue(me.getMessage().contains(String.valueOf(app.getId())));
+        assertTrue(me.getMessage().contains(String.valueOf(appId)));
         Long appWithLogoId = appWithLogo.getId();
 
-        me = assertThrows(MissingElementException.class, () -> {
-            this.appScreenshotsController.getScreenshot(appWithLogoId, 13L);
-        });
+        me = assertThrows(MissingElementException.class, () ->
+                this.appScreenshotsController.getScreenshot(appWithLogoId, 13L));
 
         assertTrue(me.getMessage().contains("13"));
         assertTrue(me.getMessage().contains(String.valueOf(appWithLogoId)));

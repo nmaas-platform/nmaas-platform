@@ -69,8 +69,8 @@ class ApplicationInstanceBaseServiceImplTest {
         Page<AppInstanceBase> result = service.findAllByOwner(owner, pageable);
 
         assertEquals(1, result.getContent().size());
-        verify(modelMapper).map(eq(activeInstance), eq(AppInstanceBase.class));
-        verify(modelMapper, never()).map(eq(deletedDomainInstance), eq(AppInstanceBase.class));
+        verify(modelMapper).map(activeInstance, AppInstanceBase.class);
+        verify(modelMapper, never()).map(deletedDomainInstance, AppInstanceBase.class);
     }
 
     @Test

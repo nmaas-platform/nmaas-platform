@@ -143,14 +143,16 @@ class DomainServiceTest {
         String codename = "test-domain-too-long";
         Domain domain = new Domain(name, codename);
         when(domainRepository.save(domain)).thenReturn(domain);
-        assertThrows(ProcessingException.class, () -> domainService.createDomain(new DomainRequest(name, codename, true)));
+        DomainRequest request = new DomainRequest(name, codename, true);
+        assertThrows(ProcessingException.class, () -> domainService.createDomain(request));
         verifyNoInteractions(eventPublisher);
     }
 
     @Test
     void shouldNotCreateDomainWithNullName() {
         String codename = "test-domain";
-        assertThrows(IllegalArgumentException.class, () -> domainService.createDomain(new DomainRequest(null, codename, true)));
+        DomainRequest request = new DomainRequest(null, codename, true);
+        assertThrows(IllegalArgumentException.class, () -> domainService.createDomain(request));
         verifyNoInteractions(eventPublisher);
     }
 
@@ -208,14 +210,14 @@ class DomainServiceTest {
 
     @Test
     void shouldNotUpdateNonExistingDomain() {
-        assertThrows(ProcessingException.class, () ->
-                this.domainService.updateDomain(new Domain("testdomain", "testdom")));
+        Domain domain = new Domain("testdomain", "testdom");
+        assertThrows(ProcessingException.class, () -> this.domainService.updateDomain(domain));
     }
 
     @Test
     void shouldNotUpdateGlobalDomain() {
-        assertThrows(IllegalArgumentException.class, () ->
-                this.domainService.updateDomain(new Domain(1L, "GLOBAL", "GLOBAL")));
+        Domain domain = new Domain(1L, "GLOBAL", "GLOBAL");
+        assertThrows(IllegalArgumentException.class, () -> this.domainService.updateDomain(domain));
     }
 
     @Test
@@ -236,9 +238,7 @@ class DomainServiceTest {
     void shouldNotRemoveGlobalDomain() {
         Domain domain = new Domain(1L, "GLOBAL", "GLOBAL");
         when(domainRepository.findById(1L)).thenReturn(Optional.of(domain));
-        assertThrows(IllegalArgumentException.class, () -> {
-            assertFalse(this.domainService.removeDomain(1L));
-        });
+        assertThrows(IllegalArgumentException.class, () -> this.domainService.removeDomain(1L));
     }
 
     @Test

@@ -85,9 +85,8 @@ class PodSessionsStorageTest {
 
     @Test
     void shouldThrowExceptionWhenRetrievingNotExistingConnection() {
-        RuntimeException ex = assertThrows(RuntimeException.class, () -> {
-            storage.executeCommand("sessionId", new K8sShellCommandRequest("command", ""));
-        });
+        K8sShellCommandRequest command = new K8sShellCommandRequest("command", "");
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> storage.executeCommand("sessionId", command));
         assertEquals("Session with id: sessionId does not exist", ex.getMessage());
     }
 

@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -137,18 +138,18 @@ class KubernetesManagerTest {
                         .build()
         );
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.INTERNAL, "ssh-service", null, "SSH", null));
-        Map<HelmChartIngressVariable, String> sshAccessDeploymentParameters = new HashMap<>();
+        Map<HelmChartIngressVariable, String> sshAccessDeploymentParameters = new EnumMap<>(HelmChartIngressVariable.class);
         sshAccessDeploymentParameters.put(HelmChartIngressVariable.K8S_SERVICE_PORT, "22");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.INTERNAL, "ssh-service-with-port", null, "SSH", sshAccessDeploymentParameters));
-        Map<HelmChartIngressVariable, String> sshAccessUserDeploymentParameters = new HashMap<>();
+        Map<HelmChartIngressVariable, String> sshAccessUserDeploymentParameters = new EnumMap<>(HelmChartIngressVariable.class);
         sshAccessUserDeploymentParameters.put(HelmChartIngressVariable.ACCESS_USER, "testUser");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.INTERNAL, "ssh-service-with-access-user", null, "SSH", sshAccessUserDeploymentParameters));
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.PUBLIC, "public-service", null, "Public", null));
-        Map<HelmChartIngressVariable, String> dataAccessUserDeploymentParameters = new HashMap<>();
+        Map<HelmChartIngressVariable, String> dataAccessUserDeploymentParameters = new EnumMap<>(HelmChartIngressVariable.class);
         dataAccessUserDeploymentParameters.put(HelmChartIngressVariable.ACCESS_USER, "testUser");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.INTERNAL, "data-service-with-access-user", null, "DATA", dataAccessUserDeploymentParameters));
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.PUBLIC, "public-service", null, "Public", null));
-        Map<HelmChartIngressVariable, String> dataAccessDeploymentParameters = new HashMap<>();
+        Map<HelmChartIngressVariable, String> dataAccessDeploymentParameters = new EnumMap<>(HelmChartIngressVariable.class);
         dataAccessDeploymentParameters.put(HelmChartIngressVariable.K8S_SERVICE_SUFFIX, "component1");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.INTERNAL, "data-service", null, "DATA", dataAccessDeploymentParameters));
         service.setAccessMethods(accessMethods);
@@ -197,35 +198,31 @@ class KubernetesManagerTest {
 
     @Test
     void shouldVerifyDeploymentWithEmptyAppDeployment() {
-        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class, () -> {
-            manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, null, null);
-        });
+        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, null, null));
         assertTrue(thrown.getMessage().contains("App deployment cannot be null"));
     }
 
     @Test
     void shouldVerifyDeploymentWithEmptyAppDeploymentSpec() {
-        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class, () -> {
-            manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), null);
-        });
+        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), null));
         assertTrue(thrown.getMessage().contains("App deployment spec cannot be null"));
     }
 
     @Test
     void shouldVerifyDeploymentWithNotSupportedEnv() {
         AppDeploymentSpec spec = AppDeploymentSpec.builder().supportedDeploymentEnvironments(Collections.emptyList()).build();
-        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class, () -> {
-            manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec);
-        });
+        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec));
         assertTrue(thrown.getMessage().contains("Service deployment not possible with currently used container orchestrator"));
     }
 
     @Test
     void shouldVerifyDeploymentWithNoKubernetesTemplate() {
         AppDeploymentSpec spec = AppDeploymentSpec.builder().supportedDeploymentEnvironments(Collections.singletonList(AppDeploymentEnv.KUBERNETES)).build();
-        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class, () -> {
-            manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec);
-        });
+        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec));
         assertTrue(thrown.getMessage().contains("Kubernetes template cannot be null"));
     }
 
@@ -236,9 +233,8 @@ class KubernetesManagerTest {
                 .kubernetesTemplate(new KubernetesTemplate())
                 .storageVolumes(Set.of(new AppStorageVolume(ServiceStorageVolumeType.MAIN, 2, null)))
                 .build();
-        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class, () -> {
-            manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec);
-        });
+        ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec));
         assertTrue(thrown.getMessage().contains("Service access methods cannot be null"));
     }
 
@@ -561,9 +557,9 @@ class KubernetesManagerTest {
     void shouldRetrieveServiceAccessDetailsWithExternalServiceSuffix() {
         KubernetesNmServiceInfo service = new KubernetesNmServiceInfo();
         Set<ServiceAccessMethod> accessMethods = new HashSet<>();
-        Map<HelmChartIngressVariable, String> webAccessDeploymentParameters = new HashMap<>();
+        Map<HelmChartIngressVariable, String> webAccessDeploymentParameters = new EnumMap<>(HelmChartIngressVariable.class);
         webAccessDeploymentParameters.put(HelmChartIngressVariable.EXTERNAL_SERVICE_SUFFIX, "custom-path");
-        Map<HelmChartIngressVariable, String> disabledAccessDeploymentParameters = new HashMap<>();
+        Map<HelmChartIngressVariable, String> disabledAccessDeploymentParameters = new EnumMap<>(HelmChartIngressVariable.class);
         disabledAccessDeploymentParameters.put(HelmChartIngressVariable.EXTERNAL_SERVICE_SUFFIX, "disabled-path");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.EXTERNAL, "web-service", "app1.nmaas.eu", "Web", webAccessDeploymentParameters));
         accessMethods.add(ServiceAccessMethod.builder()

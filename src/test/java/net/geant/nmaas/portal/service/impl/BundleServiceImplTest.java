@@ -28,7 +28,6 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -410,7 +409,7 @@ class BundleServiceImplTest {
         bundleOne.getDescriptions().add(new BundleDescription(100L, "en", "brief", "full description"));
 
         Pageable pageable = PageRequest.of(0, 20);
-        when(bundleRepository.findAllByNameContainingIgnoreCase(eq("one"), eq(pageable)))
+        when(bundleRepository.findAllByNameContainingIgnoreCase("one", pageable))
                 .thenReturn(new PageImpl<>(List.of(bundleOne), pageable, 1));
 
         Page<BundleBasicDto> result = bundleService.findByName("one", pageable);
@@ -427,7 +426,7 @@ class BundleServiceImplTest {
         bundleOne.getDescriptions().add(new BundleDescription(100L, "en", "brief", "full description"));
 
         Pageable pageable = PageRequest.of(0, 20);
-        when(bundleRepository.findAllByApps_Id(eq(1L), eq(pageable)))
+        when(bundleRepository.findAllByApps_Id(1L, pageable))
                 .thenReturn(new PageImpl<>(List.of(bundleOne), pageable, 1));
 
         Page<BundleBasicDto> result = bundleService.findByApplication(1L, pageable);

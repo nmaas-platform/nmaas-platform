@@ -86,12 +86,13 @@ class ApplicationControllerTest {
         when(applicationInstanceService.findAllByApplication(app)).thenReturn(List.of(instance));
         when(applicationInstanceService.isInAnyState(any(), any())).thenReturn(false);
 
+        ApplicationStateChangeRequest request = new ApplicationStateChangeRequest(ApplicationStateDto.DELETED,
+                "",
+                false);
         ProcessingException ex = assertThrows(ProcessingException.class,
                 () -> controller.changeApplicationState(
                         appId,
-                        new ApplicationStateChangeRequest(ApplicationStateDto.DELETED,
-                                "",
-                                false),
+                        request,
                         principal("admin")
                 ));
 
@@ -186,8 +187,9 @@ class ApplicationControllerTest {
         when(userService.findByUsername("regular-user"))
                 .thenReturn(Optional.of(userWithRoles("regular-user", Role.ROLE_TOOL_MANAGER)));
 
+        Principal principal = principal("regular-user");
         assertThrows(PortalException.class,
-                () -> controller.deleteApplication(appId, principal("regular-user")));
+                () -> controller.deleteApplication(appId, principal));
 
         verify(applicationService, never()).delete(any(Long.class));
     }

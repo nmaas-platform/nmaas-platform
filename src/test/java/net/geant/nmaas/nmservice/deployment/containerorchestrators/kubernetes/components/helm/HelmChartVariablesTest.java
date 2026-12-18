@@ -6,6 +6,7 @@ import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.en
 import net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes.entities.ServiceStorageVolumeType;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -19,13 +20,13 @@ class HelmChartVariablesTest {
 
     @Test
     void shouldGenerateProperPersistenceVariablesForStorageVolume() {
-        Map<HelmChartPersistenceVariable, String> pvMapMain = new HashMap<>();
+        Map<HelmChartPersistenceVariable, String> pvMapMain = new EnumMap<>(HelmChartPersistenceVariable.class);
         pvMapMain.put(HelmChartPersistenceVariable.PERSISTENCE_ENABLED, "main.persistence.enabled");
         pvMapMain.put(HelmChartPersistenceVariable.PERSISTENCE_STORAGE_SPACE, "main.persistence.size");
         pvMapMain.put(HelmChartPersistenceVariable.PERSISTENCE_STORAGE_CLASS, "main.persistence.storageClass");
         ServiceStorageVolume serviceStorageVolumeMain = new ServiceStorageVolume(ServiceStorageVolumeType.MAIN, 2, pvMapMain);
 
-        Map<HelmChartPersistenceVariable, String> pvMapSecond = new HashMap<>();
+        Map<HelmChartPersistenceVariable, String> pvMapSecond = new EnumMap<>(HelmChartPersistenceVariable.class);
         pvMapSecond.put(HelmChartPersistenceVariable.PERSISTENCE_ENABLED, "secondary.persistence.enabled");
         pvMapSecond.put(HelmChartPersistenceVariable.PERSISTENCE_NAME, "secondary.persistence.name");
         pvMapSecond.put(HelmChartPersistenceVariable.PERSISTENCE_STORAGE_SPACE, "secondary.persistence.size");
@@ -38,7 +39,7 @@ class HelmChartVariablesTest {
 
     @Test
     void shouldGenerateProperPersistenceVariablesWithoutStorageClass() {
-        Map<HelmChartPersistenceVariable, String> pvMap = new HashMap<>();
+        Map<HelmChartPersistenceVariable, String> pvMap = new EnumMap<>(HelmChartPersistenceVariable.class);
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_ENABLED, "persistence.enabled");
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_NAME, "persistence.name");
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_STORAGE_SPACE, "persistence.size");
@@ -55,7 +56,7 @@ class HelmChartVariablesTest {
         serviceAccessMethod.setType(ServiceAccessMethodType.DEFAULT);
         serviceAccessMethod.setName("default");
         serviceAccessMethod.setUrl("default.url");
-        Map<HelmChartIngressVariable, String> ingressVariables = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ingressVariables = new EnumMap<>(HelmChartIngressVariable.class);
         ingressVariables.put(HelmChartIngressVariable.INGRESS_ENABLED, "ingress.enabled");
         ingressVariables.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress.host,app.fqdn=%VALUE%");
         ingressVariables.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress.class");
@@ -74,7 +75,7 @@ class HelmChartVariablesTest {
         serviceAccessMethod.setType(ServiceAccessMethodType.DEFAULT);
         serviceAccessMethod.setName("default");
         serviceAccessMethod.setUrl("default.url");
-        Map<HelmChartIngressVariable, String> ingressVariables = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ingressVariables = new EnumMap<>(HelmChartIngressVariable.class);
         ingressVariables.put(HelmChartIngressVariable.INGRESS_ENABLED, "ingress.enabled");
         ingressVariables.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress.host=%VALUE%");
         ingressVariables.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress.class");
@@ -93,7 +94,7 @@ class HelmChartVariablesTest {
         serviceAccessMethod.setType(ServiceAccessMethodType.PUBLIC);
         serviceAccessMethod.setName("public");
         serviceAccessMethod.setUrl("public.url");
-        Map<HelmChartIngressVariable, String> ingressVariables = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ingressVariables = new EnumMap<>(HelmChartIngressVariable.class);
         ingressVariables.put(HelmChartIngressVariable.INGRESS_ENABLED, "ingress.enabled");
         ingressVariables.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress.hosts");
         ingressVariables.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress.class,app.label");
@@ -132,7 +133,7 @@ class HelmChartVariablesTest {
         serviceAccessMethod.setType(ServiceAccessMethodType.EXTERNAL);
         serviceAccessMethod.setName("external" + number);
         serviceAccessMethod.setUrl("external.url" + number);
-        Map<HelmChartIngressVariable, String> ingressVariables = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ingressVariables = new EnumMap<>(HelmChartIngressVariable.class);
         ingressVariables.put(HelmChartIngressVariable.INGRESS_ENABLED, "ingress.enabled" + number);
         ingressVariables.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress.host" + number);
         ingressVariables.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress.class" + number);

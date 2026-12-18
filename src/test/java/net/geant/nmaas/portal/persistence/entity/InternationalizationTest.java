@@ -19,26 +19,27 @@ class InternationalizationTest {
 
     private InternationalizationSimple internationalizationSimple;
 
-    private static final String CONTENT = "{\n" +
-            "  \"NAVBAR\": {\n" +
-            "    \"MARKET\": \"Applications\",\n" +
-            "    \"SUBSCRIPTIONS\": \"Subscriptions\",\n" +
-            "    \"INSTANCES\": \"Instances\",\n" +
-            "    \"MANAGEMENT\": \"Management\",\n" +
-            "    \"DOMAINS\": \"Domains\",\n" +
-            "    \"USERS\": \"Users\",\n" +
-            "    \"INVENTORY\": \"External components\",\n" +
-            "    \"MONITOR\": \"Monitoring\",\n" +
-            "    \"SETTINGS\": \"Settings\",\n" +
-            "    \"PROFILE\": \"Profile\",\n" +
-            "    \"LOGOUT\": \"Logout\",\n" +
-            "    \"LOGIN_REGISTER\": \"Login | Register\",\n" +
-            "    \"LANGUAGE\": \"Language\",\n" +
-            "    \"ABOUT\": \"About\",\n" +
-            "    \"BACK\": \"Back to Home Page\",\n" +
-            "    \"LANGUAGES\": \"Languages\"\n" +
-            "  }\n" +
-            "}";
+    private static final String CONTENT = """
+            {
+              "NAVBAR": {
+                "MARKET": "Applications",
+                "SUBSCRIPTIONS": "Subscriptions",
+                "INSTANCES": "Instances",
+                "MANAGEMENT": "Management",
+                "DOMAINS": "Domains",
+                "USERS": "Users",
+                "INVENTORY": "External components",
+                "MONITOR": "Monitoring",
+                "SETTINGS": "Settings",
+                "PROFILE": "Profile",
+                "LOGOUT": "Logout",
+                "LOGIN_REGISTER": "Login | Register",
+                "LANGUAGE": "Language",
+                "ABOUT": "About",
+                "BACK": "Back to Home Page",
+                "LANGUAGES": "Languages"
+              }
+            }""";
 
     @BeforeEach
     void setup() {
@@ -49,7 +50,6 @@ class InternationalizationTest {
     void internationalizationShouldDeserializeToInternationalizationSimple() {
         this.internationalizationSimple = this.internationalization.getAsInternationalizationSimple();
         assertTrue(StringUtils.isNotBlank(internationalization.getContent()));
-//        assertEquals(internationalization.getId(), internationalizationSimple.getId());
         assertEquals(internationalization.getLanguage(), internationalizationSimple.getLanguage());
         assertEquals(internationalization.isEnabled(), internationalizationSimple.isEnabled());
         assertFalse(internationalizationSimple.getLanguageNodes().isEmpty());
@@ -59,7 +59,6 @@ class InternationalizationTest {
     void InternationalizationSimpleShouldSerializeToInternationalization() {
         this.internationalizationSimple = this.internationalization.getAsInternationalizationSimple();
         I18nDto test = this.internationalizationSimple.getAsI18nDto();
-//        assertEquals(internationalization.getId(), test.getId());
         assertEquals(internationalization.getLanguage(), test.getLanguage());
         assertEquals(internationalization.isEnabled(), test.isEnabled());
         ObjectMapper om = new ObjectMapper();

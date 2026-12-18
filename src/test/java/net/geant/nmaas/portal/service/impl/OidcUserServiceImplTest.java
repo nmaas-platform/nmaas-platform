@@ -246,9 +246,10 @@ class OidcUserServiceImplTest {
     @Test
     void registerNewUserFromValidatedClaimsShouldRejectTooLongUsername() {
         OidcUserClaims claims = new OidcUserClaims("uuid-3", "new@example.com", null, null, null);
+        String tooLongUsername = "a".repeat(256);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> oidcUserService.registerNewUser(claims, "a".repeat(256), true, true));
+                () -> oidcUserService.registerNewUser(claims, tooLongUsername, true, true));
         assertTrue(ex.getMessage().contains("maximum length"));
         verifyNoInteractions(domainService);
     }

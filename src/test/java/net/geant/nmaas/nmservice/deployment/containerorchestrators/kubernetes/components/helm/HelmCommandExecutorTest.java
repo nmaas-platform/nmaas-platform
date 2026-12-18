@@ -27,14 +27,15 @@ class HelmCommandExecutorTest {
                     c21584cd-666c-42de-9df7-d72b7bae5aae-nmaas-oxidized  1        1        1           1          1m""";
 
     private static final String EXAMPLE_HELM_STATUS_FOR_V3_COMMAND_OUTPUT =
-            "NAME: testbastion\n" +
-                    "LAST DEPLOYED: Thu Dec 31 11:25:34 2020\n" +
-                    "NAMESPACE: default\n" +
-                    "STATUS: deployed\n" +
-                    "REVISION: 1\n" +
-                    "TEST SUITE: None\n" +
-                    "NOTES:\n" +
-                    "1. Deployed.";
+            """
+                    NAME: testbastion
+                    LAST DEPLOYED: Thu Dec 31 11:25:34 2020
+                    NAMESPACE: default
+                    STATUS: deployed
+                    REVISION: 1
+                    TEST SUITE: None
+                    NOTES:
+                    1. Deployed.""";
 
     @Test
     void shouldReturnDeployedStatusFromInputString() {

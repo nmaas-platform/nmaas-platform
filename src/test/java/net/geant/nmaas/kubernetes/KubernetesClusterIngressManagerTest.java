@@ -1,5 +1,6 @@
 package net.geant.nmaas.kubernetes;
 
+import net.geant.nmaas.api.dto.kubernetes.KClusterDto.KClusterIngressDto;
 import net.geant.nmaas.kubernetes.remote.entities.IngressControllerConfigOption;
 import net.geant.nmaas.kubernetes.remote.entities.IngressResourceConfigOption;
 import net.geant.nmaas.orchestration.entities.DomainTechDetails;
@@ -72,9 +73,8 @@ class KubernetesClusterIngressManagerTest {
         manager.setSupportedIngressClass(null);
         manager.setControllerChartName(null);
         manager.setControllerChartArchive(null);
-        assertThrows(IllegalArgumentException.class, () -> {
-            manager.getControllerConfigOption().validate(manager.getKClusterIngressDto());
-        });
+                    KClusterIngressDto ingressDto = manager.getKClusterIngressDto();
+            assertThrows(IllegalArgumentException.class, () -> manager.getControllerConfigOption().validate(ingressDto));
     }
 
     @Test
@@ -82,9 +82,8 @@ class KubernetesClusterIngressManagerTest {
         manager.setControllerConfigOption(IngressControllerConfigOption.DEPLOY_NEW_FROM_REPO);
         manager.setControllerChartName(null);
         manager.setControllerChartArchive("chart");
-        assertThrows(IllegalArgumentException.class, () -> {
-            manager.getControllerConfigOption().validate(manager.getKClusterIngressDto());
-        });
+                    KClusterIngressDto ingressDto = manager.getKClusterIngressDto();
+            assertThrows(IllegalArgumentException.class, () -> manager.getControllerConfigOption().validate(ingressDto));
     }
 
     @Test
@@ -92,18 +91,16 @@ class KubernetesClusterIngressManagerTest {
         manager.setControllerConfigOption(IngressControllerConfigOption.DEPLOY_NEW_FROM_ARCHIVE);
         manager.setControllerChartArchive(null);
         manager.setControllerChartName("chart");
-        assertThrows(IllegalArgumentException.class, () -> {
-            manager.getControllerConfigOption().validate(manager.getKClusterIngressDto());
-        });
+                    KClusterIngressDto ingressDto = manager.getKClusterIngressDto();
+            assertThrows(IllegalArgumentException.class, () -> manager.getControllerConfigOption().validate(ingressDto));
     }
 
     @Test
     void shouldThrowExceptionDuringIngressResourceConfigValidation() {
         manager.setResourceConfigOption(IngressResourceConfigOption.DEPLOY_FROM_CHART);
         manager.setExternalServiceDomain(null);
-        assertThrows(IllegalArgumentException.class, () -> {
-            manager.getResourceConfigOption().validate(manager.getKClusterIngressDto());
-        });
+                    KClusterIngressDto ingressDto = manager.getKClusterIngressDto();
+            assertThrows(IllegalArgumentException.class, () -> manager.getResourceConfigOption().validate(ingressDto));
     }
 
 }

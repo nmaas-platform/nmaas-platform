@@ -91,9 +91,8 @@ class ConfigurationManagerTest {
     @Test
     void shouldNotSetConfigIfAlreadyExists() {
         when(repository.count()).thenReturn(1L);
-        assertThrows(OnlyOneConfigurationSupportedException.class, () -> {
-            configurationManager.setConfiguration(modelMapper.map(config, ConfigurationDto.class));
-        });
+        ConfigurationDto configuration = modelMapper.map(config, ConfigurationDto.class);
+        assertThrows(OnlyOneConfigurationSupportedException.class, () -> configurationManager.setConfiguration(configuration));
     }
 
     @Test

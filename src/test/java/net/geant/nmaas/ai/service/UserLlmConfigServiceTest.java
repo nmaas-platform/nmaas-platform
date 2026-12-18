@@ -111,27 +111,27 @@ class UserLlmConfigServiceTest {
 
     @Test
     void saveShouldRejectUnknownProvider() {
-        assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInputDto("ANTHROPIC", "claude", null, "key", true, false)));
+        UserLlmConfigInputDto input = new UserLlmConfigInputDto("ANTHROPIC", "claude", null, "key", true, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.save("testuser", input));
         verify(repository, never()).save(any());
     }
 
     @Test
     void saveShouldRejectMissingModel() {
-        assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInputDto("OLLAMA", " ", "http://localhost:11434", null, true, false)));
+        UserLlmConfigInputDto input = new UserLlmConfigInputDto("OLLAMA", " ", "http://localhost:11434", null, true, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.save("testuser", input));
     }
 
     @Test
     void saveShouldRejectMissingBaseUrlForOllama() {
-        assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInputDto("OLLAMA", "llama3", null, null, true, false)));
+        UserLlmConfigInputDto input = new UserLlmConfigInputDto("OLLAMA", "llama3", null, null, true, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.save("testuser", input));
     }
 
     @Test
     void saveShouldRejectInvalidBaseUrlScheme() {
-        assertThrows(IllegalArgumentException.class, () ->
-                underTest.save("testuser", new UserLlmConfigInputDto("OLLAMA", "llama3", "ftp://localhost:11434", null, true, false)));
+        UserLlmConfigInputDto input = new UserLlmConfigInputDto("OLLAMA", "llama3", "ftp://localhost:11434", null, true, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.save("testuser", input));
     }
 
     @Test

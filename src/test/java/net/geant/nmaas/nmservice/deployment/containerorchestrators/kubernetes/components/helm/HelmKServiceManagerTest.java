@@ -30,6 +30,7 @@ import org.mockito.ArgumentMatchers;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -76,14 +77,14 @@ class HelmKServiceManagerTest {
         service.setDeploymentId(deploymentId);
         service.setDomain("domain");
         Set<ServiceStorageVolume> storageVolumes = new HashSet<>();
-        Map<HelmChartPersistenceVariable, String> pvMap = new HashMap<>();
+        Map<HelmChartPersistenceVariable, String> pvMap = new EnumMap<>(HelmChartPersistenceVariable.class);
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_ENABLED, "persistence.enabled");
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_NAME, "persistence.name");
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_STORAGE_CLASS, "persistence.storageClass");
         pvMap.put(HelmChartPersistenceVariable.PERSISTENCE_STORAGE_SPACE, "persistence.size");
         storageVolumes.add(new ServiceStorageVolume(ServiceStorageVolumeType.MAIN, 2, pvMap));
         Set<ServiceAccessMethod> accessMethods = new HashSet<>();
-        Map<HelmChartIngressVariable, String> ivMapDefault = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ivMapDefault = new EnumMap<>(HelmChartIngressVariable.class);
         ivMapDefault.put(HelmChartIngressVariable.INGRESS_ENABLED, "ingress.enabled");
         ivMapDefault.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress.class");
         ivMapDefault.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress.hosts");
@@ -91,11 +92,11 @@ class HelmKServiceManagerTest {
         ivMapDefault.put(HelmChartIngressVariable.INGRESS_TLS_ENABLED, "ingress.tls.enabled");
         ivMapDefault.put(HelmChartIngressVariable.INGRESS_WILDCARD_OR_ISSUER, "ingress.tls.certOrIssuer");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.DEFAULT, "Default", null, "Web", ivMapDefault));
-        Map<HelmChartIngressVariable, String> ivMapExternal1 = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ivMapExternal1 = new EnumMap<>(HelmChartIngressVariable.class);
         ivMapExternal1.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress-ex1.class");
         ivMapExternal1.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress-ex1.hosts");
         accessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.EXTERNAL, "web-service", null, "Web", ivMapExternal1));
-        Map<HelmChartIngressVariable, String> ivMapExternal2 = new HashMap<>();
+        Map<HelmChartIngressVariable, String> ivMapExternal2 = new EnumMap<>(HelmChartIngressVariable.class);
         ivMapExternal2.put(HelmChartIngressVariable.INGRESS_CLASS, "ingress-ex2.class");
         ivMapExternal2.put(HelmChartIngressVariable.INGRESS_HOSTS, "ingress-ex2.hosts");
         accessMethods.add(ServiceAccessMethod.builder()
@@ -256,7 +257,7 @@ class HelmKServiceManagerTest {
         verify(namespaceService, times(1)).namespace(remoteCluster, "domain");
         verify(namespaceService, never()).namespace("domain");
         verify(helmCommandExecutor, times(1))
-                .executeHelmStatusCommand(eq("remote-namespace"), eq("descriptiveDeploymentId"), eq("mock/path/to/kubeconfig"));
+                .executeHelmStatusCommand("remote-namespace", "descriptiveDeploymentId", "mock/path/to/kubeconfig");
         assertTrue(status);
     }
 
@@ -322,7 +323,7 @@ class HelmKServiceManagerTest {
         verify(namespaceService, times(1)).namespace(remoteCluster, "domain");
         verify(namespaceService, never()).namespace("domain");
         verify(helmCommandExecutor, times(1))
-                .executeHelmDeleteCommand(eq("remote-namespace"), eq("descriptiveDeploymentId"), eq("mock/path/to/kubeconfig"));
+                .executeHelmDeleteCommand("remote-namespace", "descriptiveDeploymentId", "mock/path/to/kubeconfig");
     }
 
     @Test
@@ -447,11 +448,11 @@ class HelmKServiceManagerTest {
         verify(namespaceService, times(1)).namespace(remoteCluster, "domain");
         verify(namespaceService, never()).namespace("domain");
         verify(helmCommandExecutor, times(1)).executeHelmUpdateWithConfigCommand(
-                eq("remote-namespace"),
-                eq("descriptiveDeploymentId"),
-                eq(service.getKubernetesTemplate()),
-                eq(additionalParameters),
-                eq("mock/path/to/kubeconfig")
+                "remote-namespace",
+                "descriptiveDeploymentId",
+                service.getKubernetesTemplate(),
+                additionalParameters,
+                "mock/path/to/kubeconfig"
         );
     }
 

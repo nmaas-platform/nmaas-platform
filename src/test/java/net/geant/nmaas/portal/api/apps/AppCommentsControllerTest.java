@@ -83,16 +83,15 @@ class AppCommentsControllerTest {
         when(principal.getName()).thenReturn(user.getUsername());
 
         CommentRequest cr = new CommentRequest(null, "");
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> {
-            appCommentsController.addComment(app.getId(), cr, principal);
-        });
+        Long appId = app.getId();
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () ->
+                appCommentsController.addComment(appId, cr, principal));
 
         assertEquals("Comment cannot be empty", e.getMessage());
 
         CommentRequest cr2 = new CommentRequest(null, null);
-        e = assertThrows(IllegalArgumentException.class, () -> {
-            appCommentsController.addComment(app.getId(), cr2, principal);
-        });
+        e = assertThrows(IllegalArgumentException.class, () ->
+                appCommentsController.addComment(appId, cr2, principal));
 
         assertEquals("Comment cannot be empty", e.getMessage());
     }
@@ -121,9 +120,9 @@ class AppCommentsControllerTest {
         when(commentRepository.findById(parentId)).thenReturn(Optional.empty());
 
         CommentRequest cr = new CommentRequest(parentId, "Child comment");
-        MissingElementException me = assertThrows(MissingElementException.class, () -> {
-            this.appCommentsController.addComment(app.getId(), cr, principal);
-        });
+        Long appId = app.getId();
+        MissingElementException me = assertThrows(MissingElementException.class, () ->
+                this.appCommentsController.addComment(appId, cr, principal));
 
         assertTrue(me.getMessage().contains(String.valueOf(parentId)));
     }
@@ -140,9 +139,9 @@ class AppCommentsControllerTest {
         when(commentRepository.findById(parentId)).thenReturn(Optional.of(parent));
 
         CommentRequest cr = new CommentRequest(parentId, "Child comment");
-        ProcessingException me = assertThrows(ProcessingException.class, () -> {
-            this.appCommentsController.addComment(app.getId(), cr, principal);
-        });
+        Long appId = app.getId();
+        ProcessingException me = assertThrows(ProcessingException.class, () ->
+                this.appCommentsController.addComment(appId, cr, principal));
 
         assertEquals("Unable to add comment to different application", me.getMessage());
     }

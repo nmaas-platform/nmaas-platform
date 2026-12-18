@@ -148,8 +148,8 @@ class UserMcpServerServiceTest {
     void updateOfForeignServerShouldFail() {
         when(repository.findByIdAndUserId(404L, user.getId())).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> underTest.update("testuser", 404L,
-                new UserMcpServerInputDto(404L, "x", null, "http://localhost:9001/mcp", null, false, false)));
+        UserMcpServerInputDto input = new UserMcpServerInputDto(404L, "x", null, "http://localhost:9001/mcp", null, false, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.update("testuser", 404L, input));
         verify(repository, never()).save(any());
     }
 
@@ -158,8 +158,8 @@ class UserMcpServerServiceTest {
         UserMcpServer existing = stored(1L, "my server", null, false);
         when(repository.findByUserIdOrderByUpdatedAtDesc(any())).thenReturn(List.of(existing));
 
-        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser",
-                new UserMcpServerInputDto(null, "My Server", null, "http://localhost:9001/mcp", null, false, false)));
+        UserMcpServerInputDto input = new UserMcpServerInputDto(null, "My Server", null, "http://localhost:9001/mcp", null, false, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser", input));
     }
 
     @Test
@@ -168,8 +168,8 @@ class UserMcpServerServiceTest {
         when(repository.countByUserIdAndEnabledTrue(any())).thenReturn(5L);
         when(configurationManager.getUserMcpServersLimit()).thenReturn(5);
 
-        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser",
-                new UserMcpServerInputDto(null, "new server", null, "http://localhost:9001/mcp", null, true, false)));
+        UserMcpServerInputDto input = new UserMcpServerInputDto(null, "new server", null, "http://localhost:9001/mcp", null, true, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser", input));
     }
 
     @Test
@@ -270,13 +270,13 @@ class UserMcpServerServiceTest {
 
     @Test
     void validationShouldRejectInvalidUrls() {
-        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser",
-                new UserMcpServerInputDto(null, "s", null, "ftp://host/mcp", null, false, false)));
-        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser",
-                new UserMcpServerInputDto(null, "s", null, "http://user:pass@host/mcp", null, false, false)));
-        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser",
-                new UserMcpServerInputDto(null, "s", null, "", null, false, false)));
-        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser",
-                new UserMcpServerInputDto(null, "", null, "http://localhost:9001/mcp", null, false, false)));
+        UserMcpServerInputDto ftpUrl = new UserMcpServerInputDto(null, "s", null, "ftp://host/mcp", null, false, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser", ftpUrl));
+        UserMcpServerInputDto urlWithCredentials = new UserMcpServerInputDto(null, "s", null, "http://user:pass@host/mcp", null, false, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser", urlWithCredentials));
+        UserMcpServerInputDto emptyUrl = new UserMcpServerInputDto(null, "s", null, "", null, false, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser", emptyUrl));
+        UserMcpServerInputDto emptyName = new UserMcpServerInputDto(null, "", null, "http://localhost:9001/mcp", null, false, false);
+        assertThrows(IllegalArgumentException.class, () -> underTest.create("testuser", emptyName));
     }
 }

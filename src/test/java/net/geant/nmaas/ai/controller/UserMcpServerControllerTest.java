@@ -108,7 +108,7 @@ class UserMcpServerControllerTest {
         doThrow(new ChatFeatureDisabledException("Chat feature is disabled"))
                 .when(chatFeatureService).assertChatEnabled();
 
-        assertThrows(ChatFeatureDisabledException.class, () -> underTest.getStatus());
+        assertThrows(ChatFeatureDisabledException.class, underTest::getStatus);
     }
 
     @Test
@@ -116,8 +116,8 @@ class UserMcpServerControllerTest {
         doThrow(new UserMcpFeatureDisabledException("User MCP servers feature is disabled"))
                 .when(chatFeatureService).assertUserMcpEnabled();
 
-        assertThrows(UserMcpFeatureDisabledException.class, () -> underTest.create(
-                new UserMcpServerInputDto(null, "srv", null, "http://localhost/mcp", null, false, false)));
+        UserMcpServerInputDto input = new UserMcpServerInputDto(null, "srv", null, "http://localhost/mcp", null, false, false);
+        assertThrows(UserMcpFeatureDisabledException.class, () -> underTest.create(input));
     }
 
     @Test

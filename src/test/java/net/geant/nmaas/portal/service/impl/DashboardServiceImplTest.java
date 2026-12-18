@@ -61,8 +61,10 @@ class DashboardServiceImplTest {
     @Test
     void getSystemDashboardShouldThrowExceptionWhenRepositoryFails() {
         when(domainRepository.count()).thenThrow(new RuntimeException("Database error"));
+        OffsetDateTime from = OffsetDateTime.now().minusDays(1);
+        OffsetDateTime to = OffsetDateTime.now();
         assertThrows(RuntimeException.class, () ->
-                dashboardService.getSystemDashboard(OffsetDateTime.now().minusDays(1), OffsetDateTime.now())
+                dashboardService.getSystemDashboard(from, to)
         );
     }
 

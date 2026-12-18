@@ -85,7 +85,6 @@ class AppInstanceReadControllerTest {
 
     private Application application;
     private Domain domain1;
-    private Domain domain2;
     private Domain global;
     private User owner;
     private User admin;
@@ -101,7 +100,6 @@ class AppInstanceReadControllerTest {
         admin = new User("admin");
         admin.setId(1L);
         domain1 = new Domain(2L, "domain one", "dom-1");
-        domain2 = new Domain(3L, "domain two", "dom-2");
         global = new Domain(1L, "GLOBAL", "GLOBAL");
         application = new Application(NAME, "1.0");
         application.setId(1L);

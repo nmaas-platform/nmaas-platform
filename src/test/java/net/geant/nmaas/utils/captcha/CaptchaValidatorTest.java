@@ -2,6 +2,9 @@ package net.geant.nmaas.utils.captcha;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClient;
 
@@ -12,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -30,36 +32,20 @@ class CaptchaValidatorTest {
         validator = new CaptchaValidator(restClient);
     }
 
-    @Test
-    void shouldSkipValidationWhenSecretIsNotProvided() {
-        ReflectionTestUtils.setField(validator, "secret", "not_provided");
+    @ParameterizedTest
+    @ValueSource(strings = {"not_provided", "NOT_PROVIDED"})
+    void shouldSkipValidationWhenSecretIsNotProvided(String secret) {
+        ReflectionTestUtils.setField(validator, "secret", secret);
 
         assertTrue(validator.verifyToken("token"));
 
         verifyNoGoogleRequest();
     }
 
-    @Test
-    void shouldSkipValidationWhenSecretIsEmpty() {
-        ReflectionTestUtils.setField(validator, "secret", "");
-
-        assertTrue(validator.verifyToken("token"));
-
-        verifyNoGoogleRequest();
-    }
-
-    @Test
-    void shouldSkipValidationWhenSecretIsNull() {
-        ReflectionTestUtils.setField(validator, "secret", null);
-
-        assertTrue(validator.verifyToken("token"));
-
-        verifyNoGoogleRequest();
-    }
-
-    @Test
-    void shouldSkipValidationWhenSecretIsNotProvidedInDifferentCase() {
-        ReflectionTestUtils.setField(validator, "secret", "NOT_PROVIDED");
+    @ParameterizedTest
+    @NullAndEmptySource
+    void shouldSkipValidationWhenSecretIsMissing(String secret) {
+        ReflectionTestUtils.setField(validator, "secret", secret);
 
         assertTrue(validator.verifyToken("token"));
 
@@ -103,7 +89,7 @@ class CaptchaValidatorTest {
         when(restClient.post()).thenReturn(postSpec);
         when(postSpec.uri(any(URI.class))).thenReturn(requestSpec);
         when(requestSpec.retrieve()).thenReturn(responseSpec);
-        when(responseSpec.body(eq(Map.class))).thenReturn(body);
+        when(responseSpec.body(Map.class)).thenReturn(body);
     }
 
     private void verifyNoGoogleRequest() {

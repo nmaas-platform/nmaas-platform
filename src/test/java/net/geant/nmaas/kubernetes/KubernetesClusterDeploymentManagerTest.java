@@ -1,5 +1,6 @@
 package net.geant.nmaas.kubernetes;
 
+import net.geant.nmaas.api.dto.kubernetes.KClusterDto.KClusterDeploymentDto;
 import net.geant.nmaas.kubernetes.remote.entities.KCluster;
 import net.geant.nmaas.kubernetes.remote.entities.KClusterDeployment;
 import net.geant.nmaas.kubernetes.remote.entities.NamespaceConfigOption;
@@ -66,7 +67,8 @@ class KubernetesClusterDeploymentManagerTest {
     void shouldThrowExceptionDuringNamespaceConfigOptionValidation() {
         manager.setNamespaceConfigOption(NamespaceConfigOption.USE_DEFAULT_NAMESPACE);
         manager.setDefaultNamespace(null);
-        assertThrows(IllegalArgumentException.class, () -> manager.getNamespaceConfigOption().validate(manager.getKClusterDeploymentDto()));
+        KClusterDeploymentDto dto = manager.getKClusterDeploymentDto();
+        assertThrows(IllegalArgumentException.class, () -> manager.getNamespaceConfigOption().validate(dto));
     }
 
     @Test

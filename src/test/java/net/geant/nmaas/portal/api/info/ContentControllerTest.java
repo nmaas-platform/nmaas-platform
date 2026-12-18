@@ -35,7 +35,8 @@ class ContentControllerTest {
     @Test
     void shouldThrowAnExceptionWhenContentNotFound() {
         when(repository.findByName(CONTENT.getName())).thenReturn(Optional.empty());
-        assertThrows(ProcessingException.class, () -> contentController.getContent(CONTENT.getName()));
+        String name = CONTENT.getName();
+        assertThrows(ProcessingException.class, () -> contentController.getContent(name));
     }
 
 }

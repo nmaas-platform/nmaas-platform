@@ -40,7 +40,6 @@ class HelmChartUpdateListenerTest {
         ApplicationListUpdatedEvent event = new ApplicationListUpdatedEvent(this, "app", "1.0", DELETED, null);
         listener.trigger(event);
         verify(executor, never()).executeHelmRepoAddCommand(any(), any());
-//        verifyNoInteractions(executor);
     }
 
     @Test

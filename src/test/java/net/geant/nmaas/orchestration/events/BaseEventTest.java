@@ -27,14 +27,16 @@ class BaseEventTest {
 
     @Test
     void shouldThrowWhenAppUpdateConfigurationActionEventCreatedWithNullUserInitiator() {
+        Identifier deploymentId = Identifier.newInstance("123");
         assertThrows(IllegalArgumentException.class,
-                () -> new AppUpdateConfigurationActionEvent(this, Identifier.newInstance("123"), null));
+                () -> new AppUpdateConfigurationActionEvent(this, deploymentId, null));
     }
 
     @Test
     void shouldThrowWhenAppUpdateConfigurationActionEventCreatedWithEmptyUserInitiator() {
+        Identifier deploymentId = Identifier.newInstance("123");
         assertThrows(IllegalArgumentException.class,
-                () -> new AppUpdateConfigurationActionEvent(this, Identifier.newInstance("123"), ""));
+                () -> new AppUpdateConfigurationActionEvent(this, deploymentId, ""));
     }
 
 }

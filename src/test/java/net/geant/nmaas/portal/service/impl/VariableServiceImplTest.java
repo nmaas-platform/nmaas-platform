@@ -91,12 +91,13 @@ class VariableServiceImplTest {
     void shouldRejectDuplicateNameInSameScope() {
         when(variableRepository.existsByNameAndDomainIsNull("proxy.url")).thenReturn(true);
 
-        assertThrows(ObjectAlreadyExistsException.class, () -> variableService.create(VariableDto.builder()
+        VariableDto variable = VariableDto.builder()
                 .name("proxy.url")
                 .value("value")
                 .type(VariableTypeDto.STANDARD)
                 .scope(VariableScopeDto.GLOBAL)
-                .build()));
+                .build();
+        assertThrows(ObjectAlreadyExistsException.class, () -> variableService.create(variable));
     }
 
     @Test
@@ -232,36 +233,39 @@ class VariableServiceImplTest {
                 .build();
         when(variableRepository.findById(1L)).thenReturn(Optional.of(secret));
 
-        assertThrows(ProcessingException.class, () -> variableService.update(1L, VariableDto.builder()
+        VariableDto updated = VariableDto.builder()
                 .id(1L)
                 .name("api.password")
                 .value("whatever")
                 .type(VariableTypeDto.STANDARD)
                 .scope(VariableScopeDto.GLOBAL)
-                .build()));
+                .build();
+        assertThrows(ProcessingException.class, () -> variableService.update(1L, updated));
     }
 
     @Test
     void shouldRejectDomainScopeWithoutDomain() {
-        assertThrows(ProcessingException.class, () -> variableService.create(VariableDto.builder()
+        VariableDto variable = VariableDto.builder()
                 .name("proxy.url")
                 .value("value")
                 .type(VariableTypeDto.STANDARD)
                 .scope(VariableScopeDto.DOMAIN)
-                .build()));
+                .build();
+        assertThrows(ProcessingException.class, () -> variableService.create(variable));
     }
 
     @Test
     void shouldRejectUnknownDomain() {
         when(domainRepository.existsById(99L)).thenReturn(false);
 
-        assertThrows(MissingElementException.class, () -> variableService.create(VariableDto.builder()
+        VariableDto variable = VariableDto.builder()
                 .name("proxy.url")
                 .value("value")
                 .type(VariableTypeDto.STANDARD)
                 .scope(VariableScopeDto.DOMAIN)
                 .domainId(99L)
-                .build()));
+                .build();
+        assertThrows(MissingElementException.class, () -> variableService.create(variable));
     }
 
     @Test

@@ -263,8 +263,9 @@ class ApplicationBaseServiceTest {
 
     @Test
     void shouldNotFindByNameWhenAppNotExists() {
-        when(appBaseRepo.findByName(applicationBase1.getName())).thenReturn(Optional.empty());
-        assertThrows(MissingElementException.class, () -> appBaseService.findByName(applicationBase1.getName()));
+        String name = applicationBase1.getName();
+        when(appBaseRepo.findByName(name)).thenReturn(Optional.empty());
+        assertThrows(MissingElementException.class, () -> appBaseService.findByName(name));
     }
 
 }

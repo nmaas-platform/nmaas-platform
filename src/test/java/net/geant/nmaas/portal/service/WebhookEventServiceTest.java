@@ -82,9 +82,7 @@ class WebhookEventServiceTest {
 
     @Test
     void failedDueToFalseTemplate() {
-        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null, "{\"domain\": \"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_NAME, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");
-        // webhookEvent = new WebhookEvent(2L, "webhook2", "https://example.com/webhook2", WebhookEventType.DOMAIN_ACTION, null, null, null, null);
-        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
+        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null, "{\"domain\": \"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_NAME, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
         assertThrows(IllegalArgumentException.class, () -> {
             webhookEventService.create(webhookEventDto);
         });
@@ -92,18 +90,14 @@ class WebhookEventServiceTest {
 
     @Test
     void failedDueToFalseVariable() {
-        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null, "{\"domain\": {\"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_DESCR, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");
-        // webhookEvent = new WebhookEvent(2L, "webhook2", "https://example.com/webhook2", WebhookEventType.DOMAIN_ACTION, null, null, null, null);
-        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
+        webhookEventDto = new WebhookEventDto(2L, "webhook2", "https://example.com/webhook2", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null, "{\"domain\": {\"id\": $DOMAINVIEW_ID, \"name22\": $DOMAINVIEW_DESCR, \"codename\": $DOMAINVIEW_CODENAME, \"active\": $DOMAINVIEW_ACTIVE}, \"action\": $ACTION, \"type\": $WEBHOOKEVENTTYPE, \"action22\": \"test\"}");        when(webhookEventRepository.save(isA(WebhookEvent.class))).thenReturn(webhookEvent);
         assertThrows(IllegalArgumentException.class, () -> {
             webhookEventService.create(webhookEventDto);
         });
     }
 
     @Test
-    void shouldGetAllWebhookEvents() {
-        // when(encryptionService.decrypt(anyString())).thenAnswer(i -> "xxxxyyyy");
-        when(webhookEventRepository.findAll()).thenReturn(Collections.singletonList(webhookEvent));
+    void shouldGetAllWebhookEvents() {        when(webhookEventRepository.findAll()).thenReturn(Collections.singletonList(webhookEvent));
 
         List<WebhookEventDto> webhooks = webhookEventService.getAllWebhooks();
 
@@ -117,9 +111,7 @@ class WebhookEventServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenWebhookNotFound() {
-        // when(encryptionService.decrypt(anyString())).thenAnswer(i -> "xxxxyyyy");
-        when(webhookEventRepository.findById(999L)).thenReturn(Optional.empty());
+    void shouldThrowExceptionWhenWebhookNotFound() {        when(webhookEventRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class, () -> {
             webhookEventService.getById(999L);
@@ -143,9 +135,9 @@ class WebhookEventServiceTest {
         String template = autoWebhookTemplateService.getDefaultTemplate(eventType);
         assertNotNull(template);
 
-        available.forEach(var -> {
-            assertTrue(Stream.of("$APPDEPLOYMENT_DEPLOYMENTID", "$APPDEPLOYMENT_DEPLOYMENTNAME", "$APPDEPLOYMENT_DOMAIN", "$APPDEPLOYMENT_STATE", "$APPDEPLOYMENT_OWNER", "$APPDEPLOYMENT_APPNAME", "$WEBHOOKEVENTTYPE", "$APPDATA_KEY", "$LOGICAL_DATE").toList().contains(var), () -> "Missing variable " + var + " for " + eventType);
-            assertTrue(template.contains(var), () -> "Variable " + var + " is missing from the template of " + eventType);
+        available.forEach(variable -> {
+            assertTrue(Stream.of("$APPDEPLOYMENT_DEPLOYMENTID", "$APPDEPLOYMENT_DEPLOYMENTNAME", "$APPDEPLOYMENT_DOMAIN", "$APPDEPLOYMENT_STATE", "$APPDEPLOYMENT_OWNER", "$APPDEPLOYMENT_APPNAME", "$WEBHOOKEVENTTYPE", "$APPDATA_KEY", "$LOGICAL_DATE").toList().contains(variable), () -> "Missing variable " + variable + " for " + eventType);
+            assertTrue(template.contains(variable), () -> "Variable " + variable + " is missing from the template of " + eventType);
         });
     }
 
@@ -159,9 +151,9 @@ class WebhookEventServiceTest {
         String template = autoWebhookTemplateService.getDefaultTemplate(eventType);
         assertNotNull(template);
 
-        available.forEach(var -> {
-            assertTrue(Stream.of("$DOMAINVIEW_ID", "$DOMAINVIEW_NAME", "$DOMAINVIEW_CODENAME", "$DOMAINVIEW_ACTIVE", "$DOMAINVIEW_DELETED", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(var), () -> "Missing variable " + var + " for " + eventType);
-            assertTrue(template.contains(var), () -> "Variable " + var + " is missing from the template of " + eventType);
+        available.forEach(variable -> {
+            assertTrue(Stream.of("$DOMAINVIEW_ID", "$DOMAINVIEW_NAME", "$DOMAINVIEW_CODENAME", "$DOMAINVIEW_ACTIVE", "$DOMAINVIEW_DELETED", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(variable), () -> "Missing variable " + variable + " for " + eventType);
+            assertTrue(template.contains(variable), () -> "Variable " + variable + " is missing from the template of " + eventType);
         });
     }
 
@@ -174,9 +166,9 @@ class WebhookEventServiceTest {
         String template = autoWebhookTemplateService.getDefaultTemplate(eventType);
         assertNotNull(template);
 
-        available.forEach(var -> {
-            assertTrue(Stream.of("$DOMAINGROUP_ID", "$DOMAINGROUP_NAME", "$DOMAINGROUP_CODENAME", "$DOMAINGROUP_MANAGERS", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(var), () -> "Missing variable " + var + " for " + eventType);
-            assertTrue(template.contains(var), () -> "Variable " + var + " is missing from the template of " + eventType);
+        available.forEach(variable -> {
+            assertTrue(Stream.of("$DOMAINGROUP_ID", "$DOMAINGROUP_NAME", "$DOMAINGROUP_CODENAME", "$DOMAINGROUP_MANAGERS", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(variable), () -> "Missing variable " + variable + " for " + eventType);
+            assertTrue(template.contains(variable), () -> "Variable " + variable + " is missing from the template of " + eventType);
         });
     }
 
@@ -190,9 +182,9 @@ class WebhookEventServiceTest {
         String template = autoWebhookTemplateService.getDefaultTemplate(eventType);
         assertNotNull(template);
 
-        available.forEach(var -> {
-            assertTrue(Stream.of("$USER", "$DOMAIN_ID", "$DOMAIN_NAME", "$DOMAIN_CODENAME", "$DOMAIN_ACTIVE", "$DOMAIN_DELETED", "$ROLE", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(var), () -> "Missing variable " + var + " for " + eventType);
-            assertTrue(template.contains(var), () -> "Variable " + var + " is missing from the template of " + eventType);
+        available.forEach(variable -> {
+            assertTrue(Stream.of("$USER", "$DOMAIN_ID", "$DOMAIN_NAME", "$DOMAIN_CODENAME", "$DOMAIN_ACTIVE", "$DOMAIN_DELETED", "$ROLE", "$WEBHOOKEVENTTYPE", "$ACTION").toList().contains(variable), () -> "Missing variable " + variable + " for " + eventType);
+            assertTrue(template.contains(variable), () -> "Variable " + variable + " is missing from the template of " + eventType);
         });
     }
 }

@@ -59,15 +59,10 @@ class TemplateServiceTest {
 
     @Test
     void shouldHandleHtmlTemplateStorage() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            templateService.storeHTMLTemplate(null);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            templateService.storeHTMLTemplate(new MockMultipartFile("name", "content".getBytes()));
-        });
-        assertDoesNotThrow(() -> {
-            templateService.storeHTMLTemplate(new MockMultipartFile("name", "name", MailTemplateElements.HTML_TYPE, "<html></html>".getBytes()));
-        });
+        MockMultipartFile fileWithoutName = new MockMultipartFile("name", "content".getBytes());
+        assertThrows(IllegalArgumentException.class, () -> templateService.storeHTMLTemplate(null));
+        assertThrows(IllegalArgumentException.class, () -> templateService.storeHTMLTemplate(fileWithoutName));
+        assertDoesNotThrow(() -> templateService.storeHTMLTemplate(new MockMultipartFile("name", "name", MailTemplateElements.HTML_TYPE, "<html></html>".getBytes())));
     }
 
     @Test

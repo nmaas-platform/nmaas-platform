@@ -13,6 +13,9 @@ import net.geant.nmaas.portal.persistence.repositories.UserApiTokenRepository;
 import net.geant.nmaas.portal.service.impl.security.SecretPasswordService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -50,34 +53,12 @@ class TokenAuthenticationServiceTest {
     @InjectMocks
     private TokenAuthenticationService tokenAuthenticationService;
 
-    @Test
-    void shouldThrowWhenAuthHeaderIsNull() {
+    @ParameterizedTest
+    @ValueSource(strings = {"", "SomeOtherMethod token123"})
+    @NullSource
+    void shouldThrowWhenAuthHeaderIsMissingOrInvalid(String authHeader) {
         // given
-        when(httpRequest.getHeader(AUTH_HEADER)).thenReturn(null);
-
-        // when & then
-        assertThrows(
-                AuthenticationMethodNotSupportedException.class,
-                () -> tokenAuthenticationService.getAuthentication(httpRequest)
-        );
-    }
-
-    @Test
-    void shouldThrowWhenAuthHeaderIsEmpty() {
-        // given
-        when(httpRequest.getHeader(AUTH_HEADER)).thenReturn("");
-
-        // when & then
-        assertThrows(
-                AuthenticationMethodNotSupportedException.class,
-                () -> tokenAuthenticationService.getAuthentication(httpRequest)
-        );
-    }
-
-    @Test
-    void shouldThrowWhenAuthHeaderDoesNotStartWithBearer() {
-        // given
-        when(httpRequest.getHeader(AUTH_HEADER)).thenReturn("SomeOtherMethod token123");
+        when(httpRequest.getHeader(AUTH_HEADER)).thenReturn(authHeader);
 
         // when & then
         assertThrows(

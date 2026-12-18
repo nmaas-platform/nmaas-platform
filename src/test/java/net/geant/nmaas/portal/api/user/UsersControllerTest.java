@@ -213,7 +213,8 @@ class UsersControllerTest {
         UserRequest userRequest = new UserRequest(userList.getFirst().getId(), userList.getFirst().getUsername(), userList.get(0).getPassword());
         userRequest.setEmail("test@nmaas.net");
         userRequest.setFirstname("test");
-        assertThrows(ProcessingException.class, () -> usersController.updateUser(userList.getFirst().getId(), userRequest, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(ProcessingException.class, () -> usersController.updateUser(userId, userRequest, principal));
     }
 
     @Test
@@ -260,9 +261,9 @@ class UsersControllerTest {
 
     @Test
     void shouldNotRemoveUserRoleWithNullRequest() {
-        MissingElementException me = assertThrows(MissingElementException.class, () -> {
-            usersController.removeUserRole(userList.getFirst().getId(), null, principal);
-        });
+        Long userId = userList.getFirst().getId();
+        MissingElementException me = assertThrows(MissingElementException.class, () ->
+                usersController.removeUserRole(userId, null, principal));
 
         assertEquals("userRole is null", me.getMessage());
     }
@@ -271,9 +272,9 @@ class UsersControllerTest {
     void shouldNotRemoveUserRoleWithNullUserRole() {
         UserRoleDto ur = new UserRoleDto();
         ur.setRole(null);
-        MissingElementException me = assertThrows(MissingElementException.class, () -> {
-            usersController.removeUserRole(userList.getFirst().getId(), ur, principal);
-        });
+        Long userId = userList.getFirst().getId();
+        MissingElementException me = assertThrows(MissingElementException.class, () ->
+                usersController.removeUserRole(userId, ur, principal));
 
         assertEquals("Missing role", me.getMessage());
     }
@@ -290,7 +291,8 @@ class UsersControllerTest {
     @Test
     void shouldNotRemoveUserRoleWhenUserRoleIsNull() {
         UserRoleDto userRole = null;
-        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userList.getFirst().getId(), userRole, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userId, userRole, principal));
     }
 
     @Test
@@ -298,7 +300,8 @@ class UsersControllerTest {
         UserRoleDto userRole = new UserRoleDto();
         userRole.setRole(RoleDto.ROLE_OPERATOR);
         when(domainService.getGlobalDomain()).thenReturn(Optional.empty());
-        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userList.getFirst().getId(), userRole, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(MissingElementException.class, () -> usersController.removeUserRole(userId, userRole, principal));
     }
 
     @Test
@@ -390,16 +393,17 @@ class UsersControllerTest {
 
     @Test
     void shouldNotAddUserRoleWithNullRole() {
-        assertThrows(MissingElementException.class, () -> {
-            usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), null, principal);
-        });
+        Long userId = userList.getFirst().getId();
+        assertThrows(MissingElementException.class, () ->
+                usersController.addUserRole(GLOBAL_DOMAIN.getId(), userId, null, principal));
     }
 
     @Test
     void shouldNotAddUserRoleWithNullUserRole() {
         UserRoleDto userRole = new UserRoleDto();
         userRole.setRole(null);
-        assertThrows(MissingElementException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(MissingElementException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userId, userRole, principal));
     }
 
     @Test
@@ -408,7 +412,8 @@ class UsersControllerTest {
         userRole.setDomainId(DOMAIN.getId());
         userRole.setRole(RoleDto.ROLE_OPERATOR);
         when(domainService.findDomain(GLOBAL_DOMAIN.getId())).thenReturn(Optional.of(GLOBAL_DOMAIN));
-        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userId, userRole, principal));
     }
 
     @Test
@@ -417,7 +422,8 @@ class UsersControllerTest {
         userRole.setDomainId(GLOBAL_DOMAIN.getId());
         userRole.setRole(RoleDto.ROLE_DOMAIN_ADMIN);
         when(domainService.findDomain(GLOBAL_DOMAIN.getId())).thenReturn(Optional.of(GLOBAL_DOMAIN));
-        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userId, userRole, principal));
     }
 
     @Test
@@ -425,7 +431,8 @@ class UsersControllerTest {
         UserRoleDto userRole = new UserRoleDto();
         userRole.setDomainId(DOMAIN.getId());
         userRole.setRole(RoleDto.ROLE_SYSTEM_ADMIN);
-        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
+        Long userId = userList.getFirst().getId();
+        assertThrows(ProcessingException.class, () -> usersController.addUserRole(GLOBAL_DOMAIN.getId(), userId, userRole, principal));
     }
 
     @Test
@@ -439,8 +446,9 @@ class UsersControllerTest {
     @Test
     void shouldNotConvertIncorrectStringWhenRemovingUserRole() {
         String userRole = "ROLE_WRONG";
+        Long userId = userList.getFirst().getId();
         assertThrows(MissingElementException.class, () ->
-                usersController.removeUserRole(DOMAIN.getId(), userList.getFirst().getId(), userRole, principal));
+                usersController.removeUserRole(DOMAIN.getId(), userId, userRole, principal));
     }
 
     @Test
