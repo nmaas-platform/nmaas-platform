@@ -521,6 +521,7 @@
     "DEPLOYMENT_PREFIX_INVALID_FORMAT" : "Le préfixe de déploiement ne doit pas commencer par un chiffre.",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Limite de longueur du nom de l'instance d'application",
+    "CHAT_TAB": "Chat IA",
     "CHAT_ENABLED": "Activer l'assistant de chat IA",
     "CHAT_USER_MCP_ENABLED": "Activer les serveurs MCP pour l'assistant de chat IA",
     "CHAT_USER_MCP_SERVERS_LIMIT": "Nombre maximal de serveurs MCP activés par utilisateur",

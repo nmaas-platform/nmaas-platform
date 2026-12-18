@@ -520,6 +520,7 @@
     "DEPLOYMENT_PREFIX_INVALID_FORMAT" : "Prefix instancji nie może zaczynać się od cyfry.",
     "CLUSTER_HEALTH_CHECK" : "Cron sprawdzania połączenia klastrów",
     "APP_INSTANCE_LIMIT": "Limit długości nazwy instancji aplikacji",
+    "CHAT_TAB": "Czat AI",
     "CHAT_ENABLED": "Enable AI chat assistant",
     "CHAT_USER_MCP_ENABLED": "Włącz serwery MCP dla asystenta AI",
     "CHAT_USER_MCP_SERVERS_LIMIT": "Maksymalna liczba włączonych serwerów MCP na użytkownika",

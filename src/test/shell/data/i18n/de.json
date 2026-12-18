@@ -519,6 +519,7 @@
     "DEPLOYMENT_PREFIX_INVALID_FORMAT" : "Der Bereitstellungspräfix darf nicht mit einer Ziffer beginnen.",
     "CLUSTER_HEALTH_CHECK" : "Cluster health check job cron",
     "APP_INSTANCE_LIMIT": "Längenbeschränkung für Anwendungsinstanznamen",
+    "CHAT_TAB": "KI-Chat",
     "CHAT_ENABLED": "KI-Chat-Assistent aktivieren",
     "CHAT_USER_MCP_ENABLED": "MCP-Server für den KI-Chat-Assistenten aktivieren",
     "CHAT_USER_MCP_SERVERS_LIMIT": "Maximale Anzahl aktivierter MCP-Server pro Benutzer",
