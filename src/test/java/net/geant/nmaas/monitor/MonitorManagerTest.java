@@ -118,8 +118,8 @@ class MonitorManagerTest {
     @Test
     void shouldGetMonitorEntries() {
         when(repository.findByServiceName(ServiceType.GITLAB)).thenReturn(Optional.of(monitorEntry));
-        MonitorEntryDto monitorEntryDto = this.monitorManager.getMonitorEntries("GITLAB");
-        assertThat("ServiceType mismatch", monitorEntryDto.getServiceName().equals(ServiceType.GITLAB));
+        MonitorEntryDto result = this.monitorManager.getMonitorEntries("GITLAB");
+        assertThat("ServiceType mismatch", result.getServiceName().equals(ServiceType.GITLAB));
     }
 
     @Test

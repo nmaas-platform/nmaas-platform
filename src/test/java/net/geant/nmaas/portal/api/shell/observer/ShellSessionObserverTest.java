@@ -28,7 +28,7 @@ class ShellSessionObserverTest {
         }
     }
 
-    @Disabled
+    @Disabled("Requires a live shell session observable; the timeout-based emitter verification is flaky in CI")
     @Test
     void testObserver() throws IOException {
         GenericShellSessionObservable observable = new EchoShellSessionObservable("someId");

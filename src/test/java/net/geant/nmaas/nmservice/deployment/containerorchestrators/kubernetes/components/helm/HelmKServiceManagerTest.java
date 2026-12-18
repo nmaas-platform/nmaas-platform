@@ -140,7 +140,7 @@ class HelmKServiceManagerTest {
                 eq(null)
         );
         assertThat(argumentsArg.getValue()).isNotEmpty();
-        assertThat(argumentsArg.getValue().size()).isEqualTo(11);
+        assertThat(argumentsArg.getValue()).hasSize(11);
     }
 
     @Test
@@ -190,7 +190,7 @@ class HelmKServiceManagerTest {
         );
         // the complete set of install arguments must be persisted for later helm upgrade
         assertThat(persistedArg.getValue()).isEqualTo(installArg.getValue());
-        assertThat(persistedArg.getValue().size()).isEqualTo(11);
+        assertThat(persistedArg.getValue()).hasSize(11);
     }
 
     @Test
@@ -199,7 +199,7 @@ class HelmKServiceManagerTest {
         allAccessMethods.add(ServiceAccessMethod.builder().type(ServiceAccessMethodType.EXTERNAL).enabled(true).build());
         allAccessMethods.add(ServiceAccessMethod.builder().type(ServiceAccessMethodType.EXTERNAL).enabled(false).build());
         allAccessMethods.add(new ServiceAccessMethod(ServiceAccessMethodType.EXTERNAL, "web-service", null, "Web", null));
-        assertThat(HelmKServiceManager.serviceExternalAccessMethods(allAccessMethods).size()).isEqualTo(2);
+        assertThat(HelmKServiceManager.serviceExternalAccessMethods(allAccessMethods)).hasSize(2);
     }
 
     @Test

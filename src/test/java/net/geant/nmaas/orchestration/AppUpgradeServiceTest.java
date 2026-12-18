@@ -127,9 +127,9 @@ class AppUpgradeServiceTest {
         ArgumentCaptor<NotificationEvent> notificationEventArgumentCaptor = ArgumentCaptor.forClass(NotificationEvent.class);
         verify(applicationEventPublisher, times(1)).publishEvent(notificationEventArgumentCaptor.capture());
         NotificationEvent result = notificationEventArgumentCaptor.getValue();
-        assertThat(result.getMailAttributes().getOtherAttributes().get("appName")).isEqualTo(APPLICATION1.getName());
-        assertThat(result.getMailAttributes().getOtherAttributes().get("appVersion")).isEqualTo(APPLICATION1.getVersion());
-        assertThat(result.getMailAttributes().getOtherAttributes().get("appVersionNew")).isEqualTo("appversion3");
+        assertThat(result.getMailAttributes().getOtherAttributes()).containsEntry("appName", APPLICATION1.getName());
+        assertThat(result.getMailAttributes().getOtherAttributes()).containsEntry("appVersion", APPLICATION1.getVersion());
+        assertThat(result.getMailAttributes().getOtherAttributes()).containsEntry("appVersionNew", "appversion3");
     }
 
     @SuppressWarnings("unchecked")
@@ -159,10 +159,10 @@ class AppUpgradeServiceTest {
         ArgumentCaptor<NotificationEvent> notificationEventArgumentCaptor = ArgumentCaptor.forClass(NotificationEvent.class);
         verify(applicationEventPublisher, times(1)).publishEvent(notificationEventArgumentCaptor.capture());
         NotificationEvent result = notificationEventArgumentCaptor.getValue();
-        assertThat(result.getMailAttributes().getOtherAttributes().get("summaryInternal")).isEqualTo(1);
-        assertThat(result.getMailAttributes().getOtherAttributes().get("upgradesExist")).isEqualTo(Boolean.TRUE);
+        assertThat(result.getMailAttributes().getOtherAttributes()).containsEntry("summaryInternal", 1);
+        assertThat(result.getMailAttributes().getOtherAttributes()).containsEntry("upgradesExist", Boolean.TRUE);
         List<Map> appUpgradesFromEmail = (List<Map>) result.getMailAttributes().getOtherAttributes().get("appUpgrades");
-        assertThat(appUpgradesFromEmail.size()).isEqualTo(2);
+        assertThat(appUpgradesFromEmail).hasSize(2);
         assertThat(appUpgradesFromEmail.get(0)).containsEntry("appVersion", APPLICATION1.getVersion());
         assertThat(appUpgradesFromEmail.get(1)).containsEntry("appVersion", APPLICATION2.getVersion());
     }
