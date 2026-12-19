@@ -205,36 +205,40 @@ class KubernetesManagerTest {
 
     @Test
     void shouldVerifyDeploymentWithEmptyAppDeploymentSpec() {
+        AppDeployment appDeployment = new AppDeployment();
         ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
-            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), null));
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, appDeployment, null));
         assertTrue(thrown.getMessage().contains("App deployment spec cannot be null"));
     }
 
     @Test
     void shouldVerifyDeploymentWithNotSupportedEnv() {
+        AppDeployment appDeployment = new AppDeployment();
         AppDeploymentSpec spec = AppDeploymentSpec.builder().supportedDeploymentEnvironments(Collections.emptyList()).build();
         ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
-            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec));
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, appDeployment, spec));
         assertTrue(thrown.getMessage().contains("Service deployment not possible with currently used container orchestrator"));
     }
 
     @Test
     void shouldVerifyDeploymentWithNoKubernetesTemplate() {
+        AppDeployment appDeployment = new AppDeployment();
         AppDeploymentSpec spec = AppDeploymentSpec.builder().supportedDeploymentEnvironments(Collections.singletonList(AppDeploymentEnv.KUBERNETES)).build();
         ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
-            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec));
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, appDeployment, spec));
         assertTrue(thrown.getMessage().contains("Kubernetes template cannot be null"));
     }
 
     @Test
     void shouldVerifyDeploymentWithNoServiceAccessMethods() {
+        AppDeployment appDeployment = new AppDeployment();
         AppDeploymentSpec spec = AppDeploymentSpec.builder()
                 .supportedDeploymentEnvironments(Collections.singletonList(AppDeploymentEnv.KUBERNETES))
                 .kubernetesTemplate(new KubernetesTemplate())
                 .storageVolumes(Set.of(new AppStorageVolume(ServiceStorageVolumeType.MAIN, 2, null)))
                 .build();
         ServiceRequestVerificationException thrown = assertThrows(ServiceRequestVerificationException.class,
-            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, new AppDeployment(), spec));
+            () -> manager.verifyDeploymentEnvironmentSupportAndBuildNmServiceInfo(DEPLOYMENT_ID, appDeployment, spec));
         assertTrue(thrown.getMessage().contains("Service access methods cannot be null"));
     }
 
@@ -297,30 +301,40 @@ class KubernetesManagerTest {
         assertTrue(accessMethod.isPresent());
         assertEquals("valid", accessMethod.get().getCondition());
         assertTrue(accessMethod.get().isEnabled());
-        assertNotNull(serviceInfo.getValue().getAdditionalParameters());
-        assertEquals(21, serviceInfo.getValue().getAdditionalParameters().size());
-        assertEquals("customvalue1", serviceInfo.getValue().getAdditionalParameters().get("customkey1"));
-        assertEquals("customvalue2", serviceInfo.getValue().getAdditionalParameters().get("customkey2"));
-        assertEquals(serviceInfo.getValue().getAdditionalParameters().get("customkey3"), serviceInfo.getValue().getAdditionalParameters().get("customkey5"));
-        assertEquals(4, serviceInfo.getValue().getAdditionalParameters().get("customkey3").length());
-        assertEquals(49, serviceInfo.getValue().getAdditionalParameters().get("customkey4").length());
-        assertTrue(serviceInfo.getValue().getAdditionalParameters().get("customkey4").matches("beginning-(.*)-ending"));
-        assertEquals("hostname", serviceInfo.getValue().getAdditionalParameters().get("smtpHostname"));
-        assertEquals("5", serviceInfo.getValue().getAdditionalParameters().get("smtpPort"));
-        assertEquals("host:port", serviceInfo.getValue().getAdditionalParameters().get("smtpHostnameWithPort"));
-        assertEquals("username", serviceInfo.getValue().getAdditionalParameters().get("smtpUsername"));
-        assertEquals("password", serviceInfo.getValue().getAdditionalParameters().get("smtpPassword"));
-        assertEquals("@fromdomain", serviceInfo.getValue().getAdditionalParameters().get("smtpFromDefaultDomain"));
-        assertEquals("domain", serviceInfo.getValue().getAdditionalParameters().get("domainCodeName"));
-        assertEquals("extBaseUrl", serviceInfo.getValue().getAdditionalParameters().get("baseUrl"));
-        assertEquals("descriptiveDeploymentId", serviceInfo.getValue().getAdditionalParameters().get("releaseName"));
-        assertEquals("appInstanceName", serviceInfo.getValue().getAdditionalParameters().get("appInstanceName"));
-        assertNotNull(serviceInfo.getValue().getAdditionalParameters().get("RANDOM_STRING_4"));
-        assertNotNull(serviceInfo.getValue().getAdditionalParameters().get("RANDOM_STRING_32"));
-        assertEquals(10, serviceInfo.getValue().getAdditionalParameters().get("customkey6").length());
-        assertEquals(8, serviceInfo.getValue().getAdditionalParameters().get("customkey7").length());
-        assertTrue(serviceInfo.getValue().getAdditionalParameters().get("customkey6").matches("[0-9a-f]+"));
-        assertTrue(serviceInfo.getValue().getAdditionalParameters().get("customkey7").matches("\\d+"));
+        assertResolvedAdditionalParameters(serviceInfo.getValue().getAdditionalParameters());
+    }
+
+    /**
+     * Verifies the additional parameters produced for the deployment spec built
+     * with {@link #getStringStringMap()} and {@link #getParameterTypeStringMap()}:
+     * literal values are passed through, placeholders are resolved to random
+     * strings/numbers, and deploy parameters are mapped to their parameter types.
+     */
+    private void assertResolvedAdditionalParameters(Map<String, String> additionalParameters) {
+        assertNotNull(additionalParameters);
+        assertEquals(21, additionalParameters.size());
+        assertEquals("customvalue1", additionalParameters.get("customkey1"));
+        assertEquals("customvalue2", additionalParameters.get("customkey2"));
+        assertEquals(additionalParameters.get("customkey3"), additionalParameters.get("customkey5"));
+        assertEquals(4, additionalParameters.get("customkey3").length());
+        assertEquals(49, additionalParameters.get("customkey4").length());
+        assertTrue(additionalParameters.get("customkey4").matches("beginning-(.*)-ending"));
+        assertEquals("hostname", additionalParameters.get("smtpHostname"));
+        assertEquals("5", additionalParameters.get("smtpPort"));
+        assertEquals("host:port", additionalParameters.get("smtpHostnameWithPort"));
+        assertEquals("username", additionalParameters.get("smtpUsername"));
+        assertEquals("password", additionalParameters.get("smtpPassword"));
+        assertEquals("@fromdomain", additionalParameters.get("smtpFromDefaultDomain"));
+        assertEquals("domain", additionalParameters.get("domainCodeName"));
+        assertEquals("extBaseUrl", additionalParameters.get("baseUrl"));
+        assertEquals("descriptiveDeploymentId", additionalParameters.get("releaseName"));
+        assertEquals("appInstanceName", additionalParameters.get("appInstanceName"));
+        assertNotNull(additionalParameters.get("RANDOM_STRING_4"));
+        assertNotNull(additionalParameters.get("RANDOM_STRING_32"));
+        assertEquals(10, additionalParameters.get("customkey6").length());
+        assertEquals(8, additionalParameters.get("customkey7").length());
+        assertTrue(additionalParameters.get("customkey6").matches("[0-9a-f]+"));
+        assertTrue(additionalParameters.get("customkey7").matches("\\d+"));
     }
 
     @Test

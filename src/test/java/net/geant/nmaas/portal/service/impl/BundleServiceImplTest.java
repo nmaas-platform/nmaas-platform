@@ -88,7 +88,8 @@ class BundleServiceImplTest {
     void shouldThrowWhenApplicationDoesNotExist() {
         when(applicationBaseRepository.findAllById(any())).thenReturn(List.of(app1));
 
-        assertThatThrownBy(() -> bundleService.create(request("Test Bundle", "test-bundle", Set.of(1L, 99L))))
+        BundleBasicDto bundleRequest = request("Test Bundle", "test-bundle", Set.of(1L, 99L));
+        assertThatThrownBy(() -> bundleService.create(bundleRequest))
                 .isInstanceOf(InvalidBundleException.class)
                 .hasMessage("Some applications do not exist");
 
@@ -99,7 +100,8 @@ class BundleServiceImplTest {
     void shouldThrowWhenBundleHasFewerThanTwoApplications() {
         when(applicationBaseRepository.findAllById(any())).thenReturn(List.of(app1));
 
-        assertThatThrownBy(() -> bundleService.create(request("Test Bundle", "test-bundle", Set.of(1L))))
+        BundleBasicDto bundleRequest = request("Test Bundle", "test-bundle", Set.of(1L));
+        assertThatThrownBy(() -> bundleService.create(bundleRequest))
                 .isInstanceOf(InvalidBundleException.class)
                 .hasMessage("Bundle must contain at least 2 applications");
 
@@ -110,7 +112,8 @@ class BundleServiceImplTest {
     void shouldThrowWhenBundleHasNoApplications() {
         when(applicationBaseRepository.findAllById(any())).thenReturn(List.of());
 
-        assertThatThrownBy(() -> bundleService.create(request("Test Bundle", "test-bundle", Set.of())))
+        BundleBasicDto bundleRequest = request("Test Bundle", "test-bundle", Set.of());
+        assertThatThrownBy(() -> bundleService.create(bundleRequest))
                 .isInstanceOf(InvalidBundleException.class)
                 .hasMessage("Bundle must contain at least 2 applications");
 
@@ -161,7 +164,8 @@ class BundleServiceImplTest {
     void shouldThrowWhenUpdatedBundleDoesNotExist() {
         when(bundleRepository.findById(10L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> bundleService.update(10L, request("New Name", "new-bundle", Set.of(1L, 2L))))
+        BundleBasicDto bundleRequest = request("New Name", "new-bundle", Set.of(1L, 2L));
+        assertThatThrownBy(() -> bundleService.update(10L, bundleRequest))
                 .isInstanceOf(BundleNotFoundException.class)
                 .hasMessage("Bundle with id 10 not found");
 
@@ -173,7 +177,8 @@ class BundleServiceImplTest {
         when(bundleRepository.findById(10L)).thenReturn(Optional.of(bundle(10L, "Old Name", "old-bundle")));
         when(bundleRepository.existsByCodenameAndIdNot("taken-bundle", 10L)).thenReturn(true);
 
-        assertThatThrownBy(() -> bundleService.update(10L, request("New Name", "taken-bundle", Set.of(1L, 2L))))
+        BundleBasicDto bundleRequest = request("New Name", "taken-bundle", Set.of(1L, 2L));
+        assertThatThrownBy(() -> bundleService.update(10L, bundleRequest))
                 .isInstanceOf(InvalidBundleException.class)
                 .hasMessage("Bundle with codeName 'taken-bundle' already exists");
 
@@ -186,7 +191,8 @@ class BundleServiceImplTest {
         when(bundleRepository.existsByCodenameAndIdNot("new-bundle", 10L)).thenReturn(false);
         when(applicationBaseRepository.findAllById(any())).thenReturn(List.of(app1));
 
-        assertThatThrownBy(() -> bundleService.update(10L, request("New Name", "new-bundle", Set.of(1L, 99L))))
+        BundleBasicDto bundleRequest = request("New Name", "new-bundle", Set.of(1L, 99L));
+        assertThatThrownBy(() -> bundleService.update(10L, bundleRequest))
                 .isInstanceOf(InvalidBundleException.class)
                 .hasMessage("Some applications do not exist");
 
@@ -303,9 +309,10 @@ class BundleServiceImplTest {
         when(bundleRepository.existsByCodenameAndIdNot("bundle", 10L)).thenReturn(false);
         when(applicationBaseRepository.findAllById(any())).thenReturn(List.of(app1, app2));
 
-        assertThatThrownBy(() -> bundleService.update(10L, request("Bundle", "bundle", Set.of(1L, 2L),
+        BundleBasicDto bundleRequest = request("Bundle", "bundle", Set.of(1L, 2L),
                 description("en", "first brief", "first full description"),
-                description("en", "second brief", "second full description"))))
+                description("en", "second brief", "second full description"));
+        assertThatThrownBy(() -> bundleService.update(10L, bundleRequest))
                 .isInstanceOf(InvalidBundleException.class)
                 .hasMessage("Duplicate description language: en");
 

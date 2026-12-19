@@ -7,6 +7,8 @@ import net.geant.nmaas.portal.service.ApplicationInstanceService;
 import net.geant.nmaas.portal.service.ApplicationService;
 import net.geant.nmaas.portal.service.UserService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -18,6 +20,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -70,39 +76,24 @@ class ApplicationControllerWebMvcTest {
     @MockitoBean
     private ApplicationInstanceService applicationInstanceService;
 
-    @Test
-    @WithMockUser(username = "admin", roles = {"SYSTEM_ADMIN"})
-    void shouldAllowSystemAdminToGetApplicationByNameAndVersion() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"SYSTEM_ADMIN", "TOOL_MANAGER", "GROUP_MANAGER"})
+    void shouldAllowPrivilegedUserToGetApplicationByNameAndVersion(String role) throws Exception {
         mockApplicationFound();
 
-        mvc.perform(get(URL).accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.applicationBase.name").value("my-app"));
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(new UsernamePasswordAuthenticationToken(role.toLowerCase(), "n/a",
+                AuthorityUtils.createAuthorityList("ROLE_" + role)));
+        SecurityContextHolder.setContext(context);
+        try {
+            mvc.perform(get(URL).accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.applicationBase.name").value("my-app"));
 
-        verify(applicationService).findApplication("my-app", "1.0.0");
-    }
-
-    @Test
-    @WithMockUser(username = "toolmanager", roles = {"TOOL_MANAGER"})
-    void shouldAllowToolManagerToGetApplicationByNameAndVersion() throws Exception {
-        mockApplicationFound();
-
-        mvc.perform(get(URL).accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk());
-
-        verify(applicationService).findApplication("my-app", "1.0.0");
-    }
-
-    @Test
-    @WithMockUser(username = "groupmanager", roles = {"GROUP_MANAGER"})
-    void shouldAllowGroupManagerToGetApplicationByNameAndVersion() throws Exception {
-        mockApplicationFound();
-
-        mvc.perform(get(URL).accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.applicationBase.name").value("my-app"));
-
-        verify(applicationService).findApplication("my-app", "1.0.0");
+            verify(applicationService).findApplication("my-app", "1.0.0");
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test

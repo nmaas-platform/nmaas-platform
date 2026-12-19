@@ -291,8 +291,9 @@ class BulkApplicationServiceImplTest {
     void handleBulkDeploymentShouldThrowWhenApplicationDoesNotExist() {
         when(applicationBaseService.exists(TEST_APP_NAME)).thenReturn(false);
 
+        UserInfoDto user = testUser();
         assertThrows(IllegalArgumentException.class, () ->
-                bulkApplicationService.handleBulkDeployment(TEST_APP_NAME, List.of(), testUser(), 1));
+                bulkApplicationService.handleBulkDeployment(TEST_APP_NAME, List.of(), user, 1));
     }
 
     @Test

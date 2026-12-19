@@ -89,11 +89,12 @@ class ApplicationControllerTest {
         ApplicationStateChangeRequest request = new ApplicationStateChangeRequest(ApplicationStateDto.DELETED,
                 "",
                 false);
+        Principal adminPrincipal = principal("admin");
         ProcessingException ex = assertThrows(ProcessingException.class,
                 () -> controller.changeApplicationState(
                         appId,
                         request,
-                        principal("admin")
+                        adminPrincipal
                 ));
 
         assertEquals("Can't set state to DELETED. There is still 1 running instances of this version.",
