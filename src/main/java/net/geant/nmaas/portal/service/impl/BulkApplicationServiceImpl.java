@@ -10,7 +10,6 @@ import net.geant.nmaas.api.dto.applications.AppConfigurationDto;
 import net.geant.nmaas.api.dto.bulks.BulkAppDetailsDto;
 import net.geant.nmaas.api.dto.bulks.BulkDeploymentBaseDto;
 import net.geant.nmaas.api.dto.bulks.BulkDeploymentDto;
-import net.geant.nmaas.api.dto.bulks.BulkDeploymentEntryDto;
 import net.geant.nmaas.api.dto.bulks.BulkDeploymentStateDto;
 import net.geant.nmaas.api.dto.bulks.BulkQueueDto;
 import net.geant.nmaas.api.dto.users.UserInfoDto;
@@ -287,7 +286,7 @@ public class BulkApplicationServiceImpl implements BulkApplicationService {
                     bulkDeploymentEntryRepository.save(bulkDeploymentEntry);
                     return new AppAutoDeploymentReviewEvent(this);
                 case APPLICATION_CONFIGURATION_FAILED, APPLICATION_DEPLOYMENT_FAILED,
-                        APPLICATION_DEPLOYMENT_VERIFICATION_FAILED:
+                     APPLICATION_DEPLOYMENT_VERIFICATION_FAILED:
                     bulkDeploymentEntry.setState(BulkDeploymentState.FAILED);
                     bulkDeploymentEntryRepository.save(bulkDeploymentEntry);
                     return new AppAutoDeploymentReviewEvent(this);
@@ -374,11 +373,6 @@ public class BulkApplicationServiceImpl implements BulkApplicationService {
         }
     }
 
-    private String findAppDetail(BulkDeploymentEntryDto app, String key) {
-        return Optional.ofNullable(app.getDetails().get(key))
-                .orElseThrow(() -> new ObjectNotFoundException(key + " not found"));
-    }
-
     private String findAppDetail(BulkDeploymentEntry app, String key) {
         return Optional.ofNullable(app.getDetails().get(key))
                 .orElseThrow(() -> new ObjectNotFoundException(key + " not found"));
@@ -460,7 +454,7 @@ public class BulkApplicationServiceImpl implements BulkApplicationService {
                     bulkDeploymentEntryRepository.save(entry);
                     break;
                 case APPLICATION_CONFIGURATION_FAILED, APPLICATION_DEPLOYMENT_FAILED,
-                        APPLICATION_DEPLOYMENT_VERIFICATION_FAILED, INTERNAL_ERROR:
+                     APPLICATION_DEPLOYMENT_VERIFICATION_FAILED, INTERNAL_ERROR:
                     entry.setState(BulkDeploymentState.FAILED);
                     bulkDeploymentEntryRepository.save(entry);
                     break;
@@ -598,9 +592,9 @@ public class BulkApplicationServiceImpl implements BulkApplicationService {
             }
         });
 
-        result.forEach(x -> {
-            log.debug("Deployment entry details: {} {} {} {} {} {} {}", x.getAppName(), x.getAppVersion(), x.getAppInstanceName(), x.getUserName(), x.getDomainCodeName(), x.getParameters(), x.getAccessMethod());
-        });
+        result.forEach(x ->
+                log.debug("Deployment entry details: {} {} {} {} {} {} {}", x.getAppName(), x.getAppVersion(), x.getAppInstanceName(), x.getUserName(), x.getDomainCodeName(), x.getParameters(), x.getAccessMethod())
+        );
 
         return result;
     }
