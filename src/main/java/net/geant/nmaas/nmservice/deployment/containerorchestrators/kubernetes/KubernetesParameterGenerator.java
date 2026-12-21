@@ -1,6 +1,5 @@
 package net.geant.nmaas.nmservice.deployment.containerorchestrators.kubernetes;
 
-import lombok.RequiredArgsConstructor;
 import net.geant.nmaas.portal.service.VariableReference;
 import org.apache.commons.lang3.RandomStringUtils;
 
@@ -8,8 +7,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
-@RequiredArgsConstructor
 class KubernetesParameterGenerator {
+
+    private KubernetesParameterGenerator() {
+    }
 
     private static final String HEXADECIMAL_PATTERN = "1234567890abcdef";
     private static final String RANDOM_ARGUMENT_EXPRESSION_PREFIX = "RANDOM_";
