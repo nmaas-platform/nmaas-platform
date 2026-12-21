@@ -55,7 +55,7 @@ class DomainActionJobTest {
     private final ModelMapper mapper = new ModelMapper();
     private final JsonMapper jsonMapper = new JsonMapper();
 
-    private final WebhookHistoryService webhookHistoryService = new WebhookHistoryServiceImpl(webhookHistoryRepository, domainRepository, mapper, jsonMapper,fixedClock);
+    private final WebhookHistoryService webhookHistoryService = new WebhookHistoryServiceImpl(webhookHistoryRepository, domainRepository, mapper, jsonMapper, fixedClock, webhookEventService, restClient);
 
     @Test
     void shouldExecuteSampleJob() throws GeneralSecurityException {

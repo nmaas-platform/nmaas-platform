@@ -52,7 +52,7 @@ class DomainGroupActionJobTest {
             ZoneId.of("Europe/Warsaw")
     );
 
-    private final WebhookHistoryService webhookHistoryService = new WebhookHistoryServiceImpl(webhookHistoryRepository, domainRepository, mapper, jsonMapper,fixedClock);
+    private final WebhookHistoryService webhookHistoryService = new WebhookHistoryServiceImpl(webhookHistoryRepository, domainRepository, mapper, jsonMapper, fixedClock, webhookEventService, restClient);
 
     @Test
     void shouldExecuteSampleJob() throws GeneralSecurityException {

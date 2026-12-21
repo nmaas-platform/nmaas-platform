@@ -7,6 +7,7 @@ public class WebServiceCommunicationException extends RuntimeException {
 
     private int responseStatus;
     private String responseBody;
+    private Long webhookHistoryId;
 
     public WebServiceCommunicationException(String message) {
         super(message);
@@ -16,6 +17,15 @@ public class WebServiceCommunicationException extends RuntimeException {
         super(message);
         this.responseStatus = responseStatus;
         this.responseBody = responseBody;
+    }
+
+    public WebServiceCommunicationException(String message, Integer responseStatus, String responseBody, Long webhookHistoryId) {
+        super(message);
+        if (responseStatus != null) {
+            this.responseStatus = responseStatus;
+        }
+        this.responseBody = responseBody;
+        this.webhookHistoryId = webhookHistoryId;
     }
 
 }

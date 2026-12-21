@@ -21,6 +21,14 @@ public interface WebhookHistoryService {
 
     WebhookHistoryDto getById(Long id);
 
+    /**
+     * Re-attempts delivery of the webhook call recorded in the given history entry.
+     * The stored request body is re-sent to the webhook's current target URL with
+     * its current authentication settings, and the outcome is recorded as a new
+     * history entry.
+     */
+    WebhookHistoryDto retry(Long historyId);
+
     List<WebhookHistoryDto> search(
             Long webhookEventId,
             WebhookEventType eventType,
