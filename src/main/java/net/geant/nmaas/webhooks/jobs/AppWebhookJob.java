@@ -10,6 +10,7 @@ import net.geant.nmaas.portal.service.AutoWebhookTemplateService;
 import net.geant.nmaas.portal.service.WebhookHistoryService;
 import net.geant.nmaas.portal.service.impl.WebhookEventService;
 import org.modelmapper.ModelMapper;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.client.RestClient;
 
 public abstract class AppWebhookJob extends WebhookJob {
@@ -17,8 +18,8 @@ public abstract class AppWebhookJob extends WebhookJob {
     private final AppDeploymentRepositoryManager appDeploymentRepositoryManager;
     private final KubernetesRepositoryManager serviceInfoRepositoryManager;
 
-    protected AppWebhookJob(RestClient restClient, WebhookEventService webhookEventService, ModelMapper modelMapper, AppDeploymentRepositoryManager appDeploymentRepositoryManager, KubernetesRepositoryManager serviceInfoRepositoryManager, WebhookHistoryService webhookHistoryService, AutoWebhookTemplateService templateService) {
-        super(restClient, webhookEventService, modelMapper, webhookHistoryService, templateService);
+    protected AppWebhookJob(RestClient restClient, WebhookEventService webhookEventService, ModelMapper modelMapper, AppDeploymentRepositoryManager appDeploymentRepositoryManager, KubernetesRepositoryManager serviceInfoRepositoryManager, WebhookHistoryService webhookHistoryService, AutoWebhookTemplateService templateService, ApplicationEventPublisher eventPublisher) {
+        super(restClient, webhookEventService, modelMapper, webhookHistoryService, templateService, eventPublisher);
         this.appDeploymentRepositoryManager = appDeploymentRepositoryManager;
         this.serviceInfoRepositoryManager = serviceInfoRepositoryManager;
     }

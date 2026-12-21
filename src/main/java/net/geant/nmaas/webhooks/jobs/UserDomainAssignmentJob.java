@@ -22,6 +22,7 @@ import org.quartz.JobDataMap;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -35,8 +36,8 @@ public class UserDomainAssignmentJob extends WebhookJob {
     private final UserService userService;
 
     @Autowired
-    public UserDomainAssignmentJob(RestClient restClient, WebhookEventService webhookEventService, ModelMapper modelMapper, WebhookHistoryService webhookHistoryService, DomainService domainService, UserService userService, AutoWebhookTemplateService templateService) {
-        super(restClient, webhookEventService, modelMapper, webhookHistoryService, templateService);
+    public UserDomainAssignmentJob(RestClient restClient, WebhookEventService webhookEventService, ModelMapper modelMapper, WebhookHistoryService webhookHistoryService, DomainService domainService, UserService userService, AutoWebhookTemplateService templateService, ApplicationEventPublisher eventPublisher) {
+        super(restClient, webhookEventService, modelMapper, webhookHistoryService, templateService, eventPublisher);
         this.domainService = domainService;
         this.userService = userService;
     }

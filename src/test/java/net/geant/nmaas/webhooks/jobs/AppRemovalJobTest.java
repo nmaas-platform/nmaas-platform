@@ -22,6 +22,7 @@ import org.quartz.JobDataMap;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -47,6 +48,7 @@ class AppRemovalJobTest {
     private final KubernetesRepositoryManager kubernetesRepositoryManager = mock(KubernetesRepositoryManager.class);
     private final WebhookHistoryRepository webhookHistoryRepository = mock(WebhookHistoryRepository.class);
     private final AutoWebhookTemplateService templateService = mock(AutoWebhookTemplateService.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private final ModelMapper mapper = new ModelMapper();
     private final JsonMapper jsonMapper = new JsonMapper();
@@ -74,7 +76,7 @@ class AppRemovalJobTest {
         when(kubernetesRepositoryManager.loadService(Identifier.newInstance("id"))).thenReturn(
                 new KubernetesNmServiceInfo());
 
-        AppRemovalJob job = new AppRemovalJob(restClient, webhookEventService, mapper, appDeploymentRepositoryManager, kubernetesRepositoryManager, webhookHistoryService, templateService);
+        AppRemovalJob job = new AppRemovalJob(restClient, webhookEventService, mapper, appDeploymentRepositoryManager, kubernetesRepositoryManager, webhookHistoryService, templateService, eventPublisher);
         assertThrows(JobExecutionException.class, () -> job.execute(jobExecutionContext));
 
         ArgumentCaptor<WebhookHistory> webhookHistoryCaptor = ArgumentCaptor.forClass(WebhookHistory.class);

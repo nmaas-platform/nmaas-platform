@@ -122,6 +122,14 @@ public class NotificationManager {
                 mailAttributes.setAddresses(users);
             }
         }
+        if (mailAttributes.getMailType().equals(MailType.WEBHOOK_EXECUTION_FAILED)) {
+            // Notify only the webhook creator
+            String creatorUsername = (String) mailAttributes.getOtherAttributes().get("creatorUsername");
+            if (creatorUsername != null) {
+                userService.findByUsername(creatorUsername)
+                        .ifPresent(user -> mailAttributes.setAddresses(List.of(modelMapper.map(user, UserDto.class))));
+            }
+        }
         if (mailAttributes.getMailType().equals(MailType.EXTERNAL_SERVICE_HEALTH_CHECK)) {
             mailAttributes.setAddresses(userService.findUsersWithRoleSystemAdminAndOperator());
         }

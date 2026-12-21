@@ -20,6 +20,7 @@ import org.quartz.JobDataMap;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -45,6 +46,7 @@ class DomainActionJobTest {
     private final DomainService domainService = mock(DomainService.class);
     private final WebhookHistoryRepository webhookHistoryRepository = mock(WebhookHistoryRepository.class);
     private final AutoWebhookTemplateService templateService = new AutoWebhookTemplateService();
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     Clock fixedClock = Clock.fixed(
             Instant.parse("2026-07-15T10:00:00Z"),
             ZoneId.of("Europe/Warsaw")
@@ -69,12 +71,12 @@ class DomainActionJobTest {
         when(jobDetail.getJobDataMap()).thenReturn(dataMap);
         JobExecutionContext jobExecutionContext = mock(JobExecutionContext.class);
         when(jobExecutionContext.getJobDetail()).thenReturn(jobDetail);
-        when(webhookEventService.getById(10L)).thenReturn(
-                new WebhookEventDto(10L, "webhook-name", "https://example.webhook-url.pl", WebhookEventTypeDto.DOMAIN_ACTION, null, null, null,
-                        "{\"action\": $ACTION, \"event\": $WEBHOOKEVENTTYPE}"));
+        WebhookEventDto webhookDto = new WebhookEventDto(10L, "webhook-name", "https://example.webhook-url.pl", WebhookEventTypeDto.DOMAIN_ACTION);
+        webhookDto.setTemplate("{\"action\": $ACTION, \"event\": $WEBHOOKEVENTTYPE}");
+        when(webhookEventService.getById(10L)).thenReturn(webhookDto);
         when(domainService.findDomain(1L)).thenReturn(Optional.of(new Domain("name", "codename")));
 
-        DomainActionJob job = new DomainActionJob(restClient, webhookEventService, mapper, webhookHistoryService, templateService);
+        DomainActionJob job = new DomainActionJob(restClient, webhookEventService, mapper, webhookHistoryService, templateService, eventPublisher);
         assertThrows(JobExecutionException.class, () -> job.execute(jobExecutionContext));
 
         ArgumentCaptor<WebhookHistory> webhookHistoryCaptor = ArgumentCaptor.forClass(WebhookHistory.class);
