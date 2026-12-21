@@ -286,14 +286,12 @@ public class BulkApplicationServiceImpl implements BulkApplicationService {
                     bulkDeploymentEntry.setState(BulkDeploymentState.COMPLETED);
                     bulkDeploymentEntryRepository.save(bulkDeploymentEntry);
                     return new AppAutoDeploymentReviewEvent(this);
-                case APPLICATION_CONFIGURATION_FAILED:
-                case APPLICATION_DEPLOYMENT_FAILED:
-                case APPLICATION_DEPLOYMENT_VERIFICATION_FAILED:
+                case APPLICATION_CONFIGURATION_FAILED, APPLICATION_DEPLOYMENT_FAILED,
+                        APPLICATION_DEPLOYMENT_VERIFICATION_FAILED:
                     bulkDeploymentEntry.setState(BulkDeploymentState.FAILED);
                     bulkDeploymentEntryRepository.save(bulkDeploymentEntry);
                     return new AppAutoDeploymentReviewEvent(this);
-                case APPLICATION_REMOVED:
-                case FAILED_APPLICATION_REMOVED:
+                case APPLICATION_REMOVED, FAILED_APPLICATION_REMOVED:
                     bulkDeploymentEntry.setState(BulkDeploymentState.REMOVED);
                     bulkDeploymentEntryRepository.save(bulkDeploymentEntry);
                     return new AppAutoDeploymentReviewEvent(this);
@@ -461,15 +459,12 @@ public class BulkApplicationServiceImpl implements BulkApplicationService {
                     entry.setState(BulkDeploymentState.COMPLETED);
                     bulkDeploymentEntryRepository.save(entry);
                     break;
-                case APPLICATION_CONFIGURATION_FAILED:
-                case APPLICATION_DEPLOYMENT_FAILED:
-                case APPLICATION_DEPLOYMENT_VERIFICATION_FAILED:
-                case INTERNAL_ERROR:
+                case APPLICATION_CONFIGURATION_FAILED, APPLICATION_DEPLOYMENT_FAILED,
+                        APPLICATION_DEPLOYMENT_VERIFICATION_FAILED, INTERNAL_ERROR:
                     entry.setState(BulkDeploymentState.FAILED);
                     bulkDeploymentEntryRepository.save(entry);
                     break;
-                case APPLICATION_REMOVED:
-                case FAILED_APPLICATION_REMOVED:
+                case APPLICATION_REMOVED, FAILED_APPLICATION_REMOVED:
                     entry.setState(BulkDeploymentState.REMOVED);
                     bulkDeploymentEntryRepository.save(entry);
                     break;

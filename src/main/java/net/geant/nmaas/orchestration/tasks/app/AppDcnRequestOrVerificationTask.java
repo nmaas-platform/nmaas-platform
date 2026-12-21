@@ -41,8 +41,7 @@ public class AppDcnRequestOrVerificationTask {
             final Identifier deploymentId = event.getRelatedTo();
             final String domain = appDeploymentRepositoryManager.loadDomain(deploymentId);
             switch (providersManager.getDcnDeploymentProvider(domain).checkState(domain)) {
-                case NONE:
-                case REMOVED:
+                case NONE, REMOVED:
                     return dcnDeploymentEvent(domain);
                 case DEPLOYED:
                     return dcnReadyNotificationEvent(deploymentId);

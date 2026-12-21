@@ -377,32 +377,25 @@ public class AppInstanceController extends AppBaseController {
             case REQUESTED:
                 appInstanceState = AppInstanceState.REQUESTED;
                 break;
-            case REQUEST_VALIDATION_IN_PROGRESS:
-            case REQUEST_VALIDATED:
+            case REQUEST_VALIDATION_IN_PROGRESS, REQUEST_VALIDATED:
                 appInstanceState = AppInstanceState.VALIDATION;
                 break;
             case DEPLOYMENT_ENVIRONMENT_PREPARATION_IN_PROGRESS:
                 appInstanceState = AppInstanceState.PREPARATION;
                 break;
-            case DEPLOYMENT_ENVIRONMENT_PREPARED:
-            case MANAGEMENT_VPN_CONFIGURATION_IN_PROGRESS:
+            case DEPLOYMENT_ENVIRONMENT_PREPARED, MANAGEMENT_VPN_CONFIGURATION_IN_PROGRESS:
                 appInstanceState = AppInstanceState.CONNECTING;
                 break;
             case MANAGEMENT_VPN_CONFIGURED:
                 appInstanceState = AppInstanceState.CONFIGURATION_AWAITING;
                 break;
-            case APPLICATION_CONFIGURATION_IN_PROGRESS:
-            case APPLICATION_CONFIGURED:
-            case APPLICATION_DEPLOYMENT_IN_PROGRESS:
-            case APPLICATION_DEPLOYED:
-            case APPLICATION_CONFIGURATION_UPDATE_IN_PROGRESS:
-            case APPLICATION_CONFIGURATION_UPDATED:
-            case APPLICATION_RESTART_IN_PROGRESS:
-            case APPLICATION_RESTARTED:
-            case APPLICATION_PAUSE_IN_PROGRESS:
-            case APPLICATION_UPGRADE_IN_PROGRESS:
-            case APPLICATION_UPGRADED:
-            case APPLICATION_DEPLOYMENT_VERIFICATION_IN_PROGRESS:
+            case APPLICATION_CONFIGURATION_IN_PROGRESS, APPLICATION_CONFIGURED,
+                    APPLICATION_DEPLOYMENT_IN_PROGRESS, APPLICATION_DEPLOYED,
+                    APPLICATION_CONFIGURATION_UPDATE_IN_PROGRESS, APPLICATION_CONFIGURATION_UPDATED,
+                    APPLICATION_RESTART_IN_PROGRESS, APPLICATION_RESTARTED,
+                    APPLICATION_PAUSE_IN_PROGRESS,
+                    APPLICATION_UPGRADE_IN_PROGRESS, APPLICATION_UPGRADED,
+                    APPLICATION_DEPLOYMENT_VERIFICATION_IN_PROGRESS:
                 appInstanceState = AppInstanceState.DEPLOYING;
                 break;
             case APPLICATION_DEPLOYMENT_VERIFIED:
@@ -414,26 +407,23 @@ public class AppInstanceController extends AppBaseController {
             case APPLICATION_REMOVAL_IN_PROGRESS:
                 appInstanceState = AppInstanceState.UNDEPLOYING;
                 break;
-            case APPLICATION_REMOVED:
-            case APPLICATION_CONFIGURATION_REMOVAL_IN_PROGRESS:
-            case APPLICATION_CONFIGURATION_REMOVED:
+            case APPLICATION_REMOVED, APPLICATION_CONFIGURATION_REMOVAL_IN_PROGRESS,
+                    APPLICATION_CONFIGURATION_REMOVED:
                 appInstanceState = AppInstanceState.DONE;
                 break;
             case REQUEST_VALIDATION_FAILED:
                 appInstanceState = AppInstanceState.VALIDATION_FAILED;
                 break;
-            case INTERNAL_ERROR:
-            case DEPLOYMENT_ENVIRONMENT_PREPARATION_FAILED:
-            case MANAGEMENT_VPN_CONFIGURATION_FAILED:
-            case APPLICATION_CONFIGURATION_FAILED:
-            case APPLICATION_DEPLOYMENT_VERIFICATION_FAILED:
-            case APPLICATION_REMOVAL_FAILED:
-            case APPLICATION_RESTART_FAILED:
-            case APPLICATION_PAUSE_FAILED:
-            case APPLICATION_CONFIGURATION_UPDATE_FAILED:
-            case APPLICATION_DEPLOYMENT_FAILED:
-            case APPLICATION_CONFIGURATION_REMOVAL_FAILED:
-            case APPLICATION_UPGRADE_FAILED:
+            case INTERNAL_ERROR, DEPLOYMENT_ENVIRONMENT_PREPARATION_FAILED,
+                    MANAGEMENT_VPN_CONFIGURATION_FAILED,
+                    APPLICATION_CONFIGURATION_FAILED,
+                    APPLICATION_DEPLOYMENT_VERIFICATION_FAILED,
+                    APPLICATION_REMOVAL_FAILED, APPLICATION_RESTART_FAILED,
+                    APPLICATION_PAUSE_FAILED,
+                    APPLICATION_CONFIGURATION_UPDATE_FAILED,
+                    APPLICATION_DEPLOYMENT_FAILED,
+                    APPLICATION_CONFIGURATION_REMOVAL_FAILED,
+                    APPLICATION_UPGRADE_FAILED:
                 appInstanceState = AppInstanceState.FAILURE;
                 break;
             case FAILED_APPLICATION_REMOVED:
