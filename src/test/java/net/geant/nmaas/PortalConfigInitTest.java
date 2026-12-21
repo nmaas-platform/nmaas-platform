@@ -78,6 +78,17 @@ class PortalConfigInitTest {
     }
 
     @Test
+    void shouldSeedDeploymentPrefixOfThreeLowercaseLetters() {
+        PortalConfigInit portalConfigInit = portalConfigInit(false, false);
+
+        portalConfigInit.afterPropertiesSet();
+
+        ConfigurationDto seededConfiguration = captureSeededConfiguration();
+        assertThat(seededConfiguration.getDeploymentPrefix())
+                .matches("[a-z]{3}");
+    }
+
+    @Test
     void shouldSkipInitializationWhenConfigurationAlreadyExists() {
         when(configurationManager.setConfiguration(any(ConfigurationDto.class)))
                 .thenThrow(new OnlyOneConfigurationSupportedException("Configuration already exists"));
