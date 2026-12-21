@@ -10,8 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.security.SecureRandom;
 import java.util.Arrays;
-import java.util.UUID;
 
 @Component("portalConfiguration")
 @Slf4j
@@ -77,6 +77,22 @@ public class PortalConfigInit implements InitializingBean {
         this.configurationManager = configurationManager;
     }
 
+    private static final String PREFIX_ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+
+    /**
+     * Generates a random three-character alphabetic prefix (e.g. "kxq").
+     * The prefix is prepended to deployment names, which must be valid
+     * Kubernetes resource names and therefore cannot start with a digit.
+     */
+    private static String generateDeploymentPrefix() {
+        SecureRandom random = new SecureRandom();
+        StringBuilder prefix = new StringBuilder(3);
+        for (int i = 0; i < 3; i++) {
+            prefix.append(PREFIX_ALPHABET.charAt(random.nextInt(PREFIX_ALPHABET.length())));
+        }
+        return prefix.toString();
+    }
+
     @Override
     public void afterPropertiesSet() {
         ConfigurationDto configurationDto = ConfigurationDto.builder()
@@ -91,7 +107,7 @@ public class PortalConfigInit implements InitializingBean {
                 .parallelDeploymentsLimit(bulkDeploymentPerPeriod)
                 .bulkDeploymentTimeThreshold(600)
                 .bulkDeploymentQueueRefresh(60)
-                .deploymentPrefix(UUID.randomUUID().toString().substring(0, 3))
+                .deploymentPrefix(generateDeploymentPrefix())
                 .healthCheckJobCron(healthCheckJobCron)
                 .appInstanceNameLengthLimit(appInstanceNameLengthLimit)
                 .aboutPageContent(this.aboutPageContent)
