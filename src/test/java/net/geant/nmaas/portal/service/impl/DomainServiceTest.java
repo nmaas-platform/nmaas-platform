@@ -521,7 +521,7 @@ class DomainServiceTest {
 
         when(domainGroupRepository.findById(1L)).thenReturn(Optional.of(domainGroup));
 
-        DomainGroupDto result = domainService.updateMembers(List.of(userInfoDto2), domainGroupDto);
+        DomainGroupDto result = domainService.updateManagers(List.of(userInfoDto2), domainGroupDto);
 
         assertEquals(1, result.getManagers().size());
         assertEquals(2L, result.getManagers().getFirst().getId());
@@ -551,7 +551,7 @@ class DomainServiceTest {
         domainGroup.setManagers(List.of(user));
         when(domainGroupRepository.findById(1L)).thenReturn(Optional.of(domainGroup));
 
-        DomainGroupDto result = domainService.updateMembers(List.of(userInfoDto2, userInfoDto), domainGroupView);
+        DomainGroupDto result = domainService.updateManagers(List.of(userInfoDto2, userInfoDto), domainGroupView);
 
         assertEquals(2, result.getManagers().size());
     }
@@ -577,7 +577,7 @@ class DomainServiceTest {
         domainGroup.setManagers(List.of(user));
         when(domainGroupRepository.findById(1L)).thenReturn(Optional.of(domainGroup));
 
-        DomainGroupDto result = domainService.updateMembers(List.of(), domainGroupDto);
+        DomainGroupDto result = domainService.updateManagers(List.of(), domainGroupDto);
 
         assertEquals(0, result.getManagers().size());
     }
