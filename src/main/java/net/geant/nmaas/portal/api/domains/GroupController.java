@@ -1,7 +1,6 @@
 package net.geant.nmaas.portal.api.domains;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.extern.slf4j.Slf4j;
 import net.geant.nmaas.api.dto.Id;
 import net.geant.nmaas.api.dto.applications.ApplicationStatePerDomainDto;
 import net.geant.nmaas.api.dto.domains.DomainGroupBaseDto;
@@ -44,7 +43,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/${nmaas.api.version:v1}/groups")
-@Slf4j
 @Tag(name = "Domain Groups", description = "The domain groups API")
 public class GroupController extends BaseController {
 
@@ -172,60 +170,54 @@ public class GroupController extends BaseController {
         }
     }
 
-    @PutMapping("/{domainGroupId}/members")
+    @PutMapping("/{domainGroupId}/managers")
     @Transactional
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_GROUP_MANAGER')")
-    public DomainGroupDto updateDomainGroupMembers(@PathVariable Long domainGroupId,
-                                                   @RequestBody List<UserInfoDto> members,
-                                                   Principal principal) throws AccessDeniedException {
+    public DomainGroupDto updateDomainGroupManagers(@PathVariable Long domainGroupId,
+                                                    @RequestBody List<UserInfoDto> managers,
+                                                    Principal principal) throws AccessDeniedException {
         DomainGroupDto domainGroup = domainGroupService.getDomainGroup(domainGroupId);
         if (checkManagerPrivileges(principal, domainGroup)) {
-            return domainService.updateMembers(members, domainGroup);
+            return domainService.updateManagers(managers, domainGroup);
         } else {
             throw new AccessDeniedException(ACCESS_DENIED_MESSAGE);
         }
     }
 
-    @PutMapping("/{domainGroupId}/managers")
+    @PutMapping("/{domainGroupId}/managers/add")
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_GROUP_MANAGER')")
-    public List<UserInfoDto> addGroupMember(@RequestBody List<Long> userIds,
-                                            @PathVariable Long domainGroupId,
-                                            Principal principal) throws AccessDeniedException {
+    public List<UserInfoDto> addGroupManagers(@RequestBody List<Long> userIds,
+                                              @PathVariable Long domainGroupId,
+                                              Principal principal) throws AccessDeniedException {
         DomainGroupDto domainGroup = domainGroupService.getDomainGroup(domainGroupId);
         if (checkManagerPrivileges(principal, domainGroup)) {
-            Set<UserInfoDto> members = new HashSet<>(domainGroup.getManagers());
-            userIds.forEach(userId -> members.add(modelMapper.map(getUser(userId), UserInfoDto.class)));
-            List<UserInfoDto> userInfoDtoList = members.stream()
+            Set<UserInfoDto> managers = new HashSet<>(domainGroup.getManagers());
+            userIds.forEach(userId -> managers.add(modelMapper.map(getUser(userId), UserInfoDto.class)));
+            List<UserInfoDto> userInfoDtoList = managers.stream()
                     .map(user -> modelMapper.map(user, UserInfoDto.class))
                     .toList();
-            domainService.updateMembers(userInfoDtoList, domainGroup);
+            return domainService.updateManagers(userInfoDtoList, domainGroup).getManagers();
         } else {
             throw new AccessDeniedException(ACCESS_DENIED_MESSAGE);
         }
-        return domainService.getMembers(domainGroupId).stream()
-                .map(user -> modelMapper.map(user, UserInfoDto.class))
-                .toList();
     }
 
     @DeleteMapping("/{domainGroupId}/managers")
     @PreAuthorize("hasRole('ROLE_SYSTEM_ADMIN') || hasRole('ROLE_GROUP_MANAGER')")
-    public List<UserInfoDto> removeGroupMember(@RequestBody List<Long> userIds,
-                                               @PathVariable Long domainGroupId,
-                                               Principal principal) throws AccessDeniedException {
+    public List<UserInfoDto> removeGroupManagers(@RequestBody List<Long> userIds,
+                                                 @PathVariable Long domainGroupId,
+                                                 Principal principal) throws AccessDeniedException {
         DomainGroupDto domainGroup = domainGroupService.getDomainGroup(domainGroupId);
         if (checkManagerPrivileges(principal, domainGroup)) {
-            Set<UserInfoDto> members = new HashSet<>(domainGroup.getManagers());
-            userIds.forEach(userId -> members.removeIf(user -> user.getId().equals(userId)));
-            List<UserInfoDto> userViewMinimals = members.stream()
+            Set<UserInfoDto> managers = new HashSet<>(domainGroup.getManagers());
+            userIds.forEach(userId -> managers.removeIf(user -> user.getId().equals(userId)));
+            List<UserInfoDto> userViewMinimals = managers.stream()
                     .map(user -> modelMapper.map(user, UserInfoDto.class))
                     .toList();
-            domainService.updateMembers(userViewMinimals, domainGroup);
+            return domainService.updateManagers(userViewMinimals, domainGroup).getManagers();
         } else {
             throw new AccessDeniedException(ACCESS_DENIED_MESSAGE);
         }
-        return domainService.getMembers(domainGroupId).stream()
-                .map(user -> modelMapper.map(user, UserInfoDto.class))
-                .toList();
     }
 
     @PutMapping("/{domainGroupId}/applications")

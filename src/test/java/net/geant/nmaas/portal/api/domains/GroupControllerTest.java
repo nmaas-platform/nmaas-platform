@@ -14,16 +14,21 @@ import net.geant.nmaas.portal.service.DomainGroupService;
 import net.geant.nmaas.portal.service.DomainService;
 import net.geant.nmaas.portal.service.UserService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.modelmapper.ModelMapper;
 
 import java.nio.file.AccessDeniedException;
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -161,5 +166,126 @@ class GroupControllerTest {
         verify(appState1, times(1)).setEnabled(false);
         verify(appState2, times(0)).setEnabled(true);
         verify(appState2, times(0)).setEnabled(false);
+    }
+
+    @Test
+    void shouldUpdateGroupManagers() throws AccessDeniedException {
+        Principal principal = privilegedPrincipal();
+        DomainGroupDto group = groupWithManagers(userInfo(1L, "manager"));
+        when(domainGroupService.getDomainGroup(10L)).thenReturn(group);
+        List<UserInfoDto> newManagers = List.of(userInfo(1L, "manager"), userInfo(2L, "new-manager"));
+        DomainGroupDto updated = new DomainGroupDto(10L, "group", "grp");
+        updated.setManagers(newManagers);
+        when(domainService.updateManagers(newManagers, group)).thenReturn(updated);
+
+        DomainGroupDto result = controller.updateDomainGroupManagers(10L, newManagers, principal);
+
+        assertEquals(newManagers, result.getManagers());
+        verify(domainService).updateManagers(newManagers, group);
+    }
+
+    @Test
+    void shouldDenyUpdatingGroupManagersWithoutPrivileges() {
+        Principal principal = unprivilegedPrincipal();
+        DomainGroupDto group = groupWithManagers(userInfo(1L, "manager"));
+        when(userService.findByUsername("user")).thenReturn(Optional.of(new User("user", true)));
+        when(domainGroupService.getDomainGroup(10L)).thenReturn(group);
+        List<UserInfoDto> newManagers = List.of(userInfo(2L, "new-manager"));
+
+        assertThrows(AccessDeniedException.class,
+                () -> controller.updateDomainGroupManagers(10L, newManagers, principal));
+        verify(domainService, times(0)).updateManagers(newManagers, group);
+    }
+
+    @Test
+    void shouldAddGroupManagers() throws AccessDeniedException {
+        Principal principal = privilegedPrincipal();
+        User existingManager = new User("manager");
+        User newManager = new User("new-manager");
+        DomainGroupDto group = groupWithManagers(userInfo(1L, "manager"));
+        when(domainGroupService.getDomainGroup(10L)).thenReturn(group);
+        when(userService.findById(1L)).thenReturn(Optional.of(existingManager));
+        when(userService.findById(2L)).thenReturn(Optional.of(newManager));
+        // both the existing manager and the newly added user are mapped to UserInfoDto
+        when(modelMapper.map(any(User.class), eq(UserInfoDto.class))).thenAnswer(inv -> userInfo(2L, "new-manager"));
+        ArgumentCaptor<List<UserInfoDto>> managersCaptor = ArgumentCaptor.forClass(List.class);
+        DomainGroupDto updated = new DomainGroupDto(10L, "group", "grp");
+        updated.setManagers(List.of(userInfo(1L, "manager"), userInfo(2L, "new-manager")));
+        when(domainService.updateManagers(anyList(), eq(group))).thenReturn(updated);
+
+        List<UserInfoDto> result = controller.addGroupManagers(List.of(2L), 10L, principal);
+
+        assertEquals(2, result.size());
+        verify(domainService).updateManagers(managersCaptor.capture(), eq(group));
+        // the union of the existing manager and the newly added user is passed to updateManagers
+        assertEquals(2, managersCaptor.getValue().size());
+    }
+
+    @Test
+    void shouldDenyAddingGroupManagersWithoutPrivileges() {
+        Principal principal = unprivilegedPrincipal();
+        DomainGroupDto group = groupWithManagers(userInfo(1L, "manager"));
+        when(userService.findByUsername("user")).thenReturn(Optional.of(new User("user", true)));
+        when(domainGroupService.getDomainGroup(10L)).thenReturn(group);
+
+        assertThrows(AccessDeniedException.class,
+                () -> controller.addGroupManagers(List.of(2L), 10L, principal));
+        verify(domainService, times(0)).updateManagers(anyList(), eq(group));
+    }
+
+    @Test
+    void shouldRemoveGroupManagers() throws AccessDeniedException {
+        Principal principal = privilegedPrincipal();
+        DomainGroupDto group = groupWithManagers(userInfo(1L, "manager"), userInfo(2L, "other-manager"));
+        when(domainGroupService.getDomainGroup(10L)).thenReturn(group);
+        ArgumentCaptor<List<UserInfoDto>> managersCaptor = ArgumentCaptor.forClass(List.class);
+        DomainGroupDto updated = new DomainGroupDto(10L, "group", "grp");
+        updated.setManagers(List.of(userInfo(2L, "other-manager")));
+        when(domainService.updateManagers(anyList(), eq(group))).thenReturn(updated);
+
+        List<UserInfoDto> result = controller.removeGroupManagers(List.of(1L), 10L, principal);
+
+        assertEquals(1, result.size());
+        assertEquals(2L, result.getFirst().getId());
+        verify(domainService).updateManagers(managersCaptor.capture(), eq(group));
+        assertEquals(1, managersCaptor.getValue().size());
+    }
+
+    @Test
+    void shouldDenyRemovingGroupManagersWithoutPrivileges() {
+        Principal principal = unprivilegedPrincipal();
+        DomainGroupDto group = groupWithManagers(userInfo(1L, "manager"));
+        when(userService.findByUsername("user")).thenReturn(Optional.of(new User("user", true)));
+        when(domainGroupService.getDomainGroup(10L)).thenReturn(group);
+
+        assertThrows(AccessDeniedException.class,
+                () -> controller.removeGroupManagers(List.of(1L), 10L, principal));
+        verify(domainService, times(0)).updateManagers(anyList(), eq(group));
+    }
+
+    private Principal privilegedPrincipal() {
+        User admin = new User("admin", true);
+        Domain global = new Domain(1L, "global", "global", true);
+        admin.setRoles(List.of(new UserRole(admin, global, Role.ROLE_SYSTEM_ADMIN)));
+        when(userService.findByUsername("admin")).thenReturn(Optional.of(admin));
+        return () -> "admin";
+    }
+
+    private Principal unprivilegedPrincipal() {
+        return () -> "user";
+    }
+
+    private DomainGroupDto groupWithManagers(UserInfoDto... managers) {
+        DomainGroupDto group = new DomainGroupDto(10L, "group", "grp");
+        group.setManagers(new ArrayList<>(List.of(managers)));
+        return group;
+    }
+
+    private UserInfoDto userInfo(Long id, String username) {
+        UserInfoDto userInfo = new UserInfoDto();
+        userInfo.setId(id);
+        userInfo.setUsername(username);
+        userInfo.setEnabled(true);
+        return userInfo;
     }
 }

@@ -91,7 +91,7 @@ public interface DomainService {
 
     void updateRolesInDomainGroupByUsers(DomainGroupDto dto);
 
-    DomainGroupDto updateMembers(List<UserInfoDto> newMembers, DomainGroupDto dto);
+    DomainGroupDto updateManagers(List<UserInfoDto> newManagers, DomainGroupDto dto);
 
     void addAnnotation(KeyValueDto annotation);
 

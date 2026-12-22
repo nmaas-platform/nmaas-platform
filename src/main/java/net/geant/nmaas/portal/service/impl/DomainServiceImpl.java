@@ -596,10 +596,10 @@ public class DomainServiceImpl implements DomainService {
     }
 
     @Override
-    public DomainGroupDto updateMembers(List<UserInfoDto> newMembers, DomainGroupDto dto) {
-        //delete roles
+    public DomainGroupDto updateManagers(List<UserInfoDto> newManagers, DomainGroupDto dto) {
+        //remove group manager roles from users that are no longer managers
         List<UserInfoDto> toDeleteRole = new ArrayList<>(dto.getManagers());
-        toDeleteRole.removeAll(newMembers);
+        toDeleteRole.removeAll(newManagers);
 
         toDeleteRole.forEach(user ->
                 dto.getDomains().forEach(domain ->
@@ -607,7 +607,7 @@ public class DomainServiceImpl implements DomainService {
                 )
         );
 
-        dto.setManagers(newMembers);
+        dto.setManagers(newManagers);
         updateRolesInDomainGroupByUsers(dto);
         return domainGroupService.updateDomainGroup(dto.getId(), dto);
     }
